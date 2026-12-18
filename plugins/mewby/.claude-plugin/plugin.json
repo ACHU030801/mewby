@@ -1,0 +1,16 @@
+{
+  "name": "mewby",
+  "version": "0.1.0",
+  "description": "Import design docs, specs and other documents into Mewby, your local notes binder: files and folders from disk, Word, HTML, PDFs, web pages, Confluence and Google Docs.",
+  "author": {
+    "name": "Mewby"
+  },
+  "keywords": [
+    "notes",
+    "import",
+    "documents",
+    "markdown",
+    "docx",
+    "confluence"
+  ]
+}

@@ -1,0 +1,537 @@
+---
+name: Mewby
+description: A personal binder of notes in a white, standard workspace; every folder keeps its coloured divider tab.
+colors:
+  nav: "#ffffff"
+  accent: "#2456c7"
+  accent-hover: "#1c46a6"
+  accent-soft: "#e9effc"
+  accent-ink: "#1d4cb5"
+  board: "#1d2540"
+  board-deep: "#121729"
+  board-mid: "#181f37"
+  board-raised: "#262f4f"
+  board-hover: "#222a48"
+  board-line: "#313b5c"
+  board-text: "#c6cce0"
+  board-muted: "#949dbc"
+  board-strong: "#f4f6fc"
+  desk: "#eceef3"
+  desk-deep: "#e3e6ed"
+  sheet: "#ffffff"
+  line: "#e3e6ec"
+  line-strong: "#cdd2dd"
+  ink: "#172033"
+  ink-2: "#39435e"
+  ink-muted: "#5a6380"
+  ink-faint: "#6a7290"
+  hover: "#f1f3f7"
+  pressed: "#e6e9f0"
+  link: "#2456c7"
+  focus: "#3d6fe0"
+  danger: "#c33d27"
+  danger-soft: "#fdece8"
+  tab-tomato: "#e8603f"
+  tab-marigold: "#f2b035"
+  tab-jade: "#36a872"
+  tab-cobalt: "#4a7df0"
+  tab-plum: "#a06bdb"
+  tab-slate: "#8a93b0"
+  tab-ink: "#121729"
+  panel-info-bg: "#eaf1fe"
+  panel-info-ink: "#2b63d9"
+  panel-note-bg: "#f3eefc"
+  panel-note-ink: "#7a45c2"
+  panel-success-bg: "#e7f6ee"
+  panel-success-ink: "#1f8754"
+  panel-warning-bg: "#fff5d9"
+  panel-warning-ink: "#a86b00"
+  panel-error-bg: "#fdece8"
+  panel-error-ink: "#c8412a"
+  cat-stripe: "#34406b"
+  cat-stripe-hover: "#3b4875"
+  cat-nose: "#f0a08b"
+typography:
+  display:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(30px, 4.2cqw, 40px)"
+    fontWeight: 750
+    lineHeight: 1.18
+    letterSpacing: "-0.024em"
+  headline:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "28px"
+    fontWeight: 750
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.3
+    letterSpacing: "-0.015em"
+  subtitle:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 700
+    lineHeight: 1.35
+    letterSpacing: "-0.008em"
+  body:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.7
+  ui:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.45
+  label:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "12.5px"
+    fontWeight: 600
+    lineHeight: 1.45
+  lozenge:
+    fontFamily: "Hanken Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "11.5px"
+    fontWeight: 700
+    lineHeight: "20px"
+    letterSpacing: "0.03em"
+  code:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "0.86em"
+    fontWeight: 400
+rounded:
+  xs: "4px"
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  tab: "9px 9px 0 0"
+  full: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  2xl: "32px"
+  sheet: "80px"
+  measure: "760px"
+  chrome: "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "36px"
+  button-primary-hover:
+    backgroundColor: "{colors.accent-hover}"
+  button-secondary:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "36px"
+  button-secondary-hover:
+    backgroundColor: "{colors.hover}"
+  tool-button:
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.sm}"
+    size: "32px"
+  tool-button-hover:
+    backgroundColor: "{colors.hover}"
+    textColor: "{colors.ink}"
+  field:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    padding: "0 10px"
+    height: "36px"
+  sidebar:
+    backgroundColor: "{colors.nav}"
+    textColor: "{colors.ink-2}"
+  sidebar-row:
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.sm}"
+    height: "32px"
+  sidebar-row-hover:
+    backgroundColor: "{colors.hover}"
+    textColor: "{colors.ink}"
+  sidebar-row-active:
+    backgroundColor: "{colors.accent-soft}"
+    textColor: "{colors.accent-ink}"
+  page:
+    backgroundColor: "{colors.sheet}"
+    padding: "40px 80px 120px"
+  canvas-title:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    padding: "0 8px"
+    height: "32px"
+  canvas-title-focus:
+    backgroundColor: "{colors.sheet}"
+  folder-chip:
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.xs}"
+    padding: "3px 8px"
+  folder-card:
+    backgroundColor: "{colors.sheet}"
+    rounded: "{rounded.md}"
+  panel-info:
+    backgroundColor: "{colors.panel-info-bg}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "12px 18px 12px 14px"
+  lozenge:
+    typography: "{typography.lozenge}"
+    rounded: "{rounded.xs}"
+    padding: "0 6px"
+  quick-bubble:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.sheet}"
+    size: "56px"
+  quick-card:
+    backgroundColor: "{colors.sheet}"
+    rounded: "{rounded.lg}"
+    width: "380px"
+    height: "460px"
+  pending-badge:
+    backgroundColor: "{colors.tab-marigold}"
+    textColor: "{colors.tab-ink}"
+    rounded: "{rounded.full}"
+    height: "20px"
+    padding: "0 6px"
+---
+
+# Design System: Mewby
+
+## Overview
+
+**Creative North Star: "A White Binder"**
+
+At the user's request the binder (the web app) follows the standard look of a document workspace, in the manner of Confluence: a white sidebar with a page tree, separated by one hairline from a full-width white page under a fixed toolbar. Selection and primary actions use one blue. Craft lives in precision rather than in a costume: an exact 4px grid, one grotesk family, a fixed 760px reading measure and quiet states.
+
+What the binder keeps of its own is the folder colour. Each folder has a divider-tab stock that answers "which section is this?" wherever that question comes up:
+- its tab glyph in the tree, in lists and in search
+- the 2px route line that draws down the tree to the open page
+- the folder chip in the page's breadcrumbs
+- the header of its card on Home
+- the toolbar's active-button tint
+
+Mewby, the cat from the floating window, is the app's logo in the sidebar, the favicon and the app icon.
+
+The density is that of a calm document editor, not a dashboard. Hierarchy comes from size and weight in one grotesk family.
+
+**Key Characteristics:**
+- White sidebar (1px hairline on its right) and a full-width white page; no grey desk, no page card.
+- One blue (accent) for the selected row, primary buttons and checked tasks.
+- Six tab-stock colours used only to say "this section".
+- One family for everything (Hanken Grotesk); JetBrains Mono for code only.
+- 4px grid; 760px reading measure; heading outline in the right margin when there is room.
+- Chrome dims to 30% while typing and comes back on pointer movement.
+
+The floating quick-note window keeps its own pocket-binder design (divider tabs along the card, Mewby as the bubble), described under Components.
+
+## Colors
+
+Cool ink neutrals on white, one blue for selection and action, and six saturated divider-tab stocks reserved for section identity.
+
+### Primary
+- **Accent Blue** (accent, accent-hover): primary buttons, the create row in search, checked task boxes and the sidebar resize line. It is the same blue as document links.
+- **Selection** (accent-soft ground, accent-ink text, 6.6:1): the selected row in the sidebar (the open page or folder, Home or Trash) and drop targets.
+
+### Secondary
+- **Tab Stocks** (tab-tomato, tab-marigold, tab-jade, tab-cobalt, tab-plum, tab-slate): one per folder, auto-assigned in rotation. They appear on:
+  - the folder's tab glyph (tab colour, with its back panel mixed 45% into white) in the tree, lists, search and Home cards
+  - the route line down the tree to the open page
+  - the folder chips in breadcrumbs (14% into white; 24% on hover) and the small markers before folder paths
+  - the toolbar's active-button tint (20% into white) and text selection (30% into white)
+  - the floating window's divider tabs
+
+  Labels on a full tab fill (the floating window's tabs) always use Tab Ink (tab-ink), which keeps contrast at or above 4.5:1.
+
+### Tertiary
+- **Panel Pairs** (panel-*-bg / panel-*-ink): tinted grounds with a matching icon ink for the info, note, success, warning and error panels inside documents. Their grounds never appear in the chrome. In chrome status lines (the binder's save state, the quick note's footer) only the icon takes the panel ink; the text stays on the ink ramp.
+- **Link Blue** (link) and **Focus Blue** (focus): document links, and focus rings or field focus borders.
+- **Pressboard Navy** (board ramp): Mewby's fur, the floating window's bubble and pills, and dark overlays (tooltips, toasts, the dictation pill). It no longer colours the binder's chrome.
+- **Cat Only** (cat-stripe, cat-stripe-hover, cat-nose): Mewby's forehead stripes and nose. They never appear anywhere else.
+
+### Neutral
+- **Sheet** (sheet) and **Nav** (nav): the page, sidebar, popover and card surface, all white.
+- **Desk** (desk, desk-deep): kept as tokens for the floating window; the binder no longer uses a desk ground.
+- **Hairlines** (line, line-strong): 1px rules, the sidebar edge, card and table borders, and field strokes.
+- **Ink ramp** (ink, ink-2, ink-muted, ink-faint): body text, sidebar rows and secondary UI text, metadata and section titles, then placeholders, hints and idle icons.
+- **Hover / Pressed** (hover, pressed): row and button hover fills, and pressed or nested hover fills.
+
+### Named Rules
+**The Tab Means Section Rule.** A tab colour appears only where it answers "which folder is this?": the tab glyph, the route line, the breadcrumb chip, the toolbar's active tint and the floating window's tabs. Never use one as a generic accent, a button fill, a selected-row fill or decoration; selection is Accent Blue. One recorded exception: the floating window's pending badge is Marigold with Tab Ink, because it counts notes still waiting to be filed, not a section. A second: Mewby, the cat who is both the quick-note bubble and the app mark, wears Tomato and Marigold in its inner ears and Marigold in its eyes. These are the cat's own colours, so they are identity, not a section. The other companions (see App Mark) wear the same stocks as identity colours on the same terms: the dog's Marigold brows, the princess's Marigold crown and Plum dress, the snake's and frog's Jade, the owl's Marigold eyes and Tomato beak, the fox's Tomato coat, the penguin's Marigold beak and feet, the dragon's Plum scales and Marigold horns, the robot's Slate steel and Cobalt bolts, the hamster's apricot (a Marigold relative), the unicorn's Marigold horn. The bear's cocoa is its own, the one companion colour from outside the stocks, because a bear in a tab stock reads as a toy rather than a bear. No other tab stock appears outside a section marker.
+
+**The Dark Label Rule.** Text on a tab-stock fill is always Tab Ink, never white.
+
+**The Live Means Red Rule.** Danger red has one meaning besides destruction: the microphone is live. While dictating, the mic button fills with danger red and a red dot leads the "Listening" label. Nothing else is red unless it deletes or fails.
+
+**The Keep The Hue Rule.** Derive tab tints by mixing the tab toward white (`color-mix(in oklab, var(--tab) N%, white)`) or from its own hue (`oklch(from var(--tab) …)`), never toward navy or grey: a warm tab mixed into a dark neutral turns to mud.
+
+## Typography
+
+**Display Font:** Hanken Grotesk Variable (with ui-sans-serif, system-ui)
+**Body Font:** Hanken Grotesk Variable
+**Label/Mono Font:** JetBrains Mono Variable, for code blocks and inline code only
+
+**Character:** a single warm grotesk at every size. The title and headings get their authority from weight (700–750) and tight negative tracking, not from a second face.
+
+### Hierarchy
+- **Display** (750, clamp(30px, 4.2cqw, 40px), 1.18): the page title, one per sheet.
+- **Headline** (750, 28px, 1.25): document H1.
+- **Title** (700, 22px, 1.3): document H2.
+- **Subtitle** (700, 18px, 1.35): document H3. H4–H6 step down to 16, 14 and 13px; H6 is in ink-muted.
+- **Body** (400, 16px, 1.7): document text at a 760px measure. Paragraph rhythm is 0.75–0.85em between blocks.
+- **UI** (400, 14px, 1.45): chrome, menus and sidebar rows.
+- **Label** (600, 12.5px): sidebar section titles, field labels, the byline (13px, tabular numerals).
+- **Lozenge** (700, 11.5px, 0.03em, uppercase): status lozenges only.
+
+### Named Rules
+**The One Family Rule.** Hierarchy is scale and weight within Hanken Grotesk. Don't introduce a second display face.
+
+**The Headings Breathe Above Rule.** Headings carry roughly three times more space above (1.3–1.7em) than below (0.5em), so each heading binds to the text it introduces.
+
+## Layout
+
+The shell is a three-column grid: the resizable white sidebar (220–440px, default 272px, a 1px line hairline on its right), the main column, and the Reminders panel's column (none while it is closed; clamp(340px, 27vw, 392px) while open, from 1101px up; see Reminders panel). The main column stacks a 48px toolbar row (toolbar plus page actions, hairline below) above the scrolling page.
+
+The page is white and full-width; its text is centred at the 760px measure, held there by 80px side padding (56px under 1100px, 28px when the page column is narrower than 760px). Breadcrumbs start 40px under the toolbar. The page column is a size container named `desk`:
+- **At 1140px and wider**, a third column opens for the heading outline: `minmax(28px,1fr) | page | minmax(240px,1fr)`, its top level with the breadcrumbs.
+- **At 900px and narrower** (viewport), the sidebar becomes an off-canvas drawer (min(86vw, 320px)) over a scrim. The toolbar scrolls horizontally and fades at its right edge, and the full-width toggle is hidden.
+
+The toolbar takes the room the page actions leave (the save state reserves 72px, enough for "Saving…"). When that room is narrower than the toolbar's 790px, whole groups drop out at the widths the floating window measured for the same toolbar: insert (≤790px), undo/redo (≤620), alignment (≤537), the text-style menu (≤503), numbered list (≤354), then the lists (≤320). Everything dropped is still in the + menu, the slash menu or on the keyboard. With the default sidebar the full toolbar fits from a 1280px window.
+
+Full-width pages drop the measure and pad with clamp(32px, 6cqw, 96px).
+
+All spacing sits on a 4px grid (4, 8, 12, 16, 24, 32, 40).
+
+## Elevation & Depth
+
+The binder is flat. The sidebar, the toolbar row and the page are all white and separated by 1px hairlines; nothing that is part of the layout casts a shadow. Shadows belong only to things that float over the layout: menus, popovers, the floating table, link and image toolbars, toasts, the search palette, and a folder card while it is hovered. The shadows are low, diffuse and navy-tinted.
+
+### Shadow Vocabulary
+- **Float** (`box-shadow: 0 1px 3px rgb(18 23 41 / 0.08), 0 8px 24px -6px rgb(18 23 41 / 0.2)`): the floating table, link and image toolbars, and the sidebar reveal button.
+- **Card hover** (`box-shadow: 0 1px 2px rgb(18 23 41 / 0.04), 0 6px 16px -8px rgb(18 23 41 / 0.14)`): a Home folder card under the pointer, with its border stepping from line to line-strong.
+- **Pop** (`box-shadow: 0 2px 6px rgb(18 23 41 / 0.07), 0 18px 44px -10px rgb(18 23 41 / 0.26)`): menus, popovers, slash and mention menus, toasts, and the floating quick-note card (with a 1px hairline ring).
+- **Sheet** (`box-shadow: 0 1px 2px rgb(18 23 41 / 0.05), 0 10px 30px -14px rgb(18 23 41 / 0.16)`): kept for the floating window; the binder no longer lifts pages or lists.
+- **Bubble** (`filter: drop-shadow(0 1px 1px rgb(18 23 41 / 0.3)) drop-shadow(0 8px 10px rgb(18 23 41 / 0.32))`): the floating window's cat only. It is a filter, not a box-shadow, so the shadow follows the ears and head.
+
+### Named Rules
+**The Only Floating Things Cast Shadows Rule.** If it is part of the layout (the sidebar, the toolbar row, the page, a list, a card at rest), it separates by hairline. If it floats over the layout, it takes Float, Pop or Bubble. The mobile sidebar drawer is the one layout surface that floats: it casts a shadow only while open.
+
+## Shapes
+
+Corners are gently rounded on a short scale: 4px for lozenges and small chips; 6px for rows, tool buttons and fields; 8px for buttons, panels and menus; 12px for sheets and cards. Count badges are pills (`--r-full`, radius half the height). The quick-note cat is the one drawn silhouette outside this scale.
+
+The one signature silhouette is the divider tab. In the binder it is an SVG glyph (a folder back with a tab on its top-left) that marks folders in the tree, lists, search and Home cards, and lifts 1.5px when the folder is open; a folder's own page shows it at 44×40px above the title. In the floating window it is a full tab with rounded top corners only (9px 9px 0 0, `--r-tab`).
+
+Rules are 1px hairlines. The open route in the tree is the one 2px line. Folder chips in breadcrumbs use the 4px radius; folder cards use 8px.
+
+## Components
+
+### Buttons
+Quiet and solid.
+- **Shape:** gently rounded (8px); 36px tall, or 30px for small buttons.
+- **Primary:** Accent Blue fill with white text; it deepens to accent-hover on hover.
+- **Secondary:** Sheet fill, 1px line-strong stroke, ink text; it turns to the hover tint on hover.
+- **Quiet:** text-only in ink-2, with a hover tint.
+- **Focus:** a 2px Focus Blue outline via `:focus-visible`.
+
+### Toolbar
+A row of 32px square tool buttons (6px radius) separated by hairline dividers. The active state is tinted from the current folder's tab colour (20% into white), so even the toolbar knows which section you're in. Every button has a tooltip that includes its shortcut.
+
+**Dictate** sits just before the + menu and never folds away. Idle, it is a plain mic. Live, it fills with danger red, shows a stop square, and carries a ring that swells with the voice (a box-shadow from 1px to 6px, so nothing shifts; a fixed 2px ring under reduced motion). A navy pill (board-900, 12.5px/600, tabular figures) floats 8px under it: a red dot, "Listening 0:07" and "Esc to discard" in 62% white; then "Writing it down in English…" while Whisper works. The pill lives in `<body>` so a scrolling toolbar can't clip it, and replaces the tooltip while live. A translation ends with a toast, "Heard German, written in English."; English needs none.
+
+**Live words.** While it listens, what Whisper has understood so far sits at the insertion point in Ink Faint (`--ink-faint`, 4.8:1 on paper), in the page's own type, so you read it as the text-to-be, not as a message. It catches up about once a second. After it pulses a 7px Accent dot (opacity 1 → 0.25 over 1.1s): a space's width after a word, hard against the caret on an empty line, and alone at first, before any words. Once you stop, the dot goes and the grey words breathe (opacity to 0.45 over 1.1s) while the whole recording is written down, then the real text replaces them in place. The words are a widget, not part of the page: no undo step, never saved, hidden from screen readers, and they hide the empty line's placeholder. Under reduced motion the dot and the words hold still.
+
+### Inputs / Fields
+- **Style:** 36px tall, Sheet fill, 1px line-strong stroke, 6px radius.
+- **Focus:** the border turns Focus Blue and gains a 3px Focus Blue ring at 18%.
+
+### Navigation (sidebar)
+- **Head:** the companion at 30px (Mewby unless another was chosen), watching the pointer (see App mark), in a 40px button that opens the companion picker (hover fill, Pressed while the picker is open, its tip starting at its left edge); beside it "Mewby" (16px/700, ink), a 32px link home with its own hover fill; the collapse button on the right.
+- **Search:** a 34px white field with a line-strong hairline, ink-faint text and a ⌘K key chip (hover fill, line hairline). On hover the border steps to #bac0cd.
+- **Row:** 32px tall, 6px radius, ink-2 text. On hover it gets the hover fill and ink text. The selected row (the open page or folder, Home, Trash) is accent-soft with accent-ink text at 600, its file icon in accent-ink. Folders on the route to the open page show their label in ink at 600. Idle icons, carets and row actions are ink-faint; row actions hover to the pressed fill.
+- **Hierarchy:** 16px indent per depth with a 1px line guide. Along the open route the guide becomes a 2px line in the folder's tab colour, drawn above row fills, that draws downward (420ms).
+- **Shortcut sections:** Starred (only when something is starred) and Recent (the last five opened pages, without the open one) sit above the Binder. Both collapse. The tree alone carries the selected state; an open page listed under Starred gets only the hover fill.
+- **Reminders:** under Home, a Bell row like the others, but a button: it opens and closes the Reminders panel (aria-expanded), and shows the selected fill while the panel is open or the Reminders page is. On that page it gives the keyboard to the page's composer instead. While any reminder is overdue it carries a count pill on the right (20px min, 18px tall, Danger with white 11.5px/700 tabular figures). When a reminder comes due its bell swings once (900ms, ±12° about its top, easing out; still under reduced motion).
+- **Habits and Context:** plain link rows under Reminders (Sprout, then Library), with the selected fill and aria-current on their own pages.
+- **Foot:** Trash alone, above a hairline.
+- **Mobile:** an off-canvas drawer over a scrim; it casts its shadow only when open.
+
+### Page
+A full-width white page under the toolbar, its content at the 760px measure. In order it holds:
+- breadcrumbs, where each folder is a chip in its tab colour (14% into white, ink-2 at 550, a small tab marker) and parent pages are plain links
+- an emoji icon
+- the display title, an auto-growing textarea
+- the byline: updated time, word count and reading time
+- the document
+- "Pages inside", above a hairline, when the page has children
+
+A folder's own page shows its tab glyph at 44×40px above an editable title, the tab-colour picker and the New page / Folder buttons, then its contents as a list.
+
+**Heading links:** every heading with words in it has a 26px link button (Link icon, Ink Faint; Hover fill and Ink on hover; 22px in H4–H6) 6px after its last word. It shows only while the pointer is over the heading or the button has focus, and at 55% on touch screens. Pressing it copies the binder's address for that heading, `#/p/<page>/<anchor>`, as text and, for editors that take it, as the heading's words linked; a toast says "Link to “…” copied". The anchor is a short id saved with the heading the first time its link is copied, not made from its words, so the link survives renaming; Undo doesn't take it back, and a pasted copy of a heading on the same page doesn't inherit it. Opening a link scrolls the heading to the top and washes it in Accent Soft (a 6px spread past the words) that fades over 2.2s, static under reduced motion. If the heading has gone, the page opens at the top with a toast that says so. A link to a heading inside a page opens in place rather than in a new tab.
+
+**Links to a heading on the same page:** the link editor (⌘K, `/link`) lists the page's headings under the address field, under a "Headings" label (12px/600, Ink Muted). Each heading is a 32px row (Hash icon in Ink Faint, 13.5px words on one line ending in …), indented 14px for each level below the page's top heading level, up to three. A row is picked with Hover fill, and the heading the link already goes to has a check in Accent. The list scrolls past 212px. Typing filters the list, any case, with exact and starts-with matches first, and picks the first match. ↑ and ↓ move through the list, and ↑ from the first row picks nothing (Enter then applies what was typed). Anything that looks like an address hides the list. The field's placeholder becomes "Paste a URL, or find a heading", and the primary button reads "Link heading" while a heading is picked. With nothing selected, the heading's words become the link's text. The link is `#<anchor>`. A heading with no anchor is given one in the same step, so one Undo takes back both. A click on such a link, or on the page's own address for one of its headings, goes there: the cursor moves to the end of the heading, and the heading glides to the top and lights up as above. The link shows a pointer. Shift- and Option-click place the cursor as usual. The link's toolbar shows the heading's words with a Hash icon instead of the address, and clicking it goes there. Copy gives the page's full address for the heading, and is hidden where there's no address (a note still being written). Once the heading is gone, the toolbar says "That heading isn’t here any more" in Ink Faint, and a click on the link just places the cursor.
+
+**Pasting:** text pasted from another app arrives in the page's own ink. Its text and background colours (and old `<font color>`) are dropped; bold, links, lists, tables and the rest come through. Text copied from a Mewby page keeps the colours given to it here.
+
+**Lists:** lists of a kind that touch are one list, so a numbered list never restarts at 1 under itself with a gap above. However two come to meet (Enter twice then `1. `, a paste, a block deleted between them), the second joins the first and the numbers run on; the first list's start and numbering style are kept. Bullet and checkbox lists join the same way; different kinds stay apart. Any block between two lists, an empty line included, keeps them apart, which is how a new list starts at 1. A page saved with lists touching is put right on its first edit, not by opening it.
+
+**Chat about this page:** a column to the right of the page (clamp(320px, 30vw, 400px), white, a Line hairline on its left), entering with a 14px slide and fade (240ms ease-out, none under reduced motion); the page measures only its own column, so it reflows beside the chat (the outline drops out, the sheet's side padding steps down) rather than being covered. At 900px and below it comes over the page from the right with the pop shadow. Its toggle in the page actions is a 32px icon button (MessageCircle) that sits on Accent Soft with Accent Ink while open. A 52px header holds the icon, "Chat about this page" (14px 650) and quiet Earlier chats (History, a clock; Accent Soft while its menu is open; off while Claude answers) / New chat / Close icon buttons. Empty, it says "Ask Claude anything about this page." (15px 650) over a 13px Ink Muted line, then three suggested questions as left-aligned pills (Line border, 13px ink-2, Hover on hover); when the page has saved chats, "Earlier chats" (12px 650 Ink Muted) follows 28px below, with the latest three as full-width rows (13.5px ink-2 question cut with an ellipsis, the time or day right-aligned in 12px Ink Faint tabular figures, Hover on hover; a spinner in place of the time while one opens) and "All N chats" (12.5px 600 Accent Ink, Accent Soft on hover) when there are more. **Saved chats** (binder only, kept with the page in notes.db, named by their first question): a chat is saved each time an answer is whole, stopped or left behind; a failed answer and a question still waiting aren't, and opening a chat doesn't move it up the list. The Earlier chats menu is a 320px popover under the clock (bottom-end), "Chats about this page" as its label, then a scrolling list (up to 380px) of two-line rows: the question (13.5px Ink, one line) over "time · N questions" (12px Ink Faint); the open one sits on Accent Soft, its meta in Accent Ink beginning "Open now". A 28px trash button shows at the row's end on hover or focus (Danger on Danger Soft when pointed at); it asks first, turning the row Danger Soft with "Delete this chat?" and a solid Danger "Delete" beside a quiet "Keep" (focused). Deleting the open chat starts a new one. Empty, the menu says "No saved chats about this page yet. Each chat is kept here once Claude answers." A save that fails takes over the privacy line in Danger until the next one works. Your words sit right-aligned in an Accent Soft bubble (14px/1.5, 14px radius with a 4px corner towards you); Claude's answers have no bubble and read in the page's own type a size down (14.5px/1.6), chips and lists included. A table in an answer sits in a rounded Line frame (8px radius) with Line rules between rows only, a header row of 12.5px 650 Ink on a 4% ink wash, and 13.5px/1.5 cells (7px 12px padding) in Ink 2, the first column in Ink, figures tabular; the divider's alignments (:-: centred, --: right) carry over. Columns size to their words with a 6.5em floor; a table that can't fit even at that width gives each column up to 12em instead and scrolls sideways in its frame, with a soft shade at whichever edge has more. While Claude writes, a table's rows appear whole and the table only once its header and divider are both in, so no raw | lines show, and the pulsing dot sits in the last cell. Inserted, it becomes the page's own table. Each answer has a quiet row under it (Insert in page as a 12.5px 600 text button, Copy as a 28px icon; full strength on hover and on the latest answer, 70% otherwise; "Inserted" / "Copied" with a check for 1.8s). While Claude works: a spinner and "Claude is reading the page…" in Ink Muted, until the first words arrive; from then the answer grows in place as Claude writes it, drawn once per frame, with a 7px Accent dot pulsing (1.1s ease-in-out, opacity 1 to 0.25) after the last word, steady under reduced motion. The log follows the answer down while you're at the bottom (within 48px) and leaves you alone once you scroll up to read. Stopping keeps the words so far, with a 12px Ink Faint “Stopped” beside its actions. Leaving mid-answer (another page, or closing the panel) does the same; with no words yet, the question waits under a quiet Ink Muted "Stopped when you left the chat." with Try again. A failure is a Danger line with Try again. The composer is a 12px-radius auto-growing field (44px to 180px) with a 30px round Accent send button inside its bottom-right corner (Pressed and Ink Faint while empty), which becomes an ink Stop square while Claude works; under it, an 11.5px Ink Faint "Sent to Claude with your login · secrets stay here" ("Claude only reads the sources you attach · secrets stay here" once a source is attached). **Context in the chat:** a wrapping row (6px gaps) just above the composer. It starts with a 28px pill, "Add context" with a Library icon (Line Strong hairline, 12.5px 600 Ink 2; Hover fill on hover; Accent Soft with Accent Ink and a 38% accent hairline while its menu is open), which reads "Context" once something is attached and is off while Claude answers. Each attached source follows as a 28px Hover-grey chip: its 13px icon in Ink Muted, the name (12.5px 600 Ink 2, cut at 150px) and a 22px round × (Ink Faint; Pressed fill and Ink on hover). A source that has failed turns its chip Danger Soft with #a12f1c; one that is syncing, Accent Ink. The menu is a 320px popover above the pill (top-start), "Claude may look things up in" as its label, then the sources as menuitemcheckbox rows (7px 10px, Hover fill on hover or focus): a 16px check box (1.5px Line Strong; ticked, Accent with a white check), the source's 28px tinted tile (folders and repositories Panel Info, AWS Panel Warning, MongoDB Panel Success), the name (13.5px 600 Ink) over its detail (12px Ink Muted; "Needs a look: …" in #a12f1c). Space or Enter ticks a row and the menu stays open; a source that isn't ready can be taken out but not ticked. A separator, then "Manage context…" (or "Set up context…" with none) links to the Context page. **What Claude looked at:** while it works with sources, the steps replace the spinner line as a short list in 12.5px Ink Muted: the latest three, each with its kind's 13px icon (a spinner on the one under way), and "N things looked at before" over them when there are more; any words Claude wrote before a step are let go of. Once the answer is in, they fold into a disclosure above it: "Looked 3 things up" with a 13px chevron that turns 90° open (a 6px-radius Hover fill on hover), listing every step.
+
+### Canvas
+A whiteboard that lives in the binder beside pages (`CanvasView.tsx` around the drawing in `src/canvas/CanvasBoard.tsx`, `canvas.css`), drawn with Excalidraw. The same drawing opens in a quick-note tab; see Floating Quick Note.
+- **Chrome:** one 48px bar in place of the page toolbar: the folder breadcrumbs (hidden at 900px and below), a Shapes icon in Ink Faint, the title, then the page actions (save state, Star, More). The title is a bare 32px field (15px/600, ink, 6px radius) that takes the Hover fill on hover and, focused, a Sheet ground with an Accent border and a 3px Accent Soft ring. Empty, it reads "Untitled canvas" in Ink Faint.
+- **Stage:** Excalidraw fills the rest, edge to edge, on white. It takes the binder's colours: Accent Blue for the chosen tool, selection and primary buttons (its own purple never shows, dialogs included), the Hover tint for its raised surfaces and the binder's UI font for its menus. Its theme toggle, AI tools and save-to-file are off.
+- **Drawing defaults:** clean lines (roughness 0), Nunito for text, elbow arrows and a white background, so a diagram looks finished without changing a setting. Each canvas remembers the last style used, and each browser remembers where it was scrolled.
+- **Empty canvas:** Excalidraw's welcome hints in the binder's voice: the Shapes mark in Accent, "Draw a flowchart, a diagram or a quick sketch." (17px/550, Ink Muted, UI font) and four items: Start a flowchart, Start an architecture diagram, Write it as text (Mermaid) and Help.
+- **Templates:** drawn in Excalidraw's own pale palette (green to start and end, blue for steps and services, yellow for decisions and queues, red for problems, violet for stores) with ink strokes and grey labels on arrows; the architecture template marks its backend with a dashed boundary and a plain text label rather than a frame, which would clip the arrows coming in.
+- **In lists:** a canvas carries the Shapes glyph (or its emoji) wherever a page carries FileText: the tree, Recent, Starred, Home, folder lists, search and Trash. Counts say "N pages and M canvases".
+- **Rules:** a canvas holds nothing, so it has no + action, no "New page inside" and is never a drop target in the tree. It can be starred, duplicated, moved and trashed like a page.
+
+### Home
+A greeting, the page, canvas and folder count, and New page / New canvas / New folder buttons. Under **Folders**, a wrapping grid of cards (min 208px, 16px gap). Each card is white with a line hairline and 8px radius: a 46px header (the folder's tab glyph and name, a hairline below) linking to the folder, the three most recently edited pages, and a hairline footer with the item count and when the folder last changed. Below, Recently edited and Starred (or Recently opened) lists.
+
+### Panels
+Tinted ground (8px radius, 12px 18px 12px 14px padding) with a 20px masked SVG icon in the panel's ink colour, and no left border stripe. Panel types: info, note, success, warning, error.
+
+### Status Lozenges & Date Chips
+Status lozenges are small uppercase labels (4px radius, 11.5px/700) in neutral, blue, green, yellow, red or purple, edited in a popover. Date chips are inline atoms; inside an unchecked task they turn red once the date has passed.
+
+**Reminder chips** are the date chip's shape (4px radius, 0.875em/550, tabular figures) with a 12px Bell before the time and, for a repeating one, an 11px Repeat mark after it at 75%. Waiting: Accent Soft with Accent Ink (hover #dce6fb). Overdue: Danger Soft with #a12f1c and a BellRing. Done: the date chip's grey with Ink Muted, a Check, and the time struck through. Clicking one opens the **time picker** (300px, 10px padding), shared with the Reminders list: a 34px field ("When? fri 5pm, in 2 hours…", focused on open), a 12.5px read-back line in Ink Muted ("Set for Tomorrow, 9:00 AM", or the typed time with "press Return", or #a12f1c "No time in that yet"), up to four (five with the line's own time) 30px pick rows (label 550 left, time 12.5px Ink Muted right; the current one on Accent Soft with its time in Accent Ink; the line's own time quoted in Accent Ink), a hairline, the Repeat select beside a Repeat icon, and a footer with the state ("Overdue" in #a12f1c, "Snoozed until…", "Done") and quiet danger Remove with a secondary Done ("Done for now" when it repeats; "Not done" once done).
+
+### Reminders list
+One column (820px max, the Home head type: 34px/750 title, 15px Ink Muted line). The companion and the composer of the Reminders panel come next (20px under the head line; the speech bubble up to 560px), answering as they do in the panel; the rows below answer with toasts. Groups (36px apart): 15px/700 Ink 2 heading with a Desk count pill; **Overdue**'s heading and pill in #a12f1c on Danger Soft; **Done** folds behind a chevron button. Each group is one white list (8px radius, Line hairline, 16px side padding) of 56px rows split by hairlines: a 20px round check (Line Strong ring; hover Accent on Accent Soft; overdue #e3a294; done filled Accent with a white tick), the words (14.5px/600, a link with an underline on hover when it has a page or note; struck through and Ink Muted when done) over a 12.5px meta line (FileText page title or NotebookPen "Quick note", Repeat and AlarmClock "Snoozed" marks), the time right-aligned in tabular figures (13.5px/600 Ink 2 over a 12px "in 2 h"; both #a12f1c with a BellRing when overdue), and three 32px icon buttons (Snooze, Change time, Delete, the last hovering to Danger on Danger Soft) at 55% until the row is hovered or one has focus. Snooze opens a 248px menu of three pick rows under "Remind me again". The empty state is the Trash one with a Bell.
+
+
+### Reminders panel
+A column on the right of the shell (see Layout), white with a Line hairline on its left. It opens the way the sidebar closes: the grid column widens over 260ms (ease-out) and the panel, held to the column's left edge, slides in from the window's edge while the page reflows beside it; closing runs back the same way, the panel inert as it goes. At 1100px and below it comes over the page instead (fixed to the right, min(392px, 100vw), the Pop shadow, an 18px slide with a fade over 260ms in and 180ms out), leaving the page its width. It stays open across visits (localStorage), steps aside on the Reminders page, and dims with the chrome while you type in a page, unless it has the keyboard. Esc anywhere in it (when no menu takes Esc first) closes it and gives the keyboard back to the sidebar's Reminders.
+- **Head:** 48px, so its hairline continues the toolbar row's: "Reminders" (14px 650) and two quiet icon buttons in Ink Muted, Open the Reminders page (Maximize2) and Close (X).
+- **Companion and speech:** the chosen companion at 64px (AppMark), its shadow on the ground under it (a navy radial ellipse at 20%, which shrinks to 72% and pales as it hops). Beside it, 14px away, what it says: the chat bubble's shape (14px radius, the 4px corner towards the companion) on Hover grey, 13.5px/1.45 Ink 2 with times in 650 Ink, tabular figures. The row keeps room for two lines (78px), so the composer never moves as the speech changes length; it stays pinned at the top when a short window scrolls the composer. Each new thing it says comes up with a 3px rise and fade over 220ms (not each keystroke of the same thought), from one live region, so screen readers hear it. What it says:
+  - idle: "What should I remind you about?"; "Next up: **Call Sam**, today at 4:00 PM." (the words cut with an ellipsis); overdue, on Danger Soft in #a12f1c: "One reminder is overdue. Tick it off below, or snooze it."
+  - drafting: "I'll remind you **tomorrow at 5:00 PM**, then every weekday."; without words yet "Tell me what, and I'll remind you …"; on Danger Soft: "I can't read “25pm” as a time. Try **5:30 pm**." and "That time has gone by. Pick a later one."
+  - after an action, for 4.5s (7s with Undo, a 13px 650 Accent Ink text button): "Got it. I'll remind you …", "Nice, that's done.", "Done for now. Next one …", "Okay, I'll remind you again …", "Moved to …", "Deleted “…”.", and after Undo of an add, "Okay, I won't."
+  - Times are said in a sentence: "today at 4:00 PM", "tomorrow at 9:00 AM", "on Friday at 9:00 AM" within the week, "on Mon 15 Jan at 9:00 AM" beyond.
+- **Companion motion:** it watches the pointer as the sidebar mark does. While the composer's words have the keyboard it reads along instead: its eyes and head follow the text cursor (measured in the field's own font), its ears stay up and its pupils widen halfway. Setting a reminder or ticking one off is a cheer: the happy ^^ eyes for 1.6s, each companion's own flourish (see Companions) and the bubble's hop (520ms, up 7 units, then a small squash). While any are overdue the bubble's bell sits at its top right (the 20px Danger pill with a 2px Sheet ring), swinging once as it appears and again when another comes due. Under reduced motion only the eyes change.
+- **Composer:** a white box (12px radius, Line Strong hairline, a 1px shadow; the Focus border and a 3px 16% focus ring while its words have the keyboard), 20px in from the panel's sides:
+  - **Words:** a borderless 48px field, 15.5px/500 Ink, "Remind me to…" in Ink Faint. Return sets the reminder. What was typed survives closing the panel.
+  - **When:** a wrapping row of 28px pick buttons (6px radius, Line Strong hairline, 13px/550 Ink 2; hover fill with #bac0cd; pressing squashes to 96%; the chosen one Accent Soft with a 38% accent hairline and Accent Ink), each with its exact time as a tip: the time found in the words, quoted (“tomorrow 5pm”), first while there is one; In an hour; This evening or Later today; Tomorrow (chosen by default); Next Monday; and Pick a day (CalendarDays), which shows the day once one is picked ("Thu, Dec 17"). A new time typed in the words becomes the choice again; the words lose that time only while it is the choice.
+  - **Pick a day:** unfolds under the picks (grid rows from 0 over 260ms, with a fade), behind a hairline. A month (see the month, below), then a 30px time field (Clock icon, 112px, tabular figures, red border while it can't be read; it reads "7:30pm", "17:45", "9", "noon", and a bare 1 to 6 means the afternoon) and 26px picks for 9 AM, 12 PM, 3 PM and 6 PM. In a short window the composer scrolls so its foot shows.
+  - **Foot:** behind a hairline, the Repeat menu as a quiet 32px button (Repeat icon in Ink Faint, the choice in 13px/550 Ink 2, a ChevronDown; hover fill) and **Remind me**, a 34px primary button with a Bell, Desk Deep with Ink Faint until there are words and a time still to come.
+- **The month:** "December 2026" (13.5px 650) with 28px previous and next buttons (previous disabled at this month); narrow weekday initials (11.5px 600 Ink Faint, the full name as a tip), the week starting where this Mac's language starts it; six weeks always, so the box keeps its height. Days are 30px buttons (6px radius, 13px/500 Ink 2, tabular figures; hover fill): other months' days in Ink Faint, past days disabled in #b8bdcc, today in 700 Accent Ink with a 38% accent ring, the chosen day filled Accent with white 650. One day holds the keyboard: arrows move a day or a week, Page Up and Page Down a month, Home and End the week's ends, Return or Space picks.
+- **List:** under a hairline, scrolling on its own (the composer keeps up to all but 168px of the panel). Groups 18px apart, each a 13px/700 Ink 2 heading with its count pill (Overdue in #a12f1c on Danger Soft), then rows split by hairlines with no box: the round check, the words (14px/600, one line), and under them the time in 600 Ink 2 with "· in 2 h" in Ink Muted (both #a12f1c with a BellRing once overdue), the page or quick note, the repeat and "Snoozed". Snooze, Change time and Delete come up over the end of the line (on a white fade) while the row is pointed at or one of them has the keyboard; on touch screens they always show. Empty, a 13px Ink Muted note: "Nothing coming up. You can also type /remind on any line of a page to be reminded about it." Last, "See all reminders" (13px 600 Accent Ink, with how many are done).
+- **Ticking off** (here and on the page): the check fills Accent with a small pop (to 118%, 260ms), a 1.5px line draws through the words (280ms) as they turn Ink Muted, and the row pales to 45% before it goes, 420ms in all; a repeating one comes back with its next time. Under reduced motion it goes at once.
+- **Just added:** its row arrives with a 6px drop and fade (320ms) and is washed in Accent Soft, reaching 8px past each side, fading over 2.2s (a still wash under reduced motion).
+
+### Habits page
+The companion's stage. One column (820px max, 56px 40px 96px padding) with the Home head type: "Habits" (34px/750) and "Small things for a kinder day. Keep the ones you like, and your companion nudges you through the day." (15px Ink Muted).
+- **Stage:** the chosen companion at 96px (AppMark) on its ground shadow (the Reminders panel's, 12px tall), and 18px to its right what it says: the chat bubble's shape at page size (18px radius, the 6px corner towards the companion), on Hover grey, 16px/1.5 Ink 2 with names and times in 650 Ink, up to 58ch. The row keeps 124px, room for two lines and a row of buttons, so the page below never moves as the speech changes. Each new thing it says comes up with the panel's rise and fade.
+  - It says, in turn: an action's answer for 4.5s (7s with Undo); "One moment…"; "Thinking about your day…" or "Picking a few for you…" with a quiet Stop; Claude's own line over the suggestions, or "Here are a few I'd start with. Keep the ones you like."; "Hi! Tell me a little about your day, and I'll suggest a few small habits to make it kinder." (on the first visit); a waiting nudge; "No habits yet. Ask me for ideas, or add your own."; "Next up: **Drink water**, at 2:00 PM." (or "after 20 more min at the screen"); "All quiet for now. I'll nudge you when it's time."
+  - **A waiting nudge:** the bubble turns Accent Soft with Ink text: "Time to **drink water**." (17px) over 30px buttons, primary **Done** (Check), secondary **Later** (a 28% accent hairline) and quiet **Skip**. The companion cheers and hops, and holds up the habit's drawing: a 38px tile at its lower right with a 2.5px Sheet ring and a soft shadow, swinging up from behind it (620ms, from −16°, half size and 14px down, on an overshooting curve, after 120ms).
+  - **Thinking:** while Claude works, three white bubbles with a Line Strong ring (7, 10 and 14px) rise from its head toward the speech, each pulsing from 35% and 80% size to full over 1.3s, 180ms apart. The companion takes its thinking pose (see App Mark).
+  - Errors turn the bubble Danger Soft with #a12f1c text.
+  - Under the stage, notes in 13px Ink Muted, lined up with the speech: why Mewby's picks came instead of Claude's, or that nudges wait while the Mac app isn't running.
+- **About your day:** a white box (14px radius, Line hairline, a 1px shadow, 8px 24px 22px padding) of rows split by hairlines, each a 13px/650 Ink Muted label in a 112px column beside its controls:
+  - **My day:** a sentence of two 34px selects ("from 9 AM to 6 PM": 8px radius, Line Strong hairline, 14px/600 tabular, a 12px chevron; hover fill with #bac0cd); a day that ends before it starts says so in Danger 13px/600 under it.
+  - **On:** seven 34px round day buttons (12.5px/700 Ink 2, Line Strong ring; chosen, Accent with white; pressing squashes to 92%), then 28px pill sets, Weekdays and Every day (12.5px/650 Ink Muted; the matching set Accent Soft with Accent Ink).
+  - **Anything else?** a 38px field, 14.5px, with the composer's focus ring. There are no areas to pick: Claude chooses the kinds of habit from these answers.
+  - **Not suggesting:** only once something has been turned down. 32px pills on Hover grey (full radius, 13px/600 Ink 2): the kind's 20px drawing in a round tile and its name ("Meals"), or a habit of no kind by its name in quotes, then a 13px × in Ink Faint; hover darkens the pill and the × to Ink. Pressing one ("Suggest meals again") takes it off the list.
+  - **Foot:** behind a hairline, **Suggest habits** (primary, Sparkles), **Just Mewby's picks** (secondary) and Cancel once there is something to go back to; under them a 12.5px/1.45 Ink Faint line with a Lock icon: "Claude sees only these answers and your habits' names, through your Claude login. Nothing from your notes." The box falls to 50% while suggestions are on their way.
+  - Once saved, the box becomes a line on Hover grey (12px radius): the hours and days in 14px Ink 2 (times in 650 Ink), the line about the day under them in quotes (13px Ink Muted, one line, cut with an ellipsis up to 56ch), and quiet **Change** and **Suggest more** on the right.
+- **Suggestions:** a heading in 15px/700, "Suggested for you" with an Accent Sparkles (or "Mewby's picks"), and a quiet **Not now** on the right. The cards are dealt in, the page's one big moment: each rises 26px from −1.4° and 97% with a fade, 600ms, 120ms after the one before. A card is white (14px radius, Line hairline, a soft 24px lift) with its 52px drawing playing beside the text: the name (16.5px/700), when it nudges you (13px Ink Muted, tabular), and why (14px/1.5 Ink 2, up to 60ch), then **Add** (primary), **Adjust** and **Not for me** (quiet) in a row. Adjust unfolds the editor in the card, behind a hairline.
+  - **Added:** the card turns a green wash (#1a8f5a at 5%, a 40% green hairline), "✓ Added" in #17774a pops in (420ms, from 60%) in place of the buttons, and after 560ms the card folds away toward the list (360ms: its height to nothing, 14px down, 98%, fading) as the new row arrives below, washed in #1a8f5a at 14% fading over 1.8s.
+  - **Not for me:** the card slides 36px right and tilts 1.2° as it fades, then closes up (380ms), and the companion says "Okay, I won't suggest meals again." with Undo ("Okay, I can suggest meals again."). It stays said when that was the last card. **Not now** sends the cards off the same way but remembers nothing.
+- **Your habits:** a heading in 15px/700 with the Desk count pill and a secondary **Add your own** (Plus) on the right, then one white list (14px radius, Line hairline) of rows split by hairlines. A row: its 40px drawing, the name (15px/650; a 18px Accent "Now" pill while a nudge waits) over when it nudges (13px Ink Muted, tabular, "· notification too" with a 12px Bell when it does), today's dots, one for each nudge due today (8px, a Line Strong ring; done, filled #1a8f5a with a pop from 30%; "+2" in 12.5px Ink Muted for ticks beyond them), or in words where dots don't fit: "3 today", "None yet today" (screen-time habits, or more than 12 a day) and "Not today", a 32px round tick (Line Strong ring, Ink Faint check; hover green ring on a 10% green fill), Edit and Delete as faint icon buttons that brighten on hover or focus, and a switch (38×22, Line Strong, Accent when on; the white 18px knob slides 16px in 220ms). A waiting row is Accent Soft. A row switched off greys its drawing (55%) and its name, and its dots fade.
+- **Editing a habit:** inline, in place of the row (or the card's foot): rows with a 72px label column. **Name** (36px field, 15px/600, up to 360px); **Picture** (the eight drawings as 40px radio tiles, the chosen one Accent Soft with a 1.5px Accent ring); **When** (a segmented control on Desk, 30px options, the chosen one a white raised chip: Every so often, After screen time, Once a day), then the minutes, the time or the window as selects; **Days** (the day buttons and sets); **Nudge** (the same control: Companion only, Notification too). The foot reads the schedule back in 13px Ink Muted ("Every hour, 9 AM – 6 PM, weekdays"), or what's wrong in Danger 600 ("That window is shorter than 4 hours. Widen it, or nudge more often."), beside Cancel and Save. Esc cancels.
+- **Narrow** (the column under 600px, as with the Reminders panel open beside it): the companion at 72px; the setup's labels go above their controls; cards and rows take 44px and 36px drawings, and a row's dots move under its words.
+- **Reduced motion:** no dealing, folding, sliding, hops or thinking pulse; everything appears and goes at once and the drawings rest.
+
+### Habit drawings
+Eight small drawings (`HabitArt`), one for each kind of habit, drawn for Mewby on a 48-unit grid in 2.6-unit round-capped strokes in the kind's colour, on a tile of its pale wash (30% radius; the drawing at 80% of the tile). Water #2c68d8 on #e8f0fd: a glass, half full, a wave in it and a drop falling in. Eye breaks #8549c9 on #f2ebfb: an open eye. Moving #1a8f5a on #e2f4ea: a figure, arms up, with sparks either side. Posture #b27500 on #fdf2d6: a figure on a stool, sitting tall. Focus #d0482a on #fdebe5: a target with an arrow in the gold. Meals #bd5a14 on #fcefe2: a bowl with three lines of steam. Winding down #4a4fb5 on #ebebfa: a crescent moon and two stars. Other #2f8a52 on #e5f3ea: a sprout.
+- **Their moment:** each plays once, about a second, when shown with a nudge or a new card, and when the row or card it sits in is pointed at or has the keyboard: the water rises and the drop falls; the eye blinks and glances aside; the arms swing up and the sparks show; the figure sits up straight from a slump; the arrow flies in and the target shudders; the steam rises; the moon turns in and the stars twinkle; the sprout grows and unfolds its leaves. At rest each shows the moment's last frame. Under reduced motion they rest.
+
+### Context page
+One column like Habits (820px max, 56px 40px 96px padding): "Context" (34px/750) and "Repositories, folders, AWS accounts and databases Claude can look things up in when you chat about a page. …" (15px Ink Muted, 62ch).
+- **Add:** three 38px buttons in a wrapping row, 24px below: Folder or repository, AWS account, MongoDB. Each is white with a Line Strong hairline (8px radius, 14px 600 Ink) and a 26px Desk tile holding its icon; Hover fill with #bac0cd on hover, 98% when pressed. The one whose form is open is Accent Soft with Accent Ink and a 38% accent hairline, its tile white.
+- **The form:** the Habits setup box (white, 14px radius, Line hairline, a 1px shadow, 18px 24px 22px padding), rising 4px with a fade (240ms). A 15px/700 title ("Add a folder or repository"), then rows split by hairlines with a 112px 13px/650 Ink Muted label column, hints in 12.5px/1.45 Ink Muted (62ch). Choices are the Habits segmented control (Desk, 30px options, the chosen one a white raised chip): On this Mac / Clone a repository, and A profile on this Mac / An access key. Secrets (the secret key, the session token, the connection string) are password fields in the mono face at 13px; when editing they're empty with "Saved. Leave empty to keep it." The address, branch, region and name fields are 300px at most. Errors are 13px/600 #a12f1c; the foot, behind a hairline, holds the primary Add (Save when editing, with a spinner while it checks) and a quiet Cancel. Esc cancels. While it works, the rows fall to 60%.
+- **Repositories on this Mac:** under the folder form, behind a hairline: "Repositories on this Mac" (13px/700 Ink 2) with a 200px, 30px find field on the right, then rows (48px min, 8px radius, Hover fill on hover): a FolderGit2 in Ink Faint, the name (14px 600 Ink) with "Bitbucket owner/name · branch" (12.5px Ink Muted), the path under them (12px Ink Faint), and a 26px Accent Soft "Add" pill on the right ("Added" in Ink Muted once it's a source). The first eight show, then "Show all N".
+- **Sources:** "Sources" (15px/700 Ink 2) with the Desk count pill, then one white list (14px radius, Line hairline, 16px side padding) of rows split by hairlines. A row: a 40px tinted tile (10px radius; folders and repositories Panel Info, AWS Panel Warning, MongoDB Panel Success) with its icon (FolderGit2 for a repository, FolderOpen for a plain folder, Cloud, Database), the name (15px 650 Ink), the detail (13px Ink 2: "Bitbucket · team/repo · main · cloned by Mewby", "Account 1234-5678-9012 · ap-south-1", "shop on db.example.com:27017"; a path in Ink Muted) and the status (12.5px Ink Muted: "12 files · checked just now"; syncing, Accent Ink with a spinner; failed, #a12f1c with an alert icon and the reason). The actions on the right brighten on hover or focus: Check again (Update for a clone; a secondary "Try again" button on a failed row), Edit and Remove. Edit opens the form in the row's place, without its box. Remove asks first in the row ("Remove it?" with what that does, a solid Danger Remove and a focused quiet Keep). A new row is washed in Accent Soft fading over 2.2s. While anything syncs the page checks every 2s.
+- **Empty:** the empty state, a Library icon over "Nothing for Claude to look in yet" and how it works.
+- **Privacy line:** under everything, 12.5px/1.45 Ink Faint with a Lock icon, 68ch.
+- **Narrow** (under 720px): 40px 20px 80px padding, the form's labels above their controls, 36px tiles, and a row's actions under its words.
+- **Reduced motion:** no rise, wash or press.
+
+### Floating Quick Note (desktop companion)
+The binder at pocket size, in a transparent always-on-top window over every app.
+- **Bubble: Mewby, the cat** (or the companion chosen instead; see Companions under App Mark). An original tabby head (`floating/Cat.tsx`), not a borrowed character: Pressboard Navy fur with three darker stripes, a white muzzle, Marigold eyes, and inner ears in Tomato (left) and Marigold (right). The same drawing is the binder's logo and the app icon. It is drawn at 8/7 of its hit area (64px over 56px by default), so the ears rise just above it, and carries the Bubble shadow plus a faint white rim so it holds on dark desktops. The hit area is the person's to size: Small 44, Medium 56 (default), Large 72 or Extra Large 96 from the menu, or anything from 40 to 128 by pinching over it. It resizes about its centre, with no animation of its own: a pinch is the motion. The window's see-through margin is 24px up to Medium and grows in proportion above it (size × 24/56), so the ears, hop and shadow keep the same room at every size. It sits bottom-right by default and drags anywhere; while the card is open it is the close control, with ears up and eyes on the card. A Marigold pill at its bottom-right counts notes waiting on the Mac.
+- **Reminder bell:** while reminders are overdue, a 20px Danger pill (white BellRing 11px and the count, 11.5px/700 tabular) sits at the bubble's top right with the Board ring the pending badge has; hidden while the card is open. When one comes due the companion takes its happy hop and the bell rings once (900ms, swinging ±12° from its top; still under reduced motion).
+- **Habit nudge:** when a habit comes due (see Habits page), the companion takes its happy hop and holds up the habit's drawing: a 26px tile at the bubble's top left (10px out, 8px up) with a 2px white ring and a soft shadow, swinging up from behind the head (620ms, from −16° and 40%, on an overshooting curve, after 160ms; still under reduced motion), and the bubble's name adds "Time to drink water". It stays until the nudge is answered, here or anywhere else, and hides while the card is open. In the card, a strip sits above the footer (Accent Soft, 12px radius, 8px from the card's sides) and slides up 8px with a fade (360ms): the 30px drawing playing its moment, "Time to **drink water**." (13.5px Ink, the name in 650), a 30px primary **Done**, a quiet **Later** and a × icon button, Skip this one. If an answer can't be sent, the reason takes the words' place.
+- **Cat moods:** idle; *happy* when a note is filed or queued, or a reminder comes due (the eyes turn to ^^ arcs for 1.6s and it hops once: 520ms, up 7px, then a small squash); *sleepy* (eyes half shut) while the binder isn't running. At rest it blinks every 3.5–7.5s, twitches an ear every 14–30s and glances aside every 20–40s; its pupils follow a nearby pointer and settle back after 2.2s. All of it is rare and small, because it lives in peripheral vision; under reduced motion it holds still and only the eye state changes.
+- **Card:** a sheet (12px, Pop shadow plus a hairline ring), 380×460 by default, that opens from the bubble toward the screen centre, flipping left or down near the edges.
+- **Resizing:** the card's far edges and far corner (the side away from the cat) are invisible 8px resize strips with the matching resize cursor, so the cat never moves. The size is remembered. It runs from 320×300 up to the room on that side of the screen (8px from the far edges, or the 24px shadow margin under the menu bar); where there is less room than the chosen size, the card opens smaller rather than pushing the cat. Title and body keep the 760px reading measure however wide the card gets. Reset Note Size in the cat's menu goes back to the default.
+- **Divider tabs:** a row of divider tabs along the card's top edge, one for each note being written and each page open in the card, as in a browser (from 22px in, 3px apart, scrolling sideways without a scrollbar once they no longer fit, the one in front kept in view). The tab in front is the full divider (31px, its folder's stock, Tab Ink at 13px/650, up to 200px or half the row) and runs 2px into the sheet so the two read as one piece; it shows the chevron and an always-there close ×, and is the button that opens the list of folders and pages. The others stand on the sheet's edge, 25px and paler (their stock mixed 40% into the sheet, 62% on hover, with the sheet's hairline along their foot), Tab Ink at 82% in 12.5px/600, 34–140px wide; their × appears on hover over the end of a faded name, and not at all once a tab is under 64px, so a click on a squeezed tab always brings it forward. Squeezed that narrow, a page tab shows only its icon and a note tab the start of its name (the full name is the tooltip). A page tab carries its icon (FileText at 13px, or its emoji) before the title, a canvas tab the Shapes glyph; a note tab is named by its title, else its first line, else its folder. At the end, **+** is a blank sheet-coloured divider (30×23px, hairline ring, Ink Muted plus) that opens the + menu. A tab that opens or gets a new folder replays the tab rise from behind the card (480ms ease-out).
+- **Picker list:** a sheet menu (min(288px, card − 28px) wide, up to 360px tall and never past the card) with a search field on top (42px, hairline below, focused on open). Unfiltered it shows two groups: **Folders**, indented by depth with the tab glyph, and **Recent pages** (**Recent** once a canvas is among them), the five pages and canvases changed last (plus the chosen one), each with its folder path in a 12px faint second line. Each group heading (12px/600 Ink Muted) can carry what choosing from it does on the right in Ink Faint: "Opens in a tab" on pages, and "New note" on folders while a page is in front (with a note in front, a folder is simply where it goes). A page already in a tab carries an "open" tag. The list drops from the tab in front, kept inside the card. While searching, every match shows in one flat list, title-prefix matches and folders first. Esc clears the search, then closes the list; arrows move, Enter picks.
+- **A page open in the card:** the card becomes that page: its title in the title line, its body in the editor with the cursor at the end, saving as you type. The footer's status line reads "Saves as you type · Esc to close" (a spinner with "Saving…" while a save runs), and the primary Save button gives way to a quiet **New note** button (36px, Ink 2 on the sheet with a Line Strong hairline, Hover fill), since there is nothing to save by hand; it opens a note tab. Changes made in the binder arrive in place, block by block, without moving the cursor and outside undo; a page in a tab behind catches up when it comes forward. While Mewby isn't running, a page tab not yet loaded reads "… opens here when Mewby is running." and loads once it is.
+- **+ menu:** a small sheet menu under the + divider (196px, 6px padding, 12px radius, the picker's shadow and rise): New note (FileText, with a ⌘T key in Ink Faint 12px) and New canvas (Shapes), as 34px rows (14px Ink, 16px icons in Ink Muted) that take the Hover fill when pointed at or focused, with a 2px Accent Soft inset ring on keyboard focus. Arrows move, Tab, Esc or a click elsewhere closes it.
+- **A canvas in the card:** in front, the card takes the canvas size, 800×720 by default, leaving the drawing about 585px tall (enough that Excalidraw keeps its desktop layout, which turns phone-sized under 730px wide or 500px tall, with room to spare for a footer that wraps and for an empty canvas's welcome hints), remembered apart from the note size, with Reset Canvas Size in the cat's menu. The head row holds the canvas title where the toolbar would be (a bare 30px field, 15px/600 Ink, with the binder canvas title's Hover fill and Accent focus ring; read-only in Ink Muted until the canvas has opened), then the binder and More buttons; there is no chat. Below a hairline, Excalidraw fills the card edge to edge down to the footer, in the binder's colours; its ☰ menu leaves out Open, Export and Save as image, which need a file dialog. While the drawing code loads or the canvas opens, the space is a faint dot grid (Line Strong dots, 22px apart, at 70%). The footer reads "Saves as you draw · Esc to close" (a spinner with "Saving…" while a save runs). Esc on the drawing goes to Excalidraw first (finishing a shape, leaving text, closing its menus and dialogs, putting a tool down), then drops the selection, then closes the card. The drawing is let go of when its tab goes behind or the card closes, and opens fresh next time.
+- **Switching tabs:** each tab keeps its own editor state, so its text, cursor, scroll and undo come back exactly as left, and undo never reaches into another tab. Keys follow the browser: ⌘T new note (a blank note tab already open is reused), ⌘W close, ⌘⇧T reopen, ⌃Tab / ⌃⇧Tab and ⌘⇧] / ⌘⇧[ along, ⌘1–8 by place, ⌘9 the last; ← → Home End move along the tabs when one has focus. Closing a note with anything in it says "Closed “…”" with an Undo link in the footer; the last tab closed leaves a blank note. The tabs and their notes are kept on the Mac between launches.
+- **Editor:** the binder's editor, shared through `coreExtensions()`, so the same slash menu (tables, code, panels, expand, status, date, emoji, links), the same marks and the table, panel, link and image menus. Links open in the default browser.
+- **Secret:** an inline chip (24px, Hover fill with a Line hairline, 6px radius) holding a KeyRound icon in Ink Faint, the value as eight mono dots in Ink Muted (the value itself in mono Ink 2 while shown) and two 22×20 icon buttons, Show/Hide and Copy, whose tick turns the success panel ink for 1.6s. A shown secret hides itself after 30s. Clicking the dots opens a popover editor (300px) with a mono field that masks as you type and its own eye. Copied as text it is the dots; only its data attribute carries the value, so it survives a paste back into a page. Server search never reads it.
+- **Task table:** a table kind (`kind: 'tasks'`, `data-kind` on the table) with Sl no, Title, Assignee and Status columns, offered next to Task list in the slash and + menus. Sl no is 76px wide, in Ink Muted with tabular figures; each row's status starts as a grey To do lozenge. It looks after itself: Sl no counts the body rows as they are added, deleted or moved (a cell you are typing over, or anything but a plain number, is left alone), a new row starts To do with the cursor in its title, and Tab from a row's last cell goes to the next title, skipping the count.
+- **Images:** pasted, dropped or picked (toolbar, + menu, /image) like the binder, but kept on the Mac (served to the window as `tabs-image://`) until the note is filed, then uploaded; so a screenshot can go into a note while the binder isn't running. A file dropped anywhere on the card lands at the end of the note. While the note is open the window holds on to the mouse over the card, so drags from other apps can land. Unused kept images are cleared after a day.
+- **Ask Claude:** the binder's box (`AskAiMenu`), the same in the card: a popover at the cursor (min(400px, card − 16px)) with a Sparkles icon and "Ask Claude" (13px, 650), "About the selection · N words" in Ink Muted when text is selected, a 2-line auto-growing field, and a footer pairing a 12px Ink Faint note ("Sent to Claude with your Claude login · ↵ to ask") with a 32px primary Ask button (Pressed fill and Ink Faint text while the field is empty). While Claude writes, the note becomes a spinner and "Claude is writing…" and the button becomes a quiet Stop. Errors sit under the field in Danger at 12.5px. In the card, every popover keeps within the card rather than the window's see-through margin.
+- **Chat with Claude:** the binder's chat panel (`ChatPanel`, card variant), laid over the whole card in the note's place, with the divider tabs still on top; the note stays beneath as it was left (inert while covered), so its text, cursor and scroll are there on the way back. It comes in with a 180ms fade and 6px rise (none under reduced motion). Its toggle is a 30px icon button (MessageCircle, 16px) in the note's header, left of Open in binder. The chat's header (48px, the card's drag handle like the note's) holds a ← back button, "Chat about this note" ("page" for a page tab) at 14px 650 and New chat; there is no ×. Inside, it is the binder's chat at card size: 20px side padding, the composer 12px from the edges, and the privacy line on one line down to the smallest card. A page's tab has the page's saved chats, as in the binder (the Earlier chats clock in the header between the title and New chat, the latest three under an empty chat, the menu kept inside the card); a note tab's chat isn't saved and has no clock. Each tab keeps its own conversation and whether it was showing it; going back to the note keeps the chat mounted, so an answer still being written carries on, and **Insert in note** goes back to the note before the answer goes in at the cursor. Esc steps back one layer at a time: an open menu, then the chat (back to the note), then the card; Esc in the text closes the card unless a menu in the text (/, @) takes it first.
+- **Writing help (Ask Claude on selected text):** selecting more than a character of text (not in code) raises the ✦ Claude button 8px above the selection: a 30px pill on Sheet with a Line border, Sparkles, "Claude" and a ⌘J key chip, kept inside the card like the popovers. It and ⌘J open the same box in its edit form (min(400px, card − 16px)): the selected words keep a selection-coloured highlight while the box has the keyboard, the header reads "About the selection · N words", the field is one line, and under it sits a listbox of 32px rows (15px icon in Ink Muted, 13.5px label; the highlighted row on Hover with its icon in Ink): Improve writing, Fix spelling & grammar, Make shorter, Make longer, Use simpler words, Change tone ›, Continue writing, Summarize, Translate ›. Typing filters and highlights the first match; ↑↓ move; a › row opens its sub-list under a quiet back row (12.5px 600), and Backspace in the empty field goes back. The footer note reads "Sent to Claude with your Claude login · secrets stay here". The result replaces the list: the action as the header, Claude's version in the note's own type a size down (14.5px/1.6, headings 15.5px) on a faint Hover tint with a Line border (up to 280px or 45% of the window, scrolling), a one-line "Tell Claude what to change…" field, then Replace and Insert below (whichever fits the action is primary, with ⌘↵), a 32px ↻ icon button and a quiet Discard. While a revision runs the old version stays at 45% opacity. The box is a column that takes the room left on its side, measured at its natural height each time so it moves above the cursor when that side has more room: in a short card the list and the preview scroll (the highlighted row kept in view) while the field and buttons stay put. Both forms of the box are min(400px, card − 16px) wide.
+- **Summary of the note:** with nothing selected, the Ask box lists "Summarize this note" (TextQuote icon) and "Find action items" under its field once the note passes 25 words, in the same listbox rows; `/summarize` and the binder page's More menu ("Summarize with Claude") open the box already working, at the cursor or at the top of the note. While working and with the result, the header reads "Summary of this note" and the box takes the edit form's preview, refine field and actions, with Add to top as primary (⌘↵; "Update summary" when one is there already) and a secondary Insert here only when the cursor is below the top block. In the note it is a Note panel whose first line is a bold "Summary", followed by Claude's sentence and list; that panel at the very top is what Update summary replaces and what the next summary leaves out of what it reads.
+- **Action items:** the box's second suggestion, "Find action items" (ListChecks), with `/action items` and the page's More menu ("Find action items", opening the box at the end of the note). The header reads "Action items" and the preview is the note's own checklist (checkboxes inert in the preview). Add to end is primary (⌘↵; "Update action items" when the note has one), with Insert here only when the cursor sits above the last block. In the note it is an H2 "Action items" with the checklist straight under it, placed above the trailing empty line; that pair is what an update replaces, sending the current list (ticks and hand-added items) for Claude to keep and add to. When there is nothing to do, the box says "Claude found no action items in this note." under the field in Ink 2, the quiet form of the error line.
+- **Draw a diagram (binder and quick note):** `/diagram` (Workflow icon, "Claude draws this page on a new canvas") and the page's More menu ("Draw as a diagram") open `DiagramMenu`, the same box: a Workflow icon and "Draw a diagram" as its header ("Of the selection · N words" beside it when text is selected), the 2-line field ("What should it show? Or press ↵ to draw the whole page"), then four listbox rows: Flowchart: steps and decisions (Workflow), Sequence: who sends what to whom (Repeat), States: how something changes (GitBranch), Entities: things and how they relate (Network). The footer note reads "Sent to Claude with your Claude login · ↵ to draw" beside a primary Draw button; while working, "Claude is drawing…" then "Putting it on a canvas…", with a quiet Stop. There is no preview: the canvas is the result. It opens with the drawing fitted between the toolbar and the zoom controls (never above 100%), in the canvas's own look like the templates: roughness 0 and Nunito labels. In the page the link is its own paragraph, "Diagram: " then the canvas title as a link. A failure is the usual Danger line under the field, in plain words, and nothing is made. A row is highlighted only by a pointer that moves (the same holds for Ask Claude's rows and the link box's headings): a box that opens under a resting pointer leaves Enter meaning what was typed. In the quick note the box says "note" for a note tab ("Or press ↵ to draw the whole note"), the canvas is made through the desktop app (in the note's folder, or in what holds the page open in the tab), and it opens in a canvas tab beside the note. Bringing another tab forward drops the request. A link to a canvas or page clicked in the card opens it in a tab. Like every pop-up on the card, the box stays inside it: where it fits neither below nor above the cursor, it moves over the lines it points at.
+- **Tidy with Claude:** after a dictation lands, a compact popover chip (4px padding) just under the end of the words, without taking focus: a 28px text button (Sparkles + "Tidy with Claude", 13px 600) and a 28px Ink Faint × ("Keep as said"). Pressed, it reads "Tidying…" with a spinner and a quiet Stop; done, "✓ Tidied" with a quiet Undo, stepping back after 6s; on a problem, the message in Danger (12.5px, up to 260px) with Try again. Any other change to the note, a click elsewhere or Esc puts it away (Esc goes to the chip before the card). The tidy is its own undo step. Same in the binder and the card.
+- **Dictation:** the toolbar's mic and the grey live words, as in the binder, but the live state reads in the footer status line ("Listening 0:07 · Esc to discard" with the red dot, then a spinner and "Writing it down in English…", then "Heard German, written in English." with a muted mic icon), since the floating pill would cover the title. Esc while listening discards and does not close the card; closing the card while listening still writes the words into the waiting note.
+- **Heading links:** a page in a tab has the binder's heading link buttons, and its links are the binder's own addresses, so they open the page in the binder at the heading; the footer says "Link to “…” copied. It opens the page at this heading." A note still being written has none, since it has no address yet. Links to a heading of the same note (`#<anchor>`) work in both, and a click scrolls the card's text so the heading sits just under the title.
+- **The keyboard:** the card always takes typing when you come back to it from another app. A first click on the card reaches it, so the cursor lands where you clicked, and Mewby asks macOS for the keyboard on every press (once more, twice, if macOS hasn't given it yet). A press on the header or on the footer's words leaves the cursor in the text. When the window gets the keyboard back with nothing on the card focused, the cursor goes back into the note where it was.
+- **Page links (@):** from the page list the desktop app fetches with the folders, and keeps for when the binder isn't running. Clicking one opens that page in the binder.
+- **Toolbar:** the binder's toolbar sits in the head row, left of the chat, binder and more buttons. As the card narrows it drops whole groups, in this order (widths are the toolbar's own room, 114px less than the card beside all three buttons): insert (≤790px), undo/redo (≤620), alignment (≤537), the text-style menu (≤503), numbered list (≤354), then the lists (≤320). Bold, italic, More, colour, Dictate and the + menu always stay, and everything dropped is still in the + menu, the slash menu or on the keyboard. Those six need 237px, more than a card under 356px leaves beside the three buttons, so there the binder button folds away instead; the More menu's **Open Binder** covers for it, reading **Open Page in Binder** on a page's tab. The toolbar never scrolls sideways.
+- **Type:** the title line is the Title token (22px/700). The body is the document body (16px/1.7). In-body headings step down to 18, 16 and 14px so nothing outranks the title; filed into the binder, the same note renders at full document scale.
+- **Footer:** a status line on the left (UI 12.5px in ink-2, with only its icon in the panel success or warning ink; at rest a note's reads "Files into <folder> · Esc to close") and, for a note, the primary Save button (36px) with a ⌘↵ key chip on the right; for an open page or canvas, the quiet New note button.
+- **Filing moment:** on save the fields clear at once and a static copy of the note drops 10px and fades out (180ms, ease-in) while the blank card fades back in underneath (260ms ease-out, after 120ms), and the cat hops. Typing can carry on straight away; a failed save puts the note back ahead of anything typed since.
+- **Typing:** the head row (toolbar included) and the footer hint recede to 30% while you type and return on pointer movement, as the binder's chrome does.
+
+### App Mark, App Icon & Menu Bar Icon
+All of them come from drawings that already exist; none is drawn separately.
+- **App mark (binder logo) and favicon:** Mewby, drawn from the same shapes in `floating/catArt.ts` as the bubble and the app icon. `public/favicon.svg` is the cat at rest (`catMarkup()`). The sidebar shows it at 30px (`AppMark` in `src/components/AppMark.tsx`), and there it watches the pointer anywhere in the window:
+  - **Eyes then head:** the pupils catch up with the pointer in about 55ms and the head in about 280ms, so the eyes lead and the head follows. The head turns about the chin (up to 5° and about a unit across), and the face slides further than the skull (1.8 units across, 1.4 down) so the move reads as a turn. Each eye aims on its own, so the eyes cross slightly when the pointer is on the nose. The pupils are clipped to the iris and travel up to 2.3 units across and 1.6 down.
+  - **Interest:** within 280px the pupils widen from slits toward round, up to 1.95× as wide, and the ears perk, up to 7°. A fast flick anywhere widens them too, fading over about a second. When the pointer first arrives, the ear on its side flicks once (20°, 320ms, at most every 4s).
+  - **Rest:** with no pointer, at load or 1.5s after it leaves the window, the cat looks down at the page. It blinks every 4.5–9s, but only while awake. After 40s without pointer movement it dozes: eyes close over 900ms, ears droop, chin dips. The next movement snaps the eyes open, then it blinks once.
+  - **Reminders:** when a reminder comes due while the binder is open, it hops (520ms, up 7 units, then a small squash) with the happy eyes for 1.6s; under reduced motion only the eyes change. The Reminders panel shows the same drawing at 64px, which also reads along with its composer (see Reminders panel).
+  - **Thinking:** while Claude works on habit suggestions (see Habits page), the companion looks up and to the right, its head tilted toward the thought bubbles, pupils narrowed and ears half up; it doesn't doze, and the pointer doesn't pull its eyes away.
+  - **Off:** while the sidebar is collapsed or off-screen, nothing updates. Pressing it squashes it to 92% (120ms). Under reduced motion it is the still drawing, with no squash.
+- **Companions:** the mark and the bubble show the same companion, one of eighteen originals drawn in `floating/avatars.tsx`: **Mewby** (the cat, the default), **Whole cat** (Mewby sitting, with a tail), **Ginger** (a ginger-and-white kitten sitting whole: a white blaze and chest, big teal eyes with a fine lash line and two sparkles, pink ears and nose, a soft blush, a rose collar with a small gold charm, and a curled tail with a deeper tip; in its own palette, with soft gradients for a painted look), **Rider** (a chibi head and shoulders drawn from a photo the user gave: short black hair, curly on top and faded at the sides, a neat full beard, thick brows, warm brown skin and brown eyes with whites; a black mesh riding jacket with silver reflective chevrons and arm bands, a hydration pack's harness with its chest buckle, and the pack's blue drinking tube; also in its own palette), **Dog** (floppy deep-navy ears, a white blaze, Marigold brows), **Princess** (navy hair, a Plum dress, a Marigold crown), **Snake** (a Jade coil with slit Marigold eyes), **Owl** (ear tufts, Marigold eyes, a Tomato beak), **Fox** (Tomato, with navy-tipped ears, a cream ruff and its tail curled under its chin), **Bunny** (navy, with long pink-lined ears, puffy white cheeks and two front teeth), **Panda** (pale, with navy ears and eye patches, holding a Jade bamboo sprig), **Penguin** (a navy coat, a white face, a Marigold beak and feet), **Frog** (Jade, eyes up on top with sideways pupils, a wide smile), **Dragon** (Plum, with Marigold horns, a Tomato crest, little wings and a pale belly), **Bear** (cocoa, with round ears and a soft muzzle), **Hamster** (apricot and round, a sunflower seed in its paws), **Unicorn** (pale, with a navy mane streaked Plum and Cobalt, a spiral Marigold horn) and **Robot** (a Slate steel head with Cobalt side bolts, glowing Marigold eyes on a navy visor, an antenna with a Tomato bulb, a heart in its chest). Each is built from the same named parts as the cat (eyes and pupils, ears, head, face, fur), mapped once in `src/styles/avatars.css`, so all of them look, blink, perk and doze as above, and each celebrates in its own way: the whole cat and Ginger swish their tails, the rider grins and waves (his brows lift as he perks up, and one rises where an ear would flick), the dog shows its tongue, the princess's crown glints, the snake flicks its tongue, the owl flaps, the fox wags its tail, the bunny's nose wiggles, the panda's bamboo sways, the penguin flaps three times, the frog's throat puffs, the dragon breathes two puffs of smoke, the bear sends up a little Tomato heart, the hamster's cheeks puff, the unicorn's mane sways and its horn sparkles, and the robot's bulb glows, its heart beats twice and it waves (its antenna also rises as it takes an interest, and wobbles where an ear would flick). The rosy cheeks some of them wear are Tomato at about a third strength. Ears perk the way they hang (the dog's lift outward). In the bubble a 16% white rim is drawn around the whole figure, not around each part. The choice is one setting kept by the binder's server, so the sidebar and the bubble always agree; an id this build doesn't know shows Mewby.
+- **Companion picker:** pressing the mark opens a popover (384px, the Pop sheet): "Choose your companion" (14px 650), a grid of radio buttons four across and four down, each a live 48px companion over its name (13px 600) and a line about it (11.5px Ink Muted), and a closing note in 12px Ink Muted, "Shows here and on the quick note's bubble." The chosen one sits on Accent Soft with a 38% accent hairline and an 18px Accent check badge. Hover lifts a companion 2px, and pressing squashes it to 94%. The chosen one takes the keyboard; the arrows move through the grid and choose as they go (← → along; ↑ ↓ within the column, wrapping to its other end, so a short last row is fine; Home and End). A choice takes effect at once in the sidebar and the bubble, and the picker stays open to try another. Esc, a click outside or the mark again closes it, and Esc gives the keyboard back to the mark. A failed save puts the previous companion back with a toast. The quick note's cat menu offers the same choice as a Companion submenu.
+- **App icon:** Mewby, the quick-note cat, from the same shapes as the bubble (`floating/catArt.ts`), so the icon and the bubble cannot drift apart. It sits on the macOS icon grid: a paper superellipse body (824px on a 1024px canvas, near-white (#fbfbfd) at the top shading to desk-deep at the foot, a 6% ink edge), the cat at 12× its 64-unit grid set a little low so the ears have air, a soft navy lift under the cat, and the standard drop shadow. A paper ground rather than Pressboard Navy, because a navy cat on navy loses its silhouette below 64px.
+- **Menu bar icon:** a template image (black, tinted by macOS): a folder silhouette in a 1.5px outline at 18pt, with two divider tabs set into the raised edge.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** give every folder a tab colour, and carry it to its glyph, the route line and its breadcrumb chip (The Tab Means Section Rule).
+- **Do** use Accent Blue for selection and primary actions, and nothing else.
+- **Do** use Tab Ink (#121729) for any text on a full tab-stock fill.
+- **Do** keep document body text at 16px/1.7 within the 760px measure.
+- **Do** separate layout surfaces with 1px hairlines, and keep shadows for things that float (The Only Floating Things Cast Shadows Rule).
+- **Do** let the chrome recede while typing (opacity 0.3, 900ms after a 350ms delay) and return it on pointer movement.
+- **Do** honour `prefers-reduced-motion`: the route draw, the floating window's tab rise and menu motion all collapse to instant, and the sidebar cat holds still.
+
+### Don't:
+- **Don't** use a tab colour as a generic accent, a CTA fill, a selected-row fill or decoration.
+- **Don't** put white text on tab-stock fills.
+- **Don't** bring back a grey desk or a lifted page card in the binder, or shadows on the sidebar and its rows.
+- **Don't** add coloured side-stripe borders to panels, callouts or cards; panels are a tinted ground plus an icon.
+- **Don't** use Atlassian or Confluence names, logos or marks anywhere in the product.
+- **Don't** turn the quick-note cat into a generic chat blob, or swap it for a character from someone else's film, anime or game; Mewby is the product's own. The same goes for every companion: each is drawn here, never a borrowed character or a lookalike of one.
+- **Don't** let the cat fidget: no idle loops, no motion more often than every few seconds, and nothing at all under reduced motion. Following the pointer is not fidgeting, because it answers the user's own movement and stops when the pointer stops.

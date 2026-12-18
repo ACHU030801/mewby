@@ -1,0 +1,14 @@
+node_modules
+dist
+data
+.impeccable/questions
+.impeccable/review
+*.log
+.DS_Store
+desktop/renderer
+desktop/server
+release
+vendor
+# reference pictures, not part of the app
+IMG_1207.JPG
+1000_F_556022830_DMTczgmgxUzS05DmA6uBOcbJiWLGodat.jpg

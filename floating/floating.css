@@ -1,0 +1,1229 @@
+/* Floating quick-note window: the Mewby binder world at pocket size.
+   The window itself is transparent; only the bubble and the note card are drawn. */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+/* The window turns selection off, and Chromium carries that into fields: they would take typing but never
+   draw a caret. Every place to type gets it back (the search, the link box, dates and statuses). */
+input,
+textarea {
+  user-select: text;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+::selection {
+  background: color-mix(in oklab, var(--tab, var(--tab-marigold)) 30%, white);
+}
+
+/* ---------- stage: bubble plus card, anchored to the bubble's corner ---------- */
+
+/* --bubble is the bubble's chosen size and --margin the see-through margin around everything, which grows with a
+   big bubble; both are set from desktop/main.mjs. */
+.stage {
+  position: fixed;
+  inset: var(--margin, 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 14px;
+}
+.stage.v-down {
+  flex-direction: column-reverse;
+}
+.stage.h-left {
+  align-items: flex-start;
+}
+
+/* ---------- the bubble: Mewby, the cat ---------- */
+
+.bubble {
+  position: relative;
+  flex: none;
+  width: var(--bubble, 56px);
+  height: var(--bubble, 56px);
+  border-radius: var(--r-lg);
+  cursor: grab;
+  transition: transform 180ms var(--ease-out);
+}
+.bubble:hover {
+  transform: translateY(-1px);
+}
+.bubble:active {
+  cursor: grabbing;
+  transform: none;
+}
+.bubble:focus-visible {
+  outline-offset: 3px;
+}
+
+/* The art is 8/7 of the hit area (64px over 56px at the default size), so ears, tufts and crowns rise just above it.
+   The companion's own motion is in src/styles/avatars.css; this is what only the bubble does. */
+.cat {
+  position: absolute;
+  left: calc(var(--bubble, 56px) / -14);
+  top: calc(var(--bubble, 56px) / -7);
+  width: calc(var(--bubble, 56px) * 8 / 7);
+  height: calc(var(--bubble, 56px) * 8 / 7);
+  filter: drop-shadow(0 1px 1px rgb(18 23 41 / 0.3)) drop-shadow(0 8px 10px rgb(18 23 41 / 0.32));
+  transition: transform 140ms var(--ease-out);
+}
+.bubble:active .cat {
+  transform: scale(0.95);
+}
+.cat .av-fur {
+  transition: fill 180ms;
+}
+.cat .av-fur-line {
+  transition: stroke 180ms;
+}
+.bubble:hover .cat .av-fur {
+  fill: var(--board-raised);
+}
+.bubble:hover .cat .av-fur-line {
+  stroke: var(--board-raised);
+}
+/* Ears perk while the pointer is on the bubble and while the note is open. */
+.bubble:hover .cat,
+.cat.is-open {
+  --perk: 0.7;
+}
+.cat .av-ear,
+.cat .av-brow {
+  transition: transform 180ms var(--ease-out);
+}
+/* The eyes jump to where they look; here they glide there instead. */
+.cat :is(.av-look-left, .av-look-right) {
+  transition: transform 240ms var(--ease-out);
+}
+/* Asleep-ish while the binder isn't running. */
+.cat.is-sleepy .av-eye {
+  transform: scaleY(0.4);
+  transition-duration: 600ms;
+}
+.cat.is-sleepy.is-blink .av-eye {
+  transform: scaleY(0.1);
+}
+/* The authored moment: a note is filed and the companion hops. */
+.cat .av-body {
+  transform-origin: 50% 100%;
+}
+.cat.is-happy .av-body {
+  animation: cat-hop 520ms var(--ease-out);
+}
+@keyframes cat-hop {
+  35% {
+    transform: translateY(-7px);
+  }
+  70% {
+    transform: translateY(0) scale(1.03, 0.95);
+  }
+}
+
+.bubble-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--tab-marigold);
+  color: var(--tab-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--board);
+}
+
+/* Reminders overdue: a bell above the companion's shoulder, which rings as one comes due. */
+.bubble-bell {
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 6px 0 5px;
+  border-radius: var(--r-full);
+  background: var(--danger);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--board);
+  transform-origin: 50% 0;
+}
+.bubble.is-nudging .bubble-bell {
+  animation: bell-ring 900ms var(--ease-out);
+}
+@keyframes bell-ring {
+  10%,
+  50% {
+    transform: rotate(-12deg);
+  }
+  30%,
+  70% {
+    transform: rotate(10deg);
+  }
+  90% {
+    transform: rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble.is-nudging .bubble-bell {
+    animation: none;
+  }
+}
+
+/* A habit come due: the companion holds up its drawing, opposite the bell. */
+.bubble-prop {
+  position: absolute;
+  left: -10px;
+  top: -8px;
+  z-index: 2;
+  border-radius: 30%;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 6px 14px -6px rgb(18 23 41 / 0.45);
+  pointer-events: none;
+  animation: bubble-prop 620ms cubic-bezier(0.34, 1.5, 0.5, 1) 160ms both;
+}
+@keyframes bubble-prop {
+  from {
+    opacity: 0;
+    transform: translate(8px, 14px) rotate(-16deg) scale(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble-prop {
+    animation: none;
+  }
+}
+
+/* ---------- the note card ---------- */
+
+.note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  /* Set from the chosen size (desktop/main.mjs), and directly while a resize is under way. */
+  width: var(--note-w, 380px);
+  height: var(--note-h, 460px);
+  padding-top: 30px;
+  transform-origin: 100% 100%;
+  animation: note-in 260ms var(--ease-out) both;
+}
+.note[hidden] {
+  display: none;
+}
+.stage.h-left .note {
+  transform-origin: 0 100%;
+}
+.stage.v-down .note {
+  transform-origin: 100% 0;
+  --enter-y: -10px;
+}
+.stage.v-down.h-left .note {
+  transform-origin: 0 0;
+}
+/* Resize handles: invisible strips on the card's far edges and its far corner, away from the bubble,
+   so resizing never moves the bubble. They sit under the divider tab and the folder menu. */
+.note-resize {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+.note-resize.is-side {
+  top: 30px;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.note-resize.is-end {
+  top: 26px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: ns-resize;
+}
+.note-resize.is-corner {
+  top: 26px;
+  left: -4px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+}
+.stage.h-left .note-resize:is(.is-side, .is-corner) {
+  left: auto;
+  right: -4px;
+}
+.stage.v-down .note-resize:is(.is-end, .is-corner) {
+  top: auto;
+  bottom: -4px;
+}
+.stage.h-left.v-up .note-resize.is-corner,
+.stage.h-right.v-down .note-resize.is-corner {
+  cursor: nesw-resize;
+}
+/* While resizing, nothing on the page reacts to the pointer, so the cursor holds wherever it goes. */
+:root.is-resizing {
+  cursor: var(--resize-cursor);
+  user-select: none;
+}
+:root.is-resizing body {
+  pointer-events: none;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y, 10px)) scale(0.97);
+  }
+}
+
+.note-card {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  border-radius: var(--r-lg);
+  box-shadow:
+    0 0 0 1px rgb(18 23 41 / 0.07),
+    var(--shadow-pop);
+}
+
+/* The divider tabs, one for each note being written and each page open here, as in a browser. The one showing
+   stands in front in its folder's colour and is also the picker for folders and pages; the others wait on the
+   card's top edge, paler. The strip lets the pointer through between tabs, to the card's resize edge. */
+.note-tabs {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 32px;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+  /* Tabs size against the whole strip, which has a set width, rather than the row of tabs, which follows them. */
+  container-type: inline-size;
+}
+.note-tab-list {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+  height: 100%;
+  padding-left: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.note-tab {
+  position: relative;
+  z-index: 2;
+  flex: 0 1 auto;
+  display: flex;
+  min-width: 34px;
+  max-width: 140px;
+  height: 25px;
+  margin-bottom: 2px;
+  color: color-mix(in oklab, var(--tab-ink) 82%, transparent);
+  isolation: isolate;
+  pointer-events: auto;
+}
+.note-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklab, var(--tab) 40%, var(--sheet));
+  border-radius: var(--r-tab);
+  /* The card's edge runs along the bottom of a tab behind it. */
+  box-shadow: inset 0 -1px 0 rgb(18 23 41 / 0.08);
+  transform: perspective(48px) rotateX(9deg);
+  transform-origin: bottom;
+  transition:
+    background 200ms ease,
+    filter 140ms;
+}
+.note-tab:hover::before {
+  background: color-mix(in oklab, var(--tab) 62%, var(--sheet));
+}
+.note-tab.is-active {
+  z-index: 3;
+  flex: 0 0 auto;
+  max-width: min(200px, 50cqw);
+  height: 31px;
+  margin-bottom: 0;
+  color: var(--tab-ink);
+}
+.note-tab.is-active::before {
+  background: var(--tab);
+  box-shadow: none;
+}
+.note-tab.is-active:is(:hover, :has([aria-expanded='true']))::before {
+  filter: brightness(1.06) saturate(1.05);
+}
+.note-tab-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 12px 0 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: var(--r-tab);
+}
+.note-tab.is-active .note-tab-main {
+  padding: 0 30px 0 18px;
+  font-size: 13px;
+  font-weight: 650;
+}
+/* A single blank note has no close button, so no room is kept for one. */
+.note-tab.is-active:not(:has(.note-tab-close)) .note-tab-main {
+  padding-right: 14px;
+}
+.note-tab-main:focus-visible {
+  outline-offset: -3px;
+}
+.note-tab-chevron {
+  flex: none;
+  opacity: 0.75;
+  transition: transform 180ms var(--ease-out);
+}
+.note-tab-main[aria-expanded='true'] .note-tab-chevron {
+  transform: rotate(180deg);
+}
+/* A page's icon sits before its title, as in the binder's sidebar. */
+.note-tab-page {
+  flex: none;
+  margin-right: -1px;
+  opacity: 0.8;
+}
+.note-tab-emoji {
+  flex: none;
+  font-size: 13px;
+  line-height: 1;
+}
+.note-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Close: always on the tab showing, on the others as the pointer comes over them (the title fades out under it). */
+.note-tab-close {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-xs);
+  color: inherit;
+  opacity: 0;
+  translate: 0 -50%;
+  /* Unseen, it lets the click through to the tab. */
+  pointer-events: none;
+  transition:
+    opacity 120ms,
+    background 120ms;
+}
+.note-tab:is(:hover, :focus-within) .note-tab-close {
+  opacity: 0.7;
+  pointer-events: auto;
+}
+.note-tab.is-active .note-tab-close {
+  opacity: 0.55;
+  pointer-events: auto;
+}
+/* Squeezed narrow, a tab behind is all click-to-show: its close button stays away (⌘W still closes it). */
+.note-tab[data-narrow]:not(.is-active) .note-tab-close {
+  display: none;
+}
+/* Squeezed narrow, a tab behind keeps its name for sizing but shows only what fits: a page its icon, a note the
+   start of its name. */
+.note-tab[data-narrow]:not(.is-active) .note-tab-main {
+  justify-content: center;
+  gap: 0;
+  padding: 0 6px;
+}
+.note-tab.is-page[data-narrow]:not(.is-active) .note-tab-label {
+  visibility: hidden;
+}
+.note-tab .note-tab-close:hover {
+  opacity: 1;
+  background: rgb(18 23 41 / 0.1);
+}
+.note-tab:not(.is-active, [data-narrow]):is(:hover, :focus-within) .note-tab-label {
+  mask-image: linear-gradient(to left, transparent 10px, #000 22px);
+}
+/* New note: a blank divider waiting at the end of the row. */
+.note-tab-add {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 23px;
+  margin: 0 0 2px 3px;
+  color: var(--ink-muted);
+  isolation: isolate;
+  pointer-events: auto;
+}
+.note-tab-add::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sheet);
+  border-radius: var(--r-tab);
+  box-shadow:
+    0 0 0 1px rgb(18 23 41 / 0.08),
+    inset 0 -1px 0 rgb(18 23 41 / 0.08);
+  transform: perspective(48px) rotateX(9deg);
+  transform-origin: bottom;
+  transition: background 140ms;
+}
+.note-tab-add:hover {
+  color: var(--ink);
+}
+.note-tab-add:hover::before {
+  background: color-mix(in oklab, var(--sheet) 92%, var(--ink));
+}
+.note-tab-add:focus-visible {
+  outline-offset: 1px;
+}
+/* A tab just opened slips in as a fresh divider, rising from behind the card. */
+.note-tab.is-rising {
+  z-index: 0;
+}
+.note-tab.is-rising::before {
+  transition: none;
+}
+
+.note-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 42px;
+  padding: 6px 8px 0;
+  flex: none;
+  cursor: grab;
+  container: note-head / inline-size;
+}
+/* Bold, italic, More, colour, Dictate and + need 237px; beside the chat, binder and more buttons (98px with their
+   gaps) that's 335px of the head's room, a 351px card. Below 340px (a 356px card), keeping a little in hand, the
+   binder button folds away; the More menu opens the binder, or the page, instead. */
+@container note-head (width < 340px) {
+  .note-head:has(.note-chat-btn) .note-binder-btn {
+    display: none;
+  }
+}
+
+/* The binder's toolbar, sized to the card. As the card narrows, whole groups drop out, least needed first; each
+   stays reachable: the insert tools from the + menu, undo and redo on the keyboard, headings and lists from the
+   slash menu or Markdown (#, 1., -, [ ]). Bold, italic, more, colour and + always stay. */
+.note-tools {
+  flex: 1;
+  min-width: 0;
+  margin-right: 2px;
+  container-type: inline-size;
+}
+/* The binder's narrow-screen toolbar (a sideways scroll with a fade) keys off the viewport, and this window is
+   always narrow; here the groups below do that job instead. Breakpoints are the measured widths each set needs. */
+.note-tools .toolbar {
+  overflow: visible;
+  padding-right: 0;
+  mask-image: none;
+}
+/* The binder's floating menus over a table, panel or link are sized for a page; in this window they wrap. */
+.floating-toolbar {
+  flex-wrap: wrap;
+  max-width: min(calc(100vw - 16px), calc(var(--card-w, 100vw) - 24px));
+}
+
+@container (max-width: 790px) {
+  .note-tools [data-group='insert'] {
+    display: none;
+  }
+}
+@container (max-width: 620px) {
+  .note-tools [data-group='history'] {
+    display: none;
+  }
+}
+@container (max-width: 537px) {
+  .note-tools [data-tool='align'] {
+    display: none;
+  }
+}
+@container (max-width: 503px) {
+  .note-tools [data-group='style'] {
+    display: none;
+  }
+}
+@container (max-width: 354px) {
+  .note-tools [data-tool='ordered'] {
+    display: none;
+  }
+}
+@container (max-width: 320px) {
+  .note-tools [data-group='lists'] {
+    display: none;
+  }
+}
+.note-head:active {
+  cursor: grabbing;
+}
+.note-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--ink-muted);
+  transition:
+    background 120ms,
+    color 120ms;
+}
+.note-icon-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* Chrome steps back while you type and returns as soon as the pointer moves, as in the binder. */
+.note-head > *,
+.status.is-hint {
+  transition: opacity 220ms ease;
+}
+.stage.is-typing .note-head > *,
+.stage.is-typing .status.is-hint {
+  opacity: 0.3;
+  transition: opacity 900ms 350ms ease;
+}
+.stage.is-typing .note-head > :is(:focus-visible, :has(:focus-visible)) {
+  opacity: 1;
+  transition: opacity 120ms ease;
+}
+
+.note-title {
+  flex: none;
+  margin: 0 22px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  caret-color: var(--ink);
+  user-select: text;
+  max-width: 760px;
+}
+.note-title::placeholder {
+  color: var(--ink-faint);
+  font-weight: 650;
+}
+
+.note-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 22px 16px;
+  user-select: text;
+  cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.note-body > div {
+  height: 100%;
+}
+.note-body .ProseMirror:focus,
+.note-body .ProseMirror:focus-visible {
+  outline: none;
+}
+/* However wide the card is pulled, lines keep the binder's 760px reading measure. */
+.note-body .doc {
+  max-width: 760px;
+  min-height: 100%;
+}
+/* Headings step down from the note title (22px) so nothing in the body out-ranks it.
+   Filed into the binder, the same note renders at full document scale. */
+.note-body .doc h1 {
+  font-size: 18px;
+}
+.note-body .doc h2 {
+  font-size: 16px;
+}
+.note-body .doc h3 {
+  font-size: 14px;
+}
+
+/* ---------- chat with Claude, over the note ---------- */
+
+/* The binder's chat, filling the card in the note's place; the note stays beneath as it was left. The header
+   moves the card like the note's own does. */
+.chat-panel.is-card {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: auto;
+  border-left: 0;
+  border-radius: var(--r-lg);
+  box-shadow: none;
+  animation: chat-card-in 180ms var(--ease-out);
+}
+@keyframes chat-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel.is-card {
+    animation: none;
+  }
+}
+.chat-panel.is-card .chat-head {
+  height: 48px;
+  padding: 6px 8px 0 8px;
+  gap: 6px;
+  cursor: grab;
+}
+.chat-panel.is-card .chat-head:active {
+  cursor: grabbing;
+}
+.chat-panel.is-card .chat-log {
+  padding: 16px 20px 8px;
+}
+.chat-panel.is-card :is(.chat-bubble, .chat-answer, .chat-error) {
+  user-select: text;
+}
+.chat-panel.is-card .chat-compose {
+  margin: 8px 12px 0;
+}
+.chat-panel.is-card .chat-note {
+  margin: 7px 20px 11px;
+}
+
+/* ---------- footer: status and the one action ---------- */
+
+/* A canvas tab: its name sits in the head where the toolbar would be, and the drawing fills the card edge to edge
+   between the head and the footer. Excalidraw brings its own tools; canvas.css puts them in the binder's colours. */
+.note-canvas-title {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  margin-right: 4px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 600 15px/1 var(--font-ui);
+  text-overflow: ellipsis;
+  cursor: text;
+  transition:
+    background 120ms,
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.note-canvas-title:hover:not(:read-only) {
+  background: var(--hover);
+}
+.note-canvas-title:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--sheet);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.note-canvas-title:read-only {
+  color: var(--ink-muted);
+  cursor: inherit;
+}
+.note-canvas-title:read-only:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+.note-canvas-title::placeholder {
+  color: var(--ink-faint);
+}
+.note-canvas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.note-canvas-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* While the drawing code loads or the canvas opens: an empty dot grid where the drawing will be. */
+.note-canvas-wait {
+  flex: 1;
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  opacity: 0.7;
+}
+
+.note-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 10px 10px 22px;
+  border-top: 1px solid var(--line);
+}
+.status {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.status > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.status svg {
+  flex: none;
+}
+.status.is-hint {
+  color: var(--ink-faint);
+}
+.status.is-saved,
+.status.is-offline {
+  color: var(--ink-2);
+}
+.status.is-saved {
+  font-weight: 550;
+}
+.status.is-saved svg {
+  color: var(--panel-success-ink);
+}
+.status.is-offline svg {
+  color: var(--panel-warning-ink);
+}
+.status.is-error {
+  color: var(--danger);
+}
+.status-link {
+  flex: none;
+  margin-left: 2px;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.status-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.save-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border-radius: var(--r-md);
+  background: var(--board);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(18 23 41 / 0.2);
+  transition:
+    background 140ms,
+    opacity 140ms;
+}
+.save-btn:hover:not(:disabled) {
+  background: var(--board-raised);
+}
+.save-btn:disabled {
+  background: var(--pressed);
+  color: var(--ink-faint);
+  box-shadow: none;
+}
+.save-btn kbd {
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: rgb(255 255 255 / 0.14);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+}
+.save-btn:disabled kbd {
+  background: rgb(18 23 41 / 0.06);
+}
+/* With a page open in the card there is nothing to save by hand; this goes back to writing a new note. */
+.new-note-btn {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition:
+    background 140ms,
+    color 140ms;
+}
+.new-note-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* ---------- folder menu ---------- */
+
+.folder-menu {
+  position: absolute;
+  top: 34px;
+  left: 14px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: min(288px, calc(var(--note-w) - 28px));
+  max-height: min(360px, calc(var(--note-h) - 48px));
+  border-radius: var(--r-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px rgb(18 23 41 / 0.08),
+    var(--shadow-pop);
+  outline: none;
+  overflow: hidden;
+  animation: menu-in 160ms var(--ease-out) both;
+}
+.target-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-faint);
+}
+.target-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.target-search input::placeholder {
+  color: var(--ink-faint);
+}
+.target-search:focus-within {
+  color: var(--ink-2);
+}
+.target-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 6px 6px;
+  scrollbar-width: thin;
+}
+.target-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 10px 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+/* What choosing from the group does with the note. */
+.target-group-does {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+/* Under the + tab: a new note or a new canvas. */
+.add-menu {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: var(--r-lg);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px rgb(18 23 41 / 0.08),
+    var(--shadow-pop);
+  animation: menu-in 160ms var(--ease-out) both;
+}
+.add-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+}
+.add-menu-item svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+.add-menu-item span {
+  flex: 1;
+}
+.add-menu-item kbd {
+  color: var(--ink-faint);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+.add-menu-item:hover,
+.add-menu-item:focus-visible {
+  outline: none;
+  background: var(--hover);
+}
+.add-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.folder-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px 0 calc(10px + var(--depth, 0) * 16px);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.folder-item.is-active {
+  background: var(--hover);
+}
+.folder-item[aria-selected='true'] {
+  font-weight: 600;
+}
+.folder-item.has-path {
+  height: 44px;
+}
+.target-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.folder-item-title,
+.target-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.target-path {
+  margin-top: 1px;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+.target-page {
+  flex: none;
+  width: 18px;
+  color: var(--ink-muted);
+}
+.target-emoji {
+  flex: none;
+  width: 18px;
+  font-size: 15px;
+  line-height: 1;
+  text-align: center;
+}
+.folder-item-meta {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.folder-item-check {
+  flex: none;
+  color: var(--ink-2);
+}
+.folder-empty {
+  margin: 0;
+  padding: 10px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.tab-glyph {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.tab-glyph-back {
+  fill: color-mix(in oklab, var(--tab) 45%, white);
+}
+.tab-glyph-tab {
+  fill: var(--tab);
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Dictation. The live state shows in the status line here, so the binder's floating label under the
+   microphone (which would cover the title) stays hidden. */
+.dictate-chip {
+  display: none;
+}
+.status.is-listening {
+  color: var(--ink);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.status.is-listening .dictate-dot {
+  flex: none;
+}
+.status.is-info {
+  color: var(--ink-2);
+}
+.status.is-info svg {
+  color: var(--ink-muted);
+}
+
+/* ---------- a habit waiting on you, above the footer ---------- */
+
+.habit-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 10px 8px;
+  padding: 7px 6px 7px 8px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  animation: habit-strip 360ms var(--ease-out) both;
+}
+.habit-strip-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.habit-strip-text b {
+  font-weight: 650;
+}
+.habit-strip-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+@keyframes habit-strip {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .habit-strip {
+    animation: none;
+  }
+}

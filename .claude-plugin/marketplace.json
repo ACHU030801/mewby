@@ -1,0 +1,12 @@
+{
+  "name": "mewby-local",
+  "owner": { "name": "Mewby" },
+  "metadata": { "description": "Claude plugins for Mewby, the local notes binder in this folder." },
+  "plugins": [
+    {
+      "name": "mewby",
+      "source": "./plugins/mewby",
+      "description": "Import design docs, specs and other documents into Mewby."
+    }
+  ]
+}

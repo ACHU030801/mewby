@@ -1,0 +1,534 @@
+/* Companions (floating/avatars.tsx): what every avatar does, wherever it lives. Two engines drive them, the bubble
+   (floating/Cat.tsx) and the sidebar mark (src/components/AppMark.tsx). They set these numbers and toggle the state
+   classes; this sheet maps them onto the parts:
+     --lx/--ly, --rx/--ry  each eye's gaze, -1…1          --dil   pupils widening, 0…1
+     --perk                ears, -1 drooping … 1 alert     is-blink, is-twitch-left/right, is-happy (bubble)
+   Each avatar's own numbers arrive inline (avatarStyle): --av-tx/--av-ty pupil travel, --av-dx/--av-dy widening,
+   --av-pivot where the head turns about. */
+
+.av {
+  --lx: 0;
+  --ly: 0;
+  --rx: 0;
+  --ry: 0;
+  --dil: 0;
+  --perk: 0;
+  /* Which way each ear turns as it perks: a cat's ears tip outward, a dog's floppy ears lift. */
+  --ear-l: -1;
+  --ear-r: 1;
+  overflow: visible;
+}
+.av-dog {
+  --ear-l: 1;
+  --ear-r: -1;
+}
+
+.av :is(.av-body, .av-eye, .av-ear, .av-pupil, .av-tail, .av-tongue, .av-sparkle, .av-wing, .av-brow, .av-nose, .av-leaf, .av-throat, .av-puff, .av-antenna, .av-glow, .av-heart, .av-love, .av-cheek, .av-mane, .av-horn) {
+  transform-box: fill-box;
+}
+
+/* ---------- eyes: blink, follow, widen ---------- */
+
+.av-eye {
+  transform-origin: 50% 55%;
+  transition: transform 90ms ease-out;
+}
+.av.is-blink .av-eye {
+  transform: scaleY(0.1);
+}
+.av-look-left {
+  transform: translate(calc(var(--lx) * var(--av-tx) * 1px), calc(var(--ly) * var(--av-ty) * 1px));
+}
+.av-look-right {
+  transform: translate(calc(var(--rx) * var(--av-tx) * 1px), calc(var(--ry) * var(--av-ty) * 1px));
+}
+.av-pupil {
+  transform-origin: center;
+  transform: scale(calc(1 + var(--dil) * var(--av-dx)), calc(1 + var(--dil) * var(--av-dy)));
+}
+.av-happy {
+  opacity: 0;
+}
+.av.is-happy .av-eyes {
+  opacity: 0;
+}
+.av.is-happy .av-happy {
+  opacity: 1;
+}
+
+/* ---------- ears and tufts: perk with the engine, flick now and then ---------- */
+
+.av-ear {
+  transform-origin: 50% 100%;
+}
+.av-ear-left {
+  transform: rotate(calc(var(--perk) * 7deg * var(--ear-l)));
+}
+.av-ear-right {
+  transform: rotate(calc(var(--perk) * 7deg * var(--ear-r)));
+}
+/* A dog's ears hang from where they meet the head. */
+.av-dog .av-ear-left {
+  transform-origin: 86% 6%;
+}
+.av-dog .av-ear-right {
+  transform-origin: 14% 6%;
+}
+.av.is-twitch-left .av-ear-left {
+  animation: av-flick-left 320ms var(--ease-out);
+}
+.av.is-twitch-right .av-ear-right {
+  animation: av-flick-right 320ms var(--ease-out);
+}
+@keyframes av-flick-left {
+  30% {
+    transform: rotate(calc(20deg * var(--ear-l)));
+  }
+}
+@keyframes av-flick-right {
+  30% {
+    transform: rotate(calc(20deg * var(--ear-r)));
+  }
+}
+
+/* ---------- each one's own touch ---------- */
+
+/* The sitting cat's tail (and the ginger kitten's) swishes when its right ear flicks, and when it is happy. */
+:is(.av-sitting-cat, .av-ginger) .av-tail {
+  transform-origin: 0% 100%;
+}
+:is(.av-sitting-cat, .av-ginger):is(.is-twitch-right, .is-happy) .av-tail {
+  animation: av-tail 1000ms ease-in-out;
+}
+@keyframes av-tail {
+  25% {
+    transform: rotate(-14deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+/* The rider's brows lift as he perks up, one goes up where an ear would flick, and he grins and waves at a filed note
+   (his smile replaces his mouth). */
+.av-rider .av-brow {
+  transform: translateY(calc(var(--perk) * -0.9px));
+  transition: transform 180ms var(--ease-out);
+}
+.av-rider.is-twitch-left .av-brow-left,
+.av-rider.is-twitch-right .av-brow-right {
+  transform: translateY(-1.6px) rotate(calc(-8deg * var(--brow-side, 1)));
+}
+.av-rider .av-brow-right {
+  --brow-side: -1;
+}
+.av-rider .av-mouth {
+  transition: opacity 120ms;
+}
+.av-rider.is-happy .av-mouth {
+  opacity: 0;
+}
+.av-rider .av-wing-right {
+  transform-origin: 50% 8%;
+}
+.av-rider.is-happy .av-wing-right {
+  animation: av-wave 1000ms ease-in-out;
+}
+
+/* The dog's brows lift as it perks up, and its tongue comes out when the note opens or a note is filed. */
+.av-dog .av-brow {
+  transform: translateY(calc(var(--perk) * -1.2px));
+}
+.av-dog .av-tongue {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  transition: transform 220ms var(--ease-out);
+}
+.av-dog:is(.is-open, .is-happy) .av-tongue {
+  transform: none;
+}
+
+/* The princess's crown tips and a sparkle catches it. */
+.av-crown {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.av-princess:is(.is-twitch-left, .is-twitch-right) .av-crown {
+  animation: av-crown 560ms var(--ease-out);
+}
+@keyframes av-crown {
+  30% {
+    transform: rotate(-6deg);
+  }
+  65% {
+    transform: rotate(3deg);
+  }
+}
+.av-sparkle {
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+}
+.av-princess:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-sparkle {
+  animation: av-sparkle 800ms ease-out;
+}
+@keyframes av-sparkle {
+  35% {
+    transform: scale(1.15) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+/* The snake tastes the air: its tongue flicks out twice. */
+.av-snake .av-tongue {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+.av-snake:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-tongue {
+  animation: av-tongue 520ms ease-out;
+}
+@keyframes av-tongue {
+  18%,
+  34% {
+    transform: none;
+  }
+  46% {
+    transform: scaleY(0.3);
+  }
+  60%,
+  74% {
+    transform: none;
+  }
+}
+
+/* The owl flaps when a note is filed. */
+.av-wing-left {
+  transform-origin: 70% 8%;
+}
+.av-wing-right {
+  transform-origin: 30% 8%;
+}
+.av-owl.is-happy .av-wing-left {
+  animation: av-flap-left 560ms var(--ease-out);
+}
+.av-owl.is-happy .av-wing-right {
+  animation: av-flap-right 560ms var(--ease-out);
+}
+@keyframes av-flap-left {
+  25%,
+  70% {
+    transform: rotate(22deg);
+  }
+  48% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes av-flap-right {
+  25%,
+  70% {
+    transform: rotate(-22deg);
+  }
+  48% {
+    transform: rotate(-6deg);
+  }
+}
+
+/* The fox's tail, curled under its chin, wags from its root when a note is filed and when its right ear flicks. */
+.av-fox .av-tail {
+  transform-origin: 92% 20%;
+}
+.av-fox:is(.is-happy, .is-twitch-right) .av-tail {
+  animation: av-fox-tail 900ms ease-in-out;
+}
+@keyframes av-fox-tail {
+  25% {
+    transform: rotate(-7deg);
+  }
+  55% {
+    transform: rotate(4deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* The bunny's nose wiggles: when an ear flicks, and when a note is filed. */
+.av-bunny .av-nose {
+  transform-origin: 50% 50%;
+}
+.av-bunny:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-nose {
+  animation: av-nose 480ms ease-in-out;
+}
+@keyframes av-nose {
+  20%,
+  60% {
+    transform: translateY(-0.7px) scale(1.08);
+  }
+  40%,
+  80% {
+    transform: none;
+  }
+}
+
+/* The panda's bamboo leaves sway. */
+.av-panda .av-leaf {
+  transform-origin: 0% 100%;
+}
+.av-panda:is(.is-happy, .is-twitch-left, .is-twitch-right) .av-leaf {
+  animation: av-leaf 900ms ease-in-out;
+}
+@keyframes av-leaf {
+  30% {
+    transform: rotate(-9deg);
+  }
+  65% {
+    transform: rotate(5deg);
+  }
+}
+
+/* The penguin flaps three times when a note is filed, and waves a flipper when an ear would flick. */
+.av-penguin .av-wing-left {
+  transform-origin: 80% 6%;
+}
+.av-penguin .av-wing-right {
+  transform-origin: 20% 6%;
+}
+.av-penguin.is-happy .av-wing-left {
+  animation: av-flipper-left 720ms ease-in-out;
+}
+.av-penguin.is-happy .av-wing-right {
+  animation: av-flipper-right 720ms ease-in-out;
+}
+.av-penguin.is-twitch-left .av-wing-left {
+  animation: av-flipper-left 320ms ease-in-out;
+}
+.av-penguin.is-twitch-right .av-wing-right {
+  animation: av-flipper-right 320ms ease-in-out;
+}
+@keyframes av-flipper-left {
+  16%,
+  50%,
+  84% {
+    transform: rotate(28deg);
+  }
+  33%,
+  67% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes av-flipper-right {
+  16%,
+  50%,
+  84% {
+    transform: rotate(-28deg);
+  }
+  33%,
+  67% {
+    transform: rotate(-4deg);
+  }
+}
+
+/* The frog's throat puffs out and back. */
+.av-frog .av-throat {
+  transform-origin: 50% 30%;
+}
+.av-frog:is(.is-happy, .is-twitch-left, .is-twitch-right) .av-throat {
+  animation: av-throat 700ms ease-in-out;
+}
+@keyframes av-throat {
+  35% {
+    transform: scale(1.22, 1.6);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+}
+
+/* The dragon breathes two puffs of smoke, and flutters its wings when a note is filed. */
+.av-dragon .av-puff {
+  opacity: 0;
+}
+.av-dragon:is(.is-happy, .is-twitch-left, .is-twitch-right) .av-puff {
+  animation: av-puff 900ms ease-out;
+}
+@keyframes av-puff {
+  15% {
+    opacity: 0.9;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px) scale(1.25);
+  }
+}
+.av-dragon .av-wing-left {
+  transform-origin: 96% 90%;
+}
+.av-dragon .av-wing-right {
+  transform-origin: 4% 90%;
+}
+.av-dragon.is-happy .av-wing-left {
+  animation: av-flap-left 560ms var(--ease-out);
+}
+.av-dragon.is-happy .av-wing-right {
+  animation: av-flap-right 560ms var(--ease-out);
+}
+
+/* The robot's antenna rises as it takes an interest and wobbles when an ear would flick. When a note is filed its
+   bulb glows, its heart beats twice and it waves. */
+.av-robot .av-antenna {
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--perk) * -1.2px));
+}
+.av-robot:is(.is-twitch-left, .is-twitch-right) .av-antenna {
+  animation: av-antenna 640ms ease-out;
+}
+@keyframes av-antenna {
+  25% {
+    transform: rotate(-11deg);
+  }
+  55% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+.av-robot .av-glow {
+  transform-origin: center;
+  opacity: 0;
+}
+.av-robot.is-happy .av-glow {
+  animation: av-glow 1000ms ease-out;
+}
+@keyframes av-glow {
+  20%,
+  60% {
+    opacity: 0.38;
+    transform: scale(1.1);
+  }
+}
+.av-robot .av-heart {
+  transform-origin: center;
+}
+.av-robot.is-happy .av-heart {
+  animation: av-heart 800ms ease-in-out;
+}
+@keyframes av-heart {
+  15%,
+  55% {
+    transform: scale(1.35);
+  }
+  35%,
+  75% {
+    transform: none;
+  }
+}
+.av-robot .av-wing-right {
+  transform-origin: 50% 10%;
+}
+.av-robot.is-happy .av-wing-right {
+  animation: av-wave 1000ms ease-in-out;
+}
+@keyframes av-wave {
+  20% {
+    transform: rotate(-150deg);
+  }
+  40% {
+    transform: rotate(-120deg);
+  }
+  60% {
+    transform: rotate(-150deg);
+  }
+  80% {
+    transform: rotate(-120deg);
+  }
+}
+
+/* The bear sends up a little heart when a note is filed. */
+.av-bear .av-love {
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.av-bear.is-happy .av-love {
+  animation: av-love 1100ms ease-out;
+}
+@keyframes av-love {
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.9);
+  }
+}
+
+/* The hamster stuffs its cheeks: they puff out and back. */
+.av-hamster .av-cheek-left {
+  transform-origin: 80% 50%;
+}
+.av-hamster .av-cheek-right {
+  transform-origin: 20% 50%;
+}
+.av-hamster:is(.is-happy, .is-twitch-left, .is-twitch-right) .av-cheek {
+  animation: av-cheek 640ms ease-in-out;
+}
+@keyframes av-cheek {
+  40% {
+    transform: scale(1.22);
+  }
+  75% {
+    transform: scale(0.97);
+  }
+}
+
+/* The unicorn's mane sways when an ear flicks, and its horn sparkles when a note is filed. */
+.av-unicorn .av-mane {
+  transform-origin: 70% 0%;
+}
+.av-unicorn:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-mane {
+  animation: av-mane 800ms ease-in-out;
+}
+@keyframes av-mane {
+  30% {
+    transform: rotate(-5deg);
+  }
+  65% {
+    transform: rotate(3deg);
+  }
+}
+.av-unicorn .av-horn {
+  transform-origin: 50% 100%;
+}
+.av-unicorn.is-happy .av-horn {
+  animation: av-horn 800ms ease-out;
+}
+@keyframes av-horn {
+  35% {
+    transform: scale(1.12);
+    filter: brightness(1.15);
+  }
+}
+.av-unicorn:is(.is-happy, .is-twitch-right) .av-sparkle {
+  animation: av-sparkle 800ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av,
+  .av * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

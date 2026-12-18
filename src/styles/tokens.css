@@ -1,0 +1,88 @@
+/* Mewby — design tokens.
+   A white binder: white sidebar and full-width white pages, one blue for what is selected or primary,
+   and divider-tab colours used only where they mean "this section". The pressboard navy now belongs to
+   Mewby the cat, the floating window and dark overlays (tooltips, toasts). */
+
+:root {
+  /* Pressboard navy: Mewby's fur, the floating window, tooltips and toasts */
+  --board-900: #121729;
+  --board-800: #181f37;
+  --board: #1d2540;
+  --board-raised: #262f4f;
+  --board-hover: #222a48;
+  --board-line: #313b5c;
+  --board-text: #c6cce0;
+  --board-muted: #949dbc;
+  --board-strong: #f4f6fc;
+
+  /* Desk and sheet */
+  --desk: #eceef3;
+  --desk-deep: #e3e6ed;
+  --sheet: #ffffff;
+  --line: #e3e6ec;
+  --line-strong: #cdd2dd;
+  --ink: #172033;
+  --ink-2: #39435e;
+  --ink-muted: #5a6380;
+  --ink-faint: #6a7290;
+  --hover: #f1f3f7;
+  --pressed: #e6e9f0;
+  --link: #2456c7;
+  --focus: #3d6fe0;
+  --danger: #c33d27;
+  --danger-soft: #fdece8;
+
+  /* Binder chrome: the white sidebar, and the one blue for selected rows and primary actions */
+  --nav: #ffffff;
+  --accent: #2456c7;
+  --accent-hover: #1c46a6;
+  --accent-soft: #e9effc;
+  --accent-ink: #1d4cb5;
+
+  /* Divider tab stock: fills carry dark label ink (>= 4.5:1). */
+  --tab-tomato: #e8603f;
+  --tab-marigold: #f2b035;
+  --tab-jade: #36a872;
+  --tab-cobalt: #4a7df0;
+  --tab-plum: #a06bdb;
+  --tab-slate: #8a93b0;
+  --tab-ink: #121729;
+
+  /* Panels */
+  --panel-info-bg: #eaf1fe;
+  --panel-info-ink: #2b63d9;
+  --panel-note-bg: #f3eefc;
+  --panel-note-ink: #7a45c2;
+  --panel-success-bg: #e7f6ee;
+  --panel-success-ink: #1f8754;
+  --panel-warning-bg: #fff5d9;
+  --panel-warning-ink: #a86b00;
+  --panel-error-bg: #fdece8;
+  --panel-error-ink: #c8412a;
+
+  /* Type */
+  --font-ui: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Shape and depth (4px grid) */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-tab: 9px 9px 0 0; /* the divider tab: rounded top corners only */
+  --r-full: 999px; /* count badges: a pill, radius half its height */
+  --shadow-sheet: 0 1px 2px rgb(18 23 41 / 0.05), 0 10px 30px -14px rgb(18 23 41 / 0.16);
+  --shadow-pop: 0 2px 6px rgb(18 23 41 / 0.07), 0 18px 44px -10px rgb(18 23 41 / 0.26);
+  --shadow-float: 0 1px 3px rgb(18 23 41 / 0.08), 0 8px 24px -6px rgb(18 23 41 / 0.2);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Layout */
+  --measure: 760px;
+  --sheet-pad: 80px;
+  --chrome-h: 48px;
+
+  color-scheme: light;
+}

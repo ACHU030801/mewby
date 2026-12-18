@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T11:04:08+00:00",
+  "title": "Design System: Mewby",
+  "extensions": {
+    "colorMeta": {
+      "board": {
+        "role": "primary",
+        "displayName": "Pressboard Navy",
+        "canonical": "#1d2540",
+        "oklch": "oklch(27.1% 0.052 270)",
+        "tonalRamp": [
+          "oklch(18% 0.017 270)",
+          "oklch(28% 0.037 270)",
+          "oklch(38% 0.052 270)",
+          "oklch(50% 0.052 270)",
+          "oklch(62% 0.052 270)",
+          "oklch(74% 0.052 270)",
+          "oklch(86% 0.029 270)",
+          "oklch(95% 0.013 270)"
+        ]
+      },
+      "board-deep": {
+        "role": "primary",
+        "displayName": "Deep Pressboard",
+        "canonical": "#121729",
+        "oklch": "oklch(20.9% 0.037 271)",
+        "tonalRamp": [
+          "oklch(18% 0.012 271)",
+          "oklch(28% 0.026 271)",
+          "oklch(38% 0.037 271)",
+          "oklch(50% 0.037 271)",
+          "oklch(62% 0.037 271)",
+          "oklch(74% 0.037 271)",
+          "oklch(86% 0.021 271)",
+          "oklch(95% 0.009 271)"
+        ]
+      },
+      "tab-tomato": {
+        "role": "secondary",
+        "displayName": "Tomato Tab",
+        "canonical": "#e8603f",
+        "oklch": "oklch(65.7% 0.176 35)",
+        "tonalRamp": [
+          "oklch(18% 0.056 35)",
+          "oklch(28% 0.127 35)",
+          "oklch(38% 0.176 35)",
+          "oklch(50% 0.176 35)",
+          "oklch(62% 0.176 35)",
+          "oklch(74% 0.176 35)",
+          "oklch(86% 0.099 35)",
+          "oklch(95% 0.044 35)"
+        ]
+      },
+      "tab-marigold": {
+        "role": "secondary",
+        "displayName": "Marigold Tab",
+        "canonical": "#f2b035",
+        "oklch": "oklch(80.0% 0.151 78)",
+        "tonalRamp": [
+          "oklch(18% 0.048 78)",
+          "oklch(28% 0.108 78)",
+          "oklch(38% 0.151 78)",
+          "oklch(50% 0.151 78)",
+          "oklch(62% 0.151 78)",
+          "oklch(74% 0.151 78)",
+          "oklch(86% 0.084 78)",
+          "oklch(95% 0.038 78)"
+        ]
+      },
+      "tab-jade": {
+        "role": "secondary",
+        "displayName": "Jade Tab",
+        "canonical": "#36a872",
+        "oklch": "oklch(65.4% 0.130 159)",
+        "tonalRamp": [
+          "oklch(18% 0.042 159)",
+          "oklch(28% 0.094 159)",
+          "oklch(38% 0.13 159)",
+          "oklch(50% 0.13 159)",
+          "oklch(62% 0.13 159)",
+          "oklch(74% 0.13 159)",
+          "oklch(86% 0.073 159)",
+          "oklch(95% 0.033 159)"
+        ]
+      },
+      "tab-cobalt": {
+        "role": "secondary",
+        "displayName": "Cobalt Tab",
+        "canonical": "#4a7df0",
+        "oklch": "oklch(61.4% 0.182 264)",
+        "tonalRamp": [
+          "oklch(18% 0.058 264)",
+          "oklch(28% 0.131 264)",
+          "oklch(38% 0.182 264)",
+          "oklch(50% 0.182 264)",
+          "oklch(62% 0.182 264)",
+          "oklch(74% 0.182 264)",
+          "oklch(86% 0.102 264)",
+          "oklch(95% 0.045 264)"
+        ]
+      },
+      "tab-plum": {
+        "role": "secondary",
+        "displayName": "Plum Tab",
+        "canonical": "#a06bdb",
+        "oklch": "oklch(63.1% 0.168 304)",
+        "tonalRamp": [
+          "oklch(18% 0.054 304)",
+          "oklch(28% 0.121 304)",
+          "oklch(38% 0.168 304)",
+          "oklch(50% 0.168 304)",
+          "oklch(62% 0.168 304)",
+          "oklch(74% 0.168 304)",
+          "oklch(86% 0.094 304)",
+          "oklch(95% 0.042 304)"
+        ]
+      },
+      "tab-slate": {
+        "role": "secondary",
+        "displayName": "Slate Tab",
+        "canonical": "#8a93b0",
+        "oklch": "oklch(66.6% 0.044 272)",
+        "tonalRamp": [
+          "oklch(18% 0.014 272)",
+          "oklch(28% 0.032 272)",
+          "oklch(38% 0.044 272)",
+          "oklch(50% 0.044 272)",
+          "oklch(62% 0.044 272)",
+          "oklch(74% 0.044 272)",
+          "oklch(86% 0.025 272)",
+          "oklch(95% 0.011 272)"
+        ]
+      },
+      "link": {
+        "role": "tertiary",
+        "displayName": "Link Blue",
+        "canonical": "#2456c7",
+        "oklch": "oklch(49.1% 0.185 263)",
+        "tonalRamp": [
+          "oklch(18% 0.059 263)",
+          "oklch(28% 0.133 263)",
+          "oklch(38% 0.185 263)",
+          "oklch(50% 0.185 263)",
+          "oklch(62% 0.185 263)",
+          "oklch(74% 0.185 263)",
+          "oklch(86% 0.103 263)",
+          "oklch(95% 0.046 263)"
+        ]
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus Blue",
+        "canonical": "#3d6fe0",
+        "oklch": "oklch(56.9% 0.181 264)",
+        "tonalRamp": [
+          "oklch(18% 0.058 264)",
+          "oklch(28% 0.13 264)",
+          "oklch(38% 0.181 264)",
+          "oklch(50% 0.181 264)",
+          "oklch(62% 0.181 264)",
+          "oklch(74% 0.181 264)",
+          "oklch(86% 0.101 264)",
+          "oklch(95% 0.045 264)"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#eceef3",
+        "oklch": "oklch(94.9% 0.007 269)",
+        "tonalRamp": [
+          "oklch(18% 0.002 269)",
+          "oklch(28% 0.005 269)",
+          "oklch(38% 0.007 269)",
+          "oklch(50% 0.007 269)",
+          "oklch(62% 0.007 269)",
+          "oklch(74% 0.007 269)",
+          "oklch(86% 0.004 269)",
+          "oklch(95% 0.002 269)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(18% 0.0 90)",
+          "oklch(28% 0.0 90)",
+          "oklch(38% 0.0 90)",
+          "oklch(50% 0.0 90)",
+          "oklch(62% 0.0 90)",
+          "oklch(74% 0.0 90)",
+          "oklch(86% 0.0 90)",
+          "oklch(95% 0.0 90)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3e6ec",
+        "oklch": "oklch(92.4% 0.009 265)",
+        "tonalRamp": [
+          "oklch(18% 0.003 265)",
+          "oklch(28% 0.006 265)",
+          "oklch(38% 0.009 265)",
+          "oklch(50% 0.009 265)",
+          "oklch(62% 0.009 265)",
+          "oklch(74% 0.009 265)",
+          "oklch(86% 0.005 265)",
+          "oklch(95% 0.002 265)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#172033",
+        "oklch": "oklch(24.5% 0.039 264)",
+        "tonalRamp": [
+          "oklch(18% 0.012 264)",
+          "oklch(28% 0.028 264)",
+          "oklch(38% 0.039 264)",
+          "oklch(50% 0.039 264)",
+          "oklch(62% 0.039 264)",
+          "oklch(74% 0.039 264)",
+          "oklch(86% 0.022 264)",
+          "oklch(95% 0.01 264)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5a6380",
+        "oklch": "oklch(50.3% 0.048 271)",
+        "tonalRamp": [
+          "oklch(18% 0.015 271)",
+          "oklch(28% 0.034 271)",
+          "oklch(38% 0.048 271)",
+          "oklch(50% 0.048 271)",
+          "oklch(62% 0.048 271)",
+          "oklch(74% 0.048 271)",
+          "oklch(86% 0.027 271)",
+          "oklch(95% 0.012 271)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page title, one per sheet."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Document H1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Document H2."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Document H3."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Document text at the 760px measure."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Chrome, menus, sidebar rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section titles, field labels, byline."
+      },
+      "lozenge": {
+        "displayName": "Lozenge",
+        "purpose": "Status lozenges only."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks and inline code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 1px 2px rgb(18 23 41 / 0.05), 0 10px 30px -14px rgb(18 23 41 / 0.16)",
+        "purpose": "Pages, Home and Folder cards, trash list."
+      },
+      {
+        "name": "float",
+        "value": "0 1px 3px rgb(18 23 41 / 0.08), 0 8px 24px -6px rgb(18 23 41 / 0.2)",
+        "purpose": "Floating table/link/image toolbars, card hover, sidebar reveal."
+      },
+      {
+        "name": "pop",
+        "value": "0 2px 6px rgb(18 23 41 / 0.07), 0 18px 44px -10px rgb(18 23 41 / 0.26)",
+        "purpose": "Menus, popovers, slash and mention menus, toasts, and the floating quick-note card (with a 1px hairline ring)."
+      },
+      {
+        "name": "bubble",
+        "value": "drop-shadow(0 1px 1px rgb(18 23 41 / 0.3)) drop-shadow(0 8px 10px rgb(18 23 41 / 0.32))",
+        "purpose": "The floating window's cat only, as a CSS filter so it follows the ears and head: it sits over other apps with no desk beneath (recorded exception to The Paper Lifts, The Board Doesn't Rule)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Default for entrances: tab rise, route draw, drawer, popovers."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Symmetric state changes."
+      },
+      {
+        "name": "route-draw",
+        "value": "420ms ease-out, scaleY from top",
+        "purpose": "Lit route line drawing down the tree."
+      },
+      {
+        "name": "typing-dim",
+        "value": "opacity 0.3, 900ms after 350ms",
+        "purpose": "Chrome recedes while typing."
+      },
+      {
+        "name": "tab-rise",
+        "value": "translateY(14px) and opacity 0 to rest; 520ms on the sheet, 480ms on the quick note; ease-out",
+        "purpose": "A divider tab rising into place: on page open, and when the quick note gets a new folder."
+      },
+      {
+        "name": "file-away",
+        "value": "fields clear at once; a static copy drops 10px and fades out over 180ms (cubic-bezier(0.5, 0, 0.75, 0)) while the blank card fades in over 260ms ease-out after 120ms",
+        "purpose": "The quick note being filed on save, without holding up the next keystroke."
+      },
+      {
+        "name": "cat-hop",
+        "value": "520ms ease-out: up 7px at 35%, scale(1.03, 0.95) at 70%, then rest; eyes become ^^ arcs for 1.6s",
+        "purpose": "Mewby, the quick-note cat, when a note is filed or queued. At rest only rare blinks (3.5–7.5s), ear twitches (14–30s) and glances (20–40s); none under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "drawer",
+        "value": "900px",
+        "purpose": "Viewport: sidebar becomes off-canvas drawer."
+      },
+      {
+        "name": "desk-narrow",
+        "value": "760px",
+        "purpose": "Container 'desk': tighter sheet padding."
+      },
+      {
+        "name": "desk-outline",
+        "value": "1140px",
+        "purpose": "Container 'desk': heading outline column appears."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on Home, Folder and empty states.",
+      "html": "<button class=\"ds-btn-primary\">New page</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:8px;background:#1d2540;color:#fff;font:600 14px/1 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;box-shadow:0 1px 2px rgb(18 23 41 / 0.2);cursor:pointer;transition:background 140ms} .ds-btn-primary:hover{background:#262f4f} .ds-btn-primary:focus-visible{outline:2px solid #3d6fe0;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Companion action beside a primary.",
+      "html": "<button class=\"ds-btn-secondary\">New folder</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid #cdd2dd;border-radius:8px;background:#fff;color:#172033;font:600 14px/1 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:background 140ms,border-color 140ms} .ds-btn-secondary:hover{background:#f1f3f7;border-color:#bac0cd} .ds-btn-secondary:focus-visible{outline:2px solid #3d6fe0;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Text input in popovers and forms.",
+      "html": "<input class=\"ds-field\" placeholder=\"Paste or type a link\">",
+      "css": ".ds-field{width:260px;height:36px;padding:0 10px;border:1px solid #cdd2dd;border-radius:6px;background:#fff;color:#172033;font:400 14px 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;outline:none;transition:border-color 140ms,box-shadow 140ms} .ds-field::placeholder{color:#6a7290} .ds-field:focus{border-color:#3d6fe0;box-shadow:0 0 0 3px rgb(61 111 224 / 0.18)}"
+    },
+    {
+      "name": "Sidebar Tree",
+      "kind": "nav",
+      "refersTo": "sidebar-row",
+      "description": "Pressboard tree with tab glyphs and the lit route.",
+      "html": "<nav class=\"ds-board\"><div class=\"ds-row\"><svg width=\"16\" height=\"14\" viewBox=\"0 0 16 14\"><rect x=\"0\" y=\"3\" width=\"16\" height=\"11\" rx=\"2\" fill=\"#8e4a3e\"/><path d=\"M1 4V2a2 2 0 0 1 2-2h4l2 3v1z\" fill=\"#e8603f\"/></svg>Projects</div><div class=\"ds-children\"><div class=\"ds-row is-active\" style=\"--tab:#e8603f\">🚀 Website relaunch</div><div class=\"ds-row\">✅ Launch checklist</div></div></nav>",
+      "css": ".ds-board{width:260px;padding:8px;background:#1d2540;border-radius:8px;font:400 14px 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif} .ds-row{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;color:#c6cce0;cursor:pointer} .ds-row:hover{background:#222a48;color:#f4f6fc} .ds-row.is-active{background:oklch(from #e8603f 0.38 calc(c * 0.6) h);color:#fff} .ds-children{position:relative;padding-left:16px} .ds-children::before{content:'';position:absolute;left:13px;top:0;bottom:4px;width:2px;border-radius:2px;background:#e8603f}"
+    },
+    {
+      "name": "Sheet with Divider Tab",
+      "kind": "custom",
+      "refersTo": "sheet-tab",
+      "description": "Signature: the page wears its folder's tab.",
+      "html": "<div class=\"ds-desk\"><div class=\"ds-tab\">Projects</div><article class=\"ds-sheet\"><h1>Website relaunch</h1><p class=\"ds-by\">Updated 2 min ago · 412 words</p></article></div>",
+      "css": ".ds-desk{position:relative;padding:30px 24px 24px;background:#eceef3;font-family:'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif} .ds-tab{position:absolute;top:1px;left:48px;height:30px;padding:0 20px;display:flex;align-items:center;color:#121729;font-size:13px;font-weight:650;isolation:isolate} .ds-tab::before{content:'';position:absolute;inset:0 0 -1px;z-index:-1;background:#e8603f;border-radius:9px 9px 0 0;transform:perspective(48px) rotateX(9deg);transform-origin:bottom} .ds-sheet{background:#fff;border-radius:12px;padding:32px 40px;box-shadow:0 1px 2px rgb(18 23 41 / 0.05),0 10px 30px -14px rgb(18 23 41 / 0.16)} .ds-sheet h1{margin:0;font-size:34px;font-weight:750;line-height:1.18;letter-spacing:-0.024em;color:#172033} .ds-by{margin:12px 0 0;font-size:13px;color:#5a6380}"
+    },
+    {
+      "name": "Info Panel",
+      "kind": "custom",
+      "refersTo": "panel-info",
+      "description": "Document callout: tinted ground and icon, no stripe.",
+      "html": "<div class=\"ds-panel\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2b63d9\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/></svg><p>Drafts autosave as you type.</p></div>",
+      "css": ".ds-panel{display:flex;gap:12px;padding:12px 18px 12px 14px;border-radius:8px;background:#eaf1fe;color:#172033;font:400 16px/1.7 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif} .ds-panel svg{flex:none;margin-top:4px} .ds-panel p{margin:0}"
+    },
+    {
+      "name": "Status Lozenge",
+      "kind": "chip",
+      "refersTo": "lozenge",
+      "description": "Inline status label inside documents.",
+      "html": "<span class=\"ds-loz ds-green\">Done</span> <span class=\"ds-loz ds-yellow\">In progress</span> <span class=\"ds-loz ds-red\">Blocked</span>",
+      "css": ".ds-loz{display:inline-block;padding:0 6px;border-radius:4px;font:700 11.5px/20px 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer} .ds-green{background:#d3f1e0;color:#17683f} .ds-yellow{background:#ffeeb8;color:#6f4a00} .ds-red{background:#fcdcd6;color:#a12f1c}"
+    },
+    {
+      "name": "Tool Button",
+      "kind": "button",
+      "refersTo": "tool-button",
+      "description": "32px toolbar button; active state tinted by folder tab. Dictate fills with danger red while the microphone is live, with a voice-level ring and a navy Listening pill beneath.",
+      "html": "<div class=\"ds-tools\"><button class=\"ds-tool is-active\" aria-label=\"Bold\"><b>B</b></button><button class=\"ds-tool\" aria-label=\"Italic\"><i>I</i></button></div>",
+      "css": ".ds-tools{display:flex;gap:2px;font-family:'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif} .ds-tool{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#39435e;font-size:15px;cursor:pointer;transition:background 120ms,color 120ms} .ds-tool:hover{background:#f1f3f7;color:#172033} .ds-tool.is-active{background:color-mix(in oklab,#e8603f 20%,white);color:#172033} .ds-tool:focus-visible{outline:2px solid #3d6fe0;outline-offset:2px}"
+    },
+    {
+      "name": "Floating Quick Note",
+      "kind": "custom",
+      "refersTo": "quick-card",
+      "description": "Desktop companion: Mewby, the pressboard cat, and the quick-note card with a row of browser-style divider tabs, each a note being written (filed into its folder as a new page) or a page opened in the card and saved as you type; the tab in front is also the picker for folders and pages, + opens a new note tab, and each tab keeps its own text, cursor and undo. The card carries the binder's editor and toolbar, images and page links included (images wait on the Mac until the note is filed); the toolbar drops whole groups as the card narrows.",
+      "html": "<div class=\"ds-qn\"><div class=\"ds-qn-note\"><button class=\"ds-qn-tab\">Projects <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></button><div class=\"ds-qn-card\"><div class=\"ds-qn-title\">Call with the print shop</div><p class=\"ds-qn-body\">Ask about matte stock for the launch cards</p><div class=\"ds-qn-foot\"><span class=\"ds-qn-status\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1f8754\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>Saved to Projects</span><button class=\"ds-qn-save\">Save <kbd>⌘↵</kbd></button></div></div></div><button class=\"ds-qn-bubble\" aria-label=\"New quick note\"><svg viewBox=\"0 0 64 64\" width=\"64\" height=\"64\" aria-hidden=\"true\"><path d=\"M32 15.5c14.6 0 26 9.2 26 21.6S46.6 59 32 59 6 49.5 6 37.1 17.4 15.5 32 15.5Z\" fill=\"none\" stroke=\"rgb(255 255 255 / 0.16)\" stroke-width=\"2\"/><path d=\"M9.6 31.5 12.4 8.2c.3-2.2 2.4-3 4-1.7L30.5 17.6Z\" fill=\"#1d2540\" stroke=\"rgb(255 255 255 / 0.16)\" stroke-width=\"2\" paint-order=\"stroke\"/><path d=\"M14.2 26.4 15.6 12.6 25.3 19.2Z\" fill=\"#e8603f\"/><path d=\"M54.4 31.5 51.6 8.2c-.3-2.2-2.4-3-4-1.7L33.5 17.6Z\" fill=\"#1d2540\" stroke=\"rgb(255 255 255 / 0.16)\" stroke-width=\"2\" paint-order=\"stroke\"/><path d=\"M49.8 26.4 48.4 12.6 38.7 19.2Z\" fill=\"#f2b035\"/><path d=\"M32 15.5c14.6 0 26 9.2 26 21.6S46.6 59 32 59 6 49.5 6 37.1 17.4 15.5 32 15.5Z\" fill=\"#1d2540\"/><path d=\"M26.8 19.6 27.9 24.6M32 18.8V24.4M37.2 19.6 36.1 24.6\" fill=\"none\" stroke=\"#34406b\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"22.6\" cy=\"34.2\" rx=\"5.1\" ry=\"5.5\" fill=\"#f2b035\"/><ellipse cx=\"22.6\" cy=\"34.2\" rx=\"1.7\" ry=\"4.1\" fill=\"#121729\"/><circle cx=\"24.3\" cy=\"32\" r=\"1.25\" fill=\"#fff\"/><ellipse cx=\"41.4\" cy=\"34.2\" rx=\"5.1\" ry=\"5.5\" fill=\"#f2b035\"/><ellipse cx=\"41.4\" cy=\"34.2\" rx=\"1.7\" ry=\"4.1\" fill=\"#121729\"/><circle cx=\"43.1\" cy=\"32\" r=\"1.25\" fill=\"#fff\"/><ellipse cx=\"32\" cy=\"48.6\" rx=\"9.6\" ry=\"6.6\" fill=\"#fff\"/><path d=\"M29.7 43.6h4.6c.8 0 1.1.8.6 1.3l-2.2 2.2c-.4.4-1 .4-1.4 0l-2.2-2.2c-.5-.5-.2-1.3.6-1.3Z\" fill=\"#f0a08b\"/><path d=\"M32 47.4v1.3m0 0c-.7 1.5-2.6 1.9-3.8.9m3.8-.9c.7 1.5 2.6 1.9 3.8.9\" fill=\"none\" stroke=\"#1d2540\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><path d=\"M22 47.2 12.2 45.4M22.2 50 12.6 51M42 47.2 51.8 45.4M41.8 50 51.4 51\" fill=\"none\" stroke=\"rgb(255 255 255 / 0.5)\" stroke-width=\"0.9\" stroke-linecap=\"round\"/></svg><span class=\"ds-qn-badge\">1</span></button></div>",
+      "css": ".ds-qn{display:flex;flex-direction:column;align-items:flex-end;gap:14px;padding:24px;background:#eceef3;font-family:'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif} .ds-qn-note{position:relative;width:380px;padding-top:30px} .ds-qn-tab{position:absolute;top:0;left:22px;z-index:2;display:flex;align-items:center;gap:6px;height:30px;padding:0 14px 0 18px;border:0;background:none;color:#121729;font-family:inherit;font-size:13px;font-weight:650;line-height:1;isolation:isolate;cursor:pointer} .ds-qn-tab::before{content:'';position:absolute;inset:0 0 -1px;z-index:-1;background:#e8603f;border-radius:9px 9px 0 0;transform:perspective(48px) rotateX(9deg);transform-origin:bottom;transition:filter 140ms} .ds-qn-tab:hover::before{filter:brightness(1.06) saturate(1.05)} .ds-qn-tab:focus-visible{outline:2px solid #3d6fe0;outline-offset:3px} .ds-qn-card{background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgb(18 23 41 / 0.07), 0 2px 6px rgb(18 23 41 / 0.07), 0 18px 44px -10px rgb(18 23 41 / 0.26);padding:36px 0 0} .ds-qn-title{margin:0 22px;color:#172033;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-0.015em} .ds-qn-body{margin:8px 22px 64px;color:#172033;font-size:16px;line-height:1.7} .ds-qn-foot{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 22px;border-top:1px solid #e3e6ec} .ds-qn-status{flex:1;display:flex;align-items:center;gap:6px;color:#39435e;font-size:12.5px;font-weight:550} .ds-qn-save{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 14px;border:0;border-radius:8px;background:#1d2540;color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1;box-shadow:0 1px 2px rgb(18 23 41 / 0.2);cursor:pointer;transition:background 140ms} .ds-qn-save:hover{background:#262f4f} .ds-qn-save:focus-visible{outline:2px solid #3d6fe0;outline-offset:2px} .ds-qn-save kbd{padding:1px 6px;border-radius:4px;background:rgb(255 255 255 / 0.14);font-family:inherit;font-size:12px;font-weight:600;line-height:1.4} .ds-qn-bubble{position:relative;width:56px;height:56px;margin-top:8px;padding:0;border:0;border-radius:12px;background:none;cursor:grab;transition:transform 180ms} .ds-qn-bubble svg{position:absolute;left:-4px;top:-8px;overflow:visible;filter:drop-shadow(0 1px 1px rgb(18 23 41 / 0.3)) drop-shadow(0 8px 10px rgb(18 23 41 / 0.32))} .ds-qn-bubble:hover{transform:translateY(-1px)} .ds-qn-bubble:focus-visible{outline:2px solid #3d6fe0;outline-offset:3px} .ds-qn-badge{position:absolute;right:-6px;bottom:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f2b035;color:#121729;font-size:11.5px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px #1d2540}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Working Binder",
+    "overview": "The app is a ring binder that one person keeps on their desk. The sidebar is the binder's ink-blue pressboard cover. Each page is a sheet of white card stock lying on a cool grey-white desk. Each folder is a coloured divider tab. That tab colour is the only colour the chrome uses: it marks the folder in the tree, lights the path from the folder to the open page, and sticks up from the top-left edge of the sheet as a real divider tab. Everything else is ink on paper.\n\nThis is a tool for long, keyboard-heavy writing sessions, so the system is quiet and precise. Expression lives in a few exact details:\n- the tab's perspective rise\n- the route line drawing itself down the tree\n- the chrome stepping back while you type\n\nThe density is that of a calm document editor, not a dashboard. Hierarchy comes from size and weight in one grotesk family. Spacing sits on a 4px grid, and the body keeps a fixed 760px measure.\n\nIt deliberately avoids the usual category look of a grey sidebar, a white page and a single blue accent.",
+    "keyCharacteristics": [
+      "Ink-blue pressboard sidebar; white card-stock sheets on a cool desk ground.",
+      "Five tab-stock colours plus slate, used only to say \"this section\".",
+      "One family for everything (Hanken Grotesk); JetBrains Mono for code only.",
+      "4px grid; 760px reading measure; heading outline in the right margin when the desk is wide enough.",
+      "Chrome dims to 30% while typing and comes back on pointer movement."
+    ],
+    "rules": [
+      {
+        "name": "The Tab Means Section Rule",
+        "body": "A tab colour appears only where it answers \"which folder is this?\": the tree marker, the lit route, the sheet tab, and an active state tinted from them. Never use one as a generic accent, a button fill, or decoration. One recorded exception: the floating window's pending badge is Marigold with Tab Ink, because it counts notes still waiting to be filed, not a section. A second: Mewby, the quick-note cat, wears Tomato and Marigold in its inner ears and Marigold in its eyes. These are the two tabs of the app mark, so they are identity, not a section. No other tab stock appears outside a section marker.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Label Rule",
+        "body": "Text on a tab-stock fill is always Tab Ink, never white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Keep The Hue Rule",
+        "body": "Derive tab states from the tab's own hue (`oklch(from var(--tab) …)`), never by mixing it toward the navy board: a warm tab mixed into navy turns to mud.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Hierarchy is scale and weight within Hanken Grotesk. Don't introduce a second display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Headings Breathe Above Rule",
+        "body": "Headings carry roughly three times more space above (1.3–1.7em) than below (0.5em), so each heading binds to the text it introduces.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Lifts, The Board Doesn't Rule",
+        "body": "Shadows belong to things that are paper (sheets, cards, popovers). The pressboard chrome shows depth by tone alone. One recorded exception: the floating window's cat is pressboard that sits over other apps, with no desk under it, so it carries the Bubble shadow to stay separate from whatever is beneath.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give every folder a tab colour, and carry it to the sheet tab and the lit route (The Tab Means Section Rule).",
+      "Do use Tab Ink (#121729) for any text on a tab-stock fill.",
+      "Do keep document body text at 16px/1.7 within the 760px measure.",
+      "Do keep shadows on paper surfaces only, using the three-step vocabulary (sheet, float, pop).",
+      "Do let the chrome recede while typing (opacity 0.3, 900ms after a 350ms delay) and return it on pointer movement.",
+      "Do honour prefers-reduced-motion: the tab rise, route draw and menu motion all collapse to instant."
+    ],
+    "donts": [
+      "Don't use a tab colour as a generic accent, a CTA fill or decoration.",
+      "Don't put white text on tab-stock fills.",
+      "Don't add shadows to the pressboard sidebar or its rows.",
+      "Don't add coloured side-stripe borders to panels, callouts or cards; panels are a tinted ground plus an icon.",
+      "Don't use Atlassian or Confluence names, logos or marks anywhere in the product.",
+      "Don't turn the quick-note cat into a generic chat blob, or swap it for a character from someone else's film, anime or game; Mewby is the product's own.",
+      "Don't let the cat fidget: no idle loops, no motion more often than every few seconds, and nothing at all under reduced motion."
+    ]
+  }
+}

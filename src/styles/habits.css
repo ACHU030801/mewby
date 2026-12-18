@@ -1,0 +1,1009 @@
+/* ============ Habits (src/components/HabitsView.tsx) ============
+ * The page is the companion's stage: it stands on the left of a big speech bubble, thinks while suggestions are on
+ * their way, and holds up a habit's drawing when one comes due. Below: telling it about your day, the suggestions
+ * (dealt in one by one: the page's one big moment), and your habits.
+ */
+
+.habits {
+  container: habits / inline-size;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 56px 40px 96px;
+}
+.habits-head h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: -0.024em;
+}
+.habits-head p {
+  margin: 6px 0 0;
+  max-width: 62ch;
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.habits-note {
+  margin: -6px 0 18px 122px;
+  max-width: 62ch;
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+/* ---------- The stage ---------- */
+
+.hs {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  /* Room for two lines of speech and its buttons, so what's below doesn't move as it talks. */
+  grid-template-rows: minmax(124px, auto);
+  align-items: end;
+  gap: 18px;
+  margin: 28px 0 22px;
+}
+.hs-figure {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 0 6px 4px;
+}
+.hs-figure .app-mark {
+  position: relative;
+  z-index: 1;
+  width: 96px;
+  height: 96px;
+}
+.hs-ground {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -7px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(18 23 41 / 0.2), rgb(18 23 41 / 0));
+}
+.hs-figure:has(.is-hop) .hs-ground {
+  animation: rb-ground 520ms var(--ease-out);
+}
+
+/* Thinking: three bubbles rise from its head towards what it will say. */
+.hs-thought i {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1.5px var(--line-strong),
+    0 2px 6px -2px rgb(18 23 41 / 0.2);
+  animation: hs-think 1300ms var(--ease-in-out) infinite both;
+}
+.hs-thought i:nth-child(1) {
+  left: 78px;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+}
+.hs-thought i:nth-child(2) {
+  left: 88px;
+  top: -8px;
+  width: 10px;
+  height: 10px;
+  animation-delay: 180ms;
+}
+.hs-thought i:nth-child(3) {
+  left: 101px;
+  top: -25px;
+  width: 14px;
+  height: 14px;
+  animation-delay: 360ms;
+}
+@keyframes hs-think {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A habit come due: the companion holds up its drawing. */
+.hs-prop {
+  position: absolute;
+  z-index: 2;
+  right: -16px;
+  bottom: 26px;
+  border-radius: 30%;
+  box-shadow:
+    0 0 0 2.5px var(--sheet),
+    0 8px 18px -8px rgb(18 23 41 / 0.35);
+  animation: hs-prop 620ms cubic-bezier(0.34, 1.5, 0.5, 1) 120ms both;
+}
+@keyframes hs-prop {
+  from {
+    opacity: 0;
+    transform: translate(-14px, 18px) rotate(-16deg) scale(0.5);
+  }
+}
+
+.hs-say {
+  align-self: end;
+  justify-self: start;
+  max-width: min(100%, 58ch);
+  min-height: 48px;
+  margin: 0 0 30px;
+  padding: 13px 18px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--hover);
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+.hs-say b {
+  font-weight: 650;
+  color: var(--ink);
+}
+.hs.is-error .hs-say {
+  background: var(--danger-soft);
+  color: #a12f1c;
+}
+.hs.is-due .hs-say {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.hs-due-text {
+  display: block;
+  font-size: 17px;
+}
+.hs-due-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.hs-due-actions .btn-secondary {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line-strong));
+}
+
+/* ---------- Telling it about your day ---------- */
+
+.hsetup {
+  padding: 8px 24px 22px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(18 23 41 / 0.04);
+  transition: opacity 200ms;
+}
+.hsetup.is-busy {
+  opacity: 0.5;
+}
+.hsetup-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+}
+.hsetup-row + .hsetup-row {
+  border-top: 1px solid var(--line);
+}
+.hsetup-row.is-top {
+  align-items: start;
+}
+.hsetup-row.is-top .hsetup-label {
+  padding-top: 9px;
+}
+.hsetup-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+.hsetup-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.hselect {
+  appearance: none;
+  height: 34px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--sheet)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6380' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 140ms, background-color 140ms;
+}
+.hselect:hover {
+  border-color: #bac0cd;
+  background-color: var(--hover);
+}
+
+.hdays {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.hdays-week {
+  display: inline-flex;
+  gap: 4px;
+}
+.hday-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 140ms, border-color 140ms, color 140ms, transform 140ms var(--ease-out);
+}
+.hday-btn:hover {
+  background: var(--hover);
+}
+.hday-btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.hday-btn:active {
+  transform: scale(0.92);
+}
+.hdays-sets {
+  display: inline-flex;
+  gap: 4px;
+}
+.hdays-set {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-full);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.hdays-set:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.hdays-set[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* Turned down ("Not for me"): quiet pills, each one press from being suggested again. */
+.hsetup-row.is-declined .hsetup-label {
+  padding-top: 7px;
+}
+.hsetup-declined {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hdeclined {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 9px 0 6px;
+  border-radius: var(--r-full);
+  background: var(--hover);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 140ms, color 140ms;
+}
+.hdeclined:not(:has(.ha)) {
+  padding-left: 12px;
+}
+.hdeclined .ha {
+  border-radius: 50%;
+}
+.hdeclined-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hdeclined svg:last-child {
+  flex: none;
+  color: var(--ink-faint);
+  transition: color 140ms;
+}
+.hdeclined:hover {
+  background: color-mix(in srgb, var(--ink) 9%, var(--sheet));
+  color: var(--ink);
+}
+.hdeclined:hover svg:last-child {
+  color: var(--ink);
+}
+
+.hsetup-note {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  transition: border-color 140ms, box-shadow 140ms;
+}
+.hsetup-note::placeholder {
+  color: var(--ink-faint);
+}
+.hsetup-note:focus,
+.hedit-title:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent);
+}
+.hsetup-error {
+  margin: 4px 0 0 128px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+}
+.hsetup-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.hsetup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hsetup-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+  text-wrap: pretty;
+}
+.hsetup-privacy svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.hday {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 12px;
+  background: var(--hover);
+}
+.hday-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.hday-text p {
+  min-width: 0;
+  margin: 0;
+}
+.hday-text svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-muted);
+}
+.hday-text b {
+  font-weight: 650;
+  color: var(--ink);
+}
+.hday-note {
+  display: block;
+  max-width: 56ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.hday-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- Suggestions, dealt in ---------- */
+
+.hpicks {
+  margin-top: 30px;
+  scroll-margin: 24px;
+}
+.hpicks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hpicks-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.hpicks-head h2 svg {
+  color: var(--accent);
+}
+.hpicks-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hpick {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: hpick-deal 600ms var(--ease-out) calc(var(--i, 0) * 120ms + 60ms) both;
+}
+.hpick + .hpick {
+  margin-top: 12px;
+}
+@keyframes hpick-deal {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(-1.4deg) scale(0.97);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.hpick-inner {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 18px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgb(18 23 41 / 0.05),
+    0 10px 24px -16px rgb(18 23 41 / 0.28);
+  transition: border-color 200ms, background 200ms;
+}
+.hpick h3 {
+  margin: 3px 0 4px;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hpick-when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.hpick-why {
+  margin: 8px 0 0;
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hpick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 14px 0 0 -2px;
+}
+.hpick-actions .btn-primary {
+  margin-right: 4px;
+}
+.hpick-main .hedit {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.hpick.is-added .hpick-inner {
+  border-color: color-mix(in srgb, #1a8f5a 40%, var(--line));
+  background: color-mix(in srgb, #1a8f5a 5%, var(--sheet));
+}
+.hpick-added {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 4px;
+  color: #17774a;
+  font-size: 13.5px;
+  font-weight: 700;
+  animation: hpick-added 420ms cubic-bezier(0.34, 1.6, 0.5, 1) both;
+}
+@keyframes hpick-added {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+/* Added: it folds away towards the list. Passed on: it slides off. */
+.hpick.is-added {
+  animation: hpick-fold 360ms var(--ease-in-out) 560ms both;
+}
+.hpick.is-passed {
+  animation: hpick-pass 380ms var(--ease-in-out) both;
+}
+@keyframes hpick-fold {
+  to {
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes hpick-pass {
+  45% {
+    opacity: 0;
+    transform: translateX(36px) rotate(1.2deg);
+    grid-template-rows: 1fr;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(36px) rotate(1.2deg);
+    grid-template-rows: 0fr;
+    margin-top: 0;
+  }
+}
+
+/* ---------- Your habits ---------- */
+
+.hhabits {
+  margin-top: 36px;
+}
+.hhabits-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hhabits-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.hhabits-empty {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.hrows {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sheet);
+}
+.hrow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 14px;
+  transition: background 200ms;
+}
+.hrow + .hrow {
+  border-top: 1px solid var(--line);
+}
+.hrows > .hrow:first-child {
+  border-radius: 13px 13px 0 0;
+}
+.hrows > .hrow:last-child {
+  border-radius: 0 0 13px 13px;
+}
+.hrows > .hrow:only-child {
+  border-radius: 13px;
+}
+.hrow:hover {
+  background: color-mix(in srgb, var(--hover) 60%, var(--sheet));
+}
+.hrow.is-editing {
+  display: block;
+  padding: 16px 18px;
+}
+.hhabits > .hrow.is-editing {
+  margin-top: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px -16px rgb(18 23 41 / 0.28);
+}
+.hrow.is-due {
+  background: var(--accent-soft);
+}
+.hrow.is-fresh {
+  animation: hrow-arrive 1800ms var(--ease-out);
+}
+@keyframes hrow-arrive {
+  from {
+    background: color-mix(in srgb, #1a8f5a 14%, var(--sheet));
+  }
+}
+.hrow-main {
+  min-width: 0;
+}
+.hrow-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.hrow-now {
+  height: 18px;
+  padding: 0 7px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.hrow-when {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.hrow-notify svg {
+  vertical-align: -1px;
+}
+.hrow.is-off .ha {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.hrow.is-off .hrow-title {
+  color: var(--ink-muted);
+}
+
+.htoday {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 112px;
+}
+.htoday i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+.htoday i.is-done {
+  background: #1a8f5a;
+  box-shadow: none;
+  animation: htoday-pop 380ms cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+@keyframes htoday-pop {
+  from {
+    transform: scale(0.3);
+  }
+}
+.htoday-extra,
+.htoday.is-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hrow.is-off .htoday {
+  opacity: 0.5;
+}
+
+.hrow-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hrow-tools {
+  display: inline-flex;
+}
+/* Always there, quietly: louder when the row is in use. */
+.hrow-tools .sb-icon-btn {
+  color: var(--ink-faint);
+  opacity: 0.7;
+  transition: opacity 120ms, color 120ms, background 120ms;
+}
+.hrow:hover .hrow-tools .sb-icon-btn,
+.hrow-tools .sb-icon-btn:focus-visible {
+  opacity: 1;
+}
+.hrow-tools .sb-icon-btn:hover {
+  color: var(--ink);
+}
+.hrow-tick {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink-faint);
+  transition: background 140ms, border-color 140ms, color 140ms, transform 140ms var(--ease-out);
+}
+.hrow-tick:hover:not(:disabled) {
+  border-color: #1a8f5a;
+  background: color-mix(in srgb, #1a8f5a 10%, var(--sheet));
+  color: #17774a;
+}
+.hrow-tick:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.hrow-tick:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hswitch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  margin-left: 4px;
+  border-radius: var(--r-full);
+  background: var(--line-strong);
+  transition: background 200ms;
+}
+.hswitch[aria-checked='true'] {
+  background: var(--accent);
+}
+.hswitch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(18 23 41 / 0.3);
+  transition: transform 220ms var(--ease-out);
+}
+.hswitch[aria-checked='true'] .hswitch-knob {
+  transform: translateX(16px);
+}
+
+/* ---------- Editing a schedule ---------- */
+
+.hedit {
+  display: grid;
+  gap: 12px;
+}
+.hedit-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.hedit-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+.hedit-title {
+  width: 100%;
+  max-width: 360px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.hedit-title::placeholder {
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+.hedit-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hedit-kinds-opt {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  transition: border-color 140ms, background 140ms;
+}
+.hedit-kinds-opt:hover {
+  background: var(--hover);
+}
+.hedit-kinds-opt[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.hseg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--desk);
+}
+.hseg-opt {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 140ms, color 140ms, box-shadow 140ms;
+}
+.hseg-opt:hover {
+  color: var(--ink);
+}
+.hseg-opt[aria-checked='true'] {
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgb(18 23 41 / 0.12),
+    0 0 0 1px rgb(18 23 41 / 0.04);
+}
+.hedit-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.hedit-preview {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+.hedit-preview.is-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.hedit-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- Narrow: a phone, or the reminders panel open beside it ---------- */
+
+@container habits (max-width: 600px) {
+  .hs {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .hs-figure,
+  .hs-figure .app-mark {
+    width: 72px;
+    height: 72px;
+  }
+  .hs-thought i:nth-child(1) {
+    left: 58px;
+  }
+  .hs-thought i:nth-child(2) {
+    left: 66px;
+  }
+  .hs-thought i:nth-child(3) {
+    left: 76px;
+  }
+  .hs-say {
+    font-size: 15px;
+  }
+  .habits-note {
+    margin-left: 0;
+  }
+  .hsetup {
+    padding: 4px 16px 18px;
+  }
+  .hsetup-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .hsetup-row.is-top .hsetup-label {
+    padding-top: 0;
+  }
+  .hsetup-error {
+    margin-left: 0;
+  }
+  .hpick-inner {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+  .hpick-inner > .ha {
+    --ha-size: 44px !important;
+  }
+  .hrow {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .hrow > .ha {
+    --ha-size: 36px !important;
+  }
+  .htoday {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .hrow-actions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .hedit-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+@media (max-width: 760px) {
+  .habits {
+    padding: 40px 20px 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hpick,
+  .hpick.is-added,
+  .hpick.is-passed,
+  .hs-prop,
+  .hrow.is-fresh,
+  .htoday i.is-done,
+  .hpick-added,
+  .hs-figure:has(.is-hop) .hs-ground {
+    animation: none;
+  }
+  .hs-thought i {
+    animation: none;
+    opacity: 0.8;
+  }
+}

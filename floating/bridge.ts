@@ -1,0 +1,415 @@
+// The contract between the floating window (renderer) and the desktop app (Electron main).
+// The renderer never touches the network or the file system; everything goes through this bridge.
+
+import type { JSONContent } from '@tiptap/react';
+import type { Reminder, ReminderPatch } from '../src/lib/reminders';
+import type { Chip, Correction } from '../src/lib/reminderDoc';
+import type { Habit, HabitKind } from '../src/lib/habits';
+import type { ChatHistory, ChatSummary, ChatTurn, SavedChat } from '../src/lib/chats';
+
+export type TabColor = 'tomato' | 'marigold' | 'jade' | 'cobalt' | 'plum' | 'slate';
+
+/**
+ * What the card can hold: a new note for a folder (filed there as a new page when saved), or a page or canvas
+ * itself, opened in the card and saved as you type or draw. Listed in binder order, Quick notes first; `depth` and
+ * `path` (the titles above it, "Projects / Launch") place it in the binder.
+ */
+export interface FloatTarget {
+  kind: 'folder' | 'page' | 'canvas';
+  id: string;
+  title: string;
+  /** The folder's colour; a page takes the colour of the folder it is in. */
+  color: TabColor;
+  depth: number;
+  /** A page's emoji, if it has one. */
+  icon: string | null;
+  path: string;
+  updatedAt: number;
+  /** Quick notes before it exists in the binder; created on the first save. */
+  isNew?: boolean;
+}
+
+/** A page in the binder, for @ links. */
+export type FloatPage = Pick<FloatTarget, 'id' | 'title' | 'icon' | 'path' | 'updatedAt'>;
+
+/** The folder a note was filed into, or will be. */
+export type TargetRef = Pick<FloatTarget, 'kind' | 'id' | 'title'>;
+
+export interface FloatStatus {
+  online: boolean;
+  pending: number;
+  /** As last seen: kept while the binder isn't running. */
+  targets: FloatTarget[];
+  lastTargetId: string | null;
+  /** Human label of the global shortcut, or null when it could not be registered. */
+  shortcut: string | null;
+  /** The binder's address, for links into it (a heading's link, say). */
+  binder?: string;
+}
+
+export interface CardSize {
+  width: number;
+  height: number;
+}
+
+export interface FloatLayout {
+  open: boolean;
+  h: 'left' | 'right';
+  v: 'up' | 'down';
+  /** The note's size (divider tab included) where the bubble is now, and the largest that fits there. */
+  card: CardSize;
+  max: CardSize;
+  /** The companion in the bubble (an id from floating/avatars.tsx), shared with the binder's sidebar. */
+  companion?: string;
+  /** The bubble's size, and the see-through margin around the window's contents, which grows with it. */
+  bubble?: number;
+  margin?: number;
+}
+
+export const DEFAULT_CARD: CardSize = { width: 380, height: 460 };
+export const MIN_CARD: CardSize = { width: 320, height: 300 };
+/** The bubble's sizes, as desktop/main.mjs allows them. */
+export const DEFAULT_BUBBLE = 56;
+export const MIN_BUBBLE = 40;
+export const MAX_BUBBLE = 128;
+
+export interface NoteInput {
+  /** What was typed as the title, else the note's first line. */
+  title: string;
+  content: unknown;
+  target: TargetRef;
+}
+
+/** A page open in the card. Its images are shown from the binder as tabs-image://binder/<name>. */
+export interface PageData {
+  id: string;
+  title: string;
+  icon: string | null;
+  content: JSONContent | null;
+  /** The version of the content this copy is; saves send it back, see savePage. */
+  version: string;
+}
+
+/** Why a page couldn't be reached: `gone` when it was deleted or put in Trash, `offline` when Mewby isn't running. */
+export type PageProblem = { error: string; gone?: boolean; offline?: boolean };
+
+/** A canvas open in the card: an Excalidraw scene (null when never drawn on). Pictures show as tabs-image://binder/<name>. */
+export interface CanvasData {
+  id: string;
+  title: string;
+  content: unknown;
+  version: string;
+}
+
+export type CanvasSaveResult =
+  | { saved: { version: string; title: string; updatedAt: number } }
+  /** Drawn on somewhere else (the binder) since `baseVersion`: here it is now. Nothing was saved. */
+  | { conflict: CanvasData }
+  | PageProblem;
+
+export type PageSaveResult =
+  | { saved: { version: string; title: string } }
+  /** The page changed somewhere else (the binder) since `baseVersion`: here it is now. Nothing was saved. */
+  | { conflict: PageData }
+  | PageProblem;
+
+/** An image for the note: its bytes go to the desktop app, which keeps them until the note is filed. */
+export interface ImageInput {
+  type: string;
+  data: ArrayBuffer;
+}
+
+export type ImageResult = { src: string } | { error: string };
+
+export type SpeechStatus = { ready: true } | { ready: false; reason: string };
+export type SpeechResult = { text: string; language: string | null } | { error: string } | { skipped: true };
+export type AiStatus = { ready: true } | { ready: false; reason: string };
+export type AiResult = { text: string } | { error: string };
+/** What Claude is asked; `task` as in src/editor/ai.ts (a tidy, a chat, a diagram), else Claude writes what is asked. */
+export type RemindersPulse = { open: number; stamp: string };
+/** A habit the companion is nudging about, waiting on Done, Later or Skip. */
+export type HabitNudge = { id: string; kind: HabitKind; title: string; at: number };
+export type ReminderNote = { id: string; title: string; chips: Chip[] };
+
+export type AskRequest = { prompt: string; context?: string; task?: 'tidy' | 'chat' | 'diagram' };
+/** Why a saved chat couldn't be had: `gone` when it (or its page) was deleted. */
+export type ChatProblem = { error: string; gone?: boolean };
+
+export type SaveResult =
+  | { status: 'saved'; pageId: string; target: TargetRef; fellBack: boolean }
+  | { status: 'queued'; pending: number; target: TargetRef }
+  | { status: 'error'; message: string };
+
+export interface FloatBridge {
+  status(refresh?: boolean): Promise<FloatStatus>;
+  layout(): Promise<FloatLayout>;
+  save(note: NoteInput): Promise<SaveResult>;
+  /**
+   * Keeps an image on this Mac and returns the address the note shows it from. With `toBinder` (a page open in
+   * the card) it goes straight to the binder instead.
+   */
+  addImage(image: ImageInput, options?: { toBinder?: boolean }): Promise<ImageResult>;
+  openPage(id: string): Promise<{ page: PageData } | PageProblem>;
+  /** Saves the open page. A content save carries the version it was edited from, and is refused if that is old. */
+  savePage(id: string, patch: { content?: JSONContent; title?: string; baseVersion?: string }): Promise<PageSaveResult>;
+  /** Whether the open page (or canvas) changed somewhere else: its version and title now. */
+  pageVersion(id: string): Promise<{ version: string; title: string } | PageProblem>;
+  openCanvas(id: string): Promise<{ canvas: CanvasData } | PageProblem>;
+  /** Saves the open canvas, as savePage does a page. */
+  saveCanvas(id: string, patch: { content?: unknown; title?: string; baseVersion?: string }): Promise<CanvasSaveResult>;
+  /** A new, empty canvas in the folder or page (Quick notes when none is given), named `title` when given. */
+  newCanvas(folderId: string | null, title?: string): Promise<{ canvas: CanvasData } | PageProblem>;
+  /** A picture on an open canvas, by the address the canvas keeps for it. */
+  canvasImage(src: string): Promise<{ type: string; data: ArrayBuffer } | PageProblem>;
+  /** Tells the desktop app whether a canvas is showing, which has a card size of its own. */
+  setMode(mode: 'note' | 'canvas'): void;
+  /** Remembers the folder or page picked on the tab, for the next time the card opens. */
+  chooseTarget(id: string): void;
+  /** Lets go of kept images that no note uses any more; `keep` lists the ones still in the card. */
+  tidyImages(keep: string[]): void;
+  /** Whether dictation can run: set up, server running, microphone allowed (asking for it if need be). */
+  speech(): Promise<SpeechStatus>;
+  /** Writes a recording (16 kHz mono WAV) down in English; a draft is the recording so far, while still listening. */
+  transcribe(wav: ArrayBuffer, draft?: boolean): Promise<SpeechResult>;
+  /** Whether Claude can be asked: the binder's server running and the Claude CLI on this Mac. */
+  ai(): Promise<AiStatus>;
+  /** Asks Claude (through the binder's server and the Claude CLI). `id` names the request, for `stopAsk`. */
+  ask(id: string, request: AskRequest): Promise<AiResult>;
+  /** The same, with each piece of the answer passed to `onText` as Claude writes it; the whole answer comes at the end. */
+  askStream(id: string, request: AskRequest, onText: (text: string) => void): Promise<AiResult>;
+  stopAsk(id: string): void;
+  setOpen(open: boolean): void;
+  drag(phase: 'start' | 'move' | 'end'): void;
+  passthrough(ignore: boolean): void;
+  /** A line for the focus log (see desktop/main.mjs): event names and places only, never what's written. */
+  diag(line: string): void;
+  /** Start a resize (the window makes room), then end it with the size the card was left at. */
+  resize(phase: 'start' | 'end', size?: CardSize): void;
+  /** A new size for the bubble, from a pinch over it; the window answers with a layout. */
+  bubble(size: number): void;
+  /** Opens the binder in the browser: at a page or canvas when given one. */
+  openBinder(id?: string, kind?: 'page' | 'canvas'): void;
+  /** The app menu, under the More button; given the page or canvas open in this tab, it offers to open it in the binder. */
+  menu(id?: string, kind?: 'page' | 'canvas'): void;
+  /** Bring the keyboard to the window, for a box that wants typing while another app is in front. */
+  takeFocus(): void;
+  /** Every reminder, for the chips in the card. */
+  reminders(): Promise<{ reminders: Reminder[]; stamp: string } | { error: string }>;
+  /** How many reminders are overdue, and a stamp that changes with any change to one. */
+  remindersPulse(): Promise<RemindersPulse | null>;
+  updateReminder(id: string, patch: ReminderPatch): Promise<Reminder | { error: string }>;
+  deleteReminder(id: string): Promise<{ ok: true } | { error: string }>;
+  /** The chips in every note being written; answers with what to change in each so they say what the list does. */
+  syncReminderNotes(notes: ReminderNote[]): Promise<{ corrections: Record<string, Correction[]>; stamp: string } | { error: string }>;
+  /** Opens the binder at its Reminders list. */
+  openReminders(): void;
+  /** How many are overdue, after each change; `nudge` when some have just come due. */
+  onReminders(cb: (pulse: RemindersPulse & { nudge: boolean }) => void): () => void;
+  /** A notification for a reminder in one of the card's notes was clicked: show it. */
+  onRevealReminder(cb: (at: { noteId: string; id: string }) => void): () => void;
+  /** The habit waiting on you now, if any. */
+  habitCurrent(): Promise<HabitNudge | null>;
+  answerHabit(id: string, answer: 'done' | 'later' | 'skip'): Promise<Habit | { error: string }>;
+  /** Opens the binder at its Habits page. */
+  openHabits(): void;
+  /** A habit to nudge about, or null when it's been answered (here, on the Habits page or from a notification). */
+  onHabit(cb: (habit: HabitNudge | null) => void): () => void;
+  /** A binder page's saved chats with Claude, the latest first: a page tab's chat is the page's own. */
+  chats(pageId: string): Promise<ChatSummary[] | ChatProblem>;
+  chat(id: string): Promise<SavedChat | ChatProblem>;
+  saveChat(id: string, pageId: string, turns: ChatTurn[]): Promise<ChatSummary | ChatProblem>;
+  deleteChat(id: string): Promise<{ ok: true } | ChatProblem>;
+  onLayout(cb: (layout: FloatLayout) => void): () => void;
+  onStatus(cb: (status: FloatStatus) => void): () => void;
+  onFocus(cb: () => void): () => void;
+  /** Mewby is about to quit: save what is waiting, then call readyToQuit (it quits after 3s regardless). */
+  onQuitting(cb: () => void): () => void;
+  readyToQuit(): void;
+}
+
+declare global {
+  interface Window {
+    tabsFloat?: FloatBridge;
+  }
+}
+
+/** A stand-in bridge so the window can be previewed in a plain browser (vite dev). */
+export function previewBridge(): FloatBridge {
+  const params = new URLSearchParams(location.search);
+  const listeners = { layout: new Set<(l: FloatLayout) => void>(), status: new Set<(s: FloatStatus) => void>() };
+  // The bubble's size and margin as desktop/main.mjs works them out (?bubble=96 previews a big one).
+  const sized = (n: number) => {
+    const bubble = Number.isFinite(n) ? Math.round(Math.min(MAX_BUBBLE, Math.max(MIN_BUBBLE, n))) : DEFAULT_BUBBLE;
+    return { bubble, margin: Math.max(24, Math.round((bubble * 24) / DEFAULT_BUBBLE)) };
+  };
+  const room = () => ({
+    width: innerWidth - layout.margin! * 2,
+    height: innerHeight - layout.margin! * 2 - 14 - layout.bubble!,
+  });
+  let layout: FloatLayout = {
+    open: params.get('open') !== '0',
+    h: params.get('h') === 'left' ? 'left' : 'right',
+    v: params.get('v') === 'down' ? 'down' : 'up',
+    card: DEFAULT_CARD,
+    max: DEFAULT_CARD,
+    companion: params.get('avatar') ?? undefined,
+    ...sized(Number(params.get('bubble') ?? DEFAULT_BUBBLE)),
+  };
+  layout.max = room();
+  const status: FloatStatus = {
+    online: params.get('offline') !== '1',
+    pending: Number(params.get('pending') ?? 0),
+    targets: [
+      { kind: 'folder', id: 'quick-notes', title: 'Quick notes', color: 'marigold', depth: 0, icon: null, path: '', updatedAt: 0, isNew: true },
+      { kind: 'folder', id: 'f1', title: 'Getting started', color: 'cobalt', depth: 0, icon: null, path: '', updatedAt: 0 },
+      { kind: 'folder', id: 'f2', title: 'Projects', color: 'tomato', depth: 0, icon: null, path: '', updatedAt: 0 },
+      { kind: 'page', id: 'p1', title: 'Launch plan', color: 'tomato', depth: 1, icon: null, path: 'Projects', updatedAt: 3 },
+      { kind: 'folder', id: 'f3', title: 'Journal', color: 'jade', depth: 0, icon: null, path: '', updatedAt: 0 },
+      { kind: 'page', id: 'p3', title: 'Weekly review', color: 'jade', depth: 1, icon: '🗓️', path: 'Journal', updatedAt: 1 },
+      { kind: 'folder', id: 'f4', title: 'Ideas', color: 'plum', depth: 0, icon: null, path: '', updatedAt: 0 },
+      { kind: 'page', id: 'p2', title: 'Reading list', color: 'plum', depth: 1, icon: null, path: 'Ideas', updatedAt: 2 },
+    ],
+    lastTargetId: null,
+    shortcut: '⌃⌥N',
+    binder: 'http://127.0.0.1:3001',
+  };
+  const pages = new Map<string, PageData>(
+    status.targets
+      .filter((t) => t.kind === 'page')
+      .map((t, i) => [
+        t.id,
+        {
+          id: t.id,
+          title: t.title,
+          icon: t.icon,
+          version: `v${i}`,
+          content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: `What was already written on ${t.title}.` }] }] },
+        },
+      ]),
+  );
+  let saves = 0;
+  const canvases = new Map<string, CanvasData>();
+  return {
+    status: async () => status,
+    layout: async () => layout,
+    openPage: async (id) => {
+      const page = pages.get(id);
+      return page ? { page } : { error: 'This page no longer exists.', gone: true };
+    },
+    savePage: async (id, patch) => {
+      const page = pages.get(id);
+      if (!page) return { error: 'This page no longer exists.', gone: true };
+      if (patch.content && patch.baseVersion !== page.version) return { conflict: page };
+      const next = { ...page, ...(patch.content ? { content: patch.content, version: `s${++saves}` } : {}), ...(patch.title !== undefined ? { title: patch.title } : {}) };
+      pages.set(id, next);
+      return { saved: { version: next.version, title: next.title } };
+    },
+    pageVersion: async (id) => {
+      const page = pages.get(id);
+      return page ? { version: page.version, title: page.title } : { error: 'This page no longer exists.', gone: true };
+    },
+    openCanvas: async (id) => {
+      const canvas = canvases.get(id);
+      return canvas ? { canvas } : { error: 'This canvas no longer exists.', gone: true };
+    },
+    saveCanvas: async (id, patch) => {
+      const canvas = canvases.get(id);
+      if (!canvas) return { error: 'This canvas no longer exists.', gone: true };
+      if (patch.content && patch.baseVersion !== canvas.version) return { conflict: canvas };
+      const next = { ...canvas, ...(patch.content ? { content: patch.content, version: `c${++saves}` } : {}), ...(patch.title !== undefined ? { title: patch.title } : {}) };
+      canvases.set(id, next);
+      return { saved: { version: next.version, title: next.title, updatedAt: Date.now() } };
+    },
+    newCanvas: async (_folderId, title) => {
+      const canvas = { id: `canvas-${canvases.size + 1}`, title: title ?? '', content: null, version: 'c0' };
+      canvases.set(canvas.id, canvas);
+      return { canvas };
+    },
+    canvasImage: async () => ({ error: 'Pictures on canvases show in the Mewby app, not in this preview.' }),
+    setMode: () => {},
+    chooseTarget: () => {},
+    save: async (note) =>
+      status.online
+        ? { status: 'saved', pageId: 'preview', target: note.target, fellBack: false }
+        : { status: 'queued', pending: ++status.pending, target: note.target },
+    // In a browser preview the image stays in the page as a data: URL.
+    addImage: ({ type, data }) =>
+      new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ src: String(reader.result) });
+        reader.onerror = () => resolve({ error: 'The image could not be read.' });
+        reader.readAsDataURL(new Blob([data], { type }));
+      }),
+    tidyImages: () => {},
+    speech: async () => ({ ready: false, reason: 'Dictation works in the Mewby app, not in this preview.' }),
+    transcribe: async () => ({ error: 'Dictation works in the Mewby app, not in this preview.' }),
+    ai: async () => ({ ready: false, reason: 'Ask Claude works in the Mewby app, not in this preview.' }),
+    ask: async () => ({ error: 'Ask Claude works in the Mewby app, not in this preview.' }),
+    askStream: async () => ({ error: 'Ask Claude works in the Mewby app, not in this preview.' }),
+    stopAsk: () => {},
+    setOpen: (open) => {
+      layout = { ...layout, open };
+      listeners.layout.forEach((cb) => cb(layout));
+    },
+    drag: () => {},
+    passthrough: () => {},
+    diag: () => {},
+    resize: (phase, size) => {
+      if (phase !== 'end' || !size) return;
+      layout = { ...layout, card: size, max: room() };
+      listeners.layout.forEach((cb) => cb(layout));
+    },
+    bubble: (size) => {
+      layout = { ...layout, ...sized(size) };
+      layout = { ...layout, max: room() };
+      listeners.layout.forEach((cb) => cb(layout));
+    },
+    openBinder: () => {},
+    menu: () => {},
+    reminders: async () => ({ reminders: [], stamp: '' }),
+    remindersPulse: async () => ({ open: 0, stamp: '' }),
+    updateReminder: async () => ({ error: 'Reminders work in the Mewby app, not in this preview.' }),
+    deleteReminder: async () => ({ error: 'Reminders work in the Mewby app, not in this preview.' }),
+    syncReminderNotes: async () => ({ corrections: {}, stamp: '' }),
+    openReminders: () => {},
+    onReminders: () => () => {},
+    onRevealReminder: () => () => {},
+    habitCurrent: async () => null,
+    answerHabit: async () => ({ error: 'Habits work in the Mewby app, not in this preview.' }),
+    openHabits: () => {},
+    onHabit: () => () => {},
+    chats: async () => [],
+    chat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.', gone: true }),
+    saveChat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.' }),
+    deleteChat: async () => ({ ok: true }),
+    takeFocus: () => {},
+    onLayout: (cb) => {
+      listeners.layout.add(cb);
+      return () => listeners.layout.delete(cb);
+    },
+    onStatus: (cb) => {
+      listeners.status.add(cb);
+      return () => listeners.status.delete(cb);
+    },
+    onFocus: () => () => {},
+    onQuitting: () => () => {},
+    readyToQuit: () => {},
+  };
+}
+
+/** The desktop app's bridge, or the stand-in when previewed in a browser. */
+export const bridge: FloatBridge = window.tabsFloat ?? previewBridge();
+
+/** A bridge answer, or its problem thrown as the chat panel expects one (a status of 404 when it's gone). */
+function chatAnswer<T>(res: T | ChatProblem): T {
+  if (res && typeof res === 'object' && !Array.isArray(res) && 'error' in res) throw Object.assign(new Error(res.error), { status: res.gone ? 404 : 0 });
+  return res as T;
+}
+
+/** A page tab's saved chats: the page's own, kept with it in the binder (see src/lib/chats.ts and ChatPanel). */
+export const cardChats: ChatHistory = {
+  list: async (pageId) => chatAnswer(await bridge.chats(pageId)),
+  load: async (id) => chatAnswer(await bridge.chat(id)),
+  save: async (id, pageId, turns) => chatAnswer(await bridge.saveChat(id, pageId, turns)),
+  remove: async (id) => void chatAnswer(await bridge.deleteChat(id)),
+};
