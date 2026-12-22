@@ -616,9 +616,11 @@ function PandaArt({ uid }: { uid: string }) {
    The one companion with a life of its own in the bubble (Cat.tsx, floating.css). It breathes (av-breath) and its
    leaves stir (pd-leaflet) all the time. Parts only that life shows start hidden: legs to stand and stroll on
    (av-stance, av-step), eyes shut for a nap (av-shut) with Zs (av-zzz), an open grin (av-grin), a pink palm to wave
-   with (pd-palm), notes to hum (pd-notes), and for a habit left waiting, cross brows, a frown, an anger mark and steam
-   (av-cross, av-frown, av-vein, av-steam). The body above the legs is av-torso, which rises to stand; the sitting
-   legs are av-seat, and the left one stamps (av-stomp). */
+   with (pd-palm), notes to hum (pd-notes), and the grumpy face and folded arms of a habit left waiting, drawn from a
+   picture the user gave: arms crossed over its chest (pd-crossed, while its arms and bamboo, pd-arms, go), heavy
+   slanted brows over white glaring eyes with creases between them (pd-glare, in place of its patches and eyes,
+   pd-patches and av-eyes) and a frown (av-frown). The body above the legs is av-torso, which rises to stand; the
+   sitting legs are av-seat, and the left one stamps (av-stomp). */
 
 const sittingPandaEyes: EyeSpec[] = [26.2, 37.8].map((cx) => ({
   cx,
@@ -629,6 +631,20 @@ const sittingPandaEyes: EyeSpec[] = [26.2, 37.8].map((cx) => ({
   glint: { dx: 1.05, dy: -1.25, r: 0.85 },
   glint2: { dx: -1, dy: 1.15, r: 0.42 },
 }));
+
+/** A path of absolute M, L, C and Q points, mirrored across the panda's middle (x = 32). */
+const mirror = (d: string) => {
+  let i = 0;
+  return d.replace(/-?\d*\.?\d+/g, (n) => (i++ % 2 ? n : String(+(64 - Number(n)).toFixed(2))));
+};
+
+// The grumpy face: a heavy brow slanting down to the nose, the eye cut flat beneath it with the pupil pressed up under
+// the lid (a crescent of white below), the brow's inner end flicking up, and a wrinkle over the nose.
+const GLARE = {
+  patch: 'M18.6 18.6C21.6 17 26 18.6 30.6 21C30.8 24.4 28.8 27.6 25 27.8C21.2 28 18.2 25.4 18 22.2C17.9 20.8 18.1 19.4 18.6 18.6Z',
+  eye: 'M21.4 20.2L29.6 22.6C29.2 24.6 27.6 25.6 25.6 25.6C23 25.6 21.4 23.4 21.4 20.2Z',
+  lines: 'M29.6 21.5C30.3 21.2 30.6 20.6 30.5 19.7',
+};
 
 const PANDA = {
   light: '#ffffff',
@@ -706,6 +722,11 @@ function SittingPandaArt({ uid }: { uid: string }) {
           <stop offset="0" stopColor={C.jade} />
           <stop offset="1" stopColor={p.leafLight} />
         </linearGradient>
+        {[0, 1].map((i) => (
+          <clipPath id={id(`glare-${i}`)} key={i}>
+            <path d={i ? mirror(GLARE.eye) : GLARE.eye} />
+          </clipPath>
+        ))}
         <radialGradient id={id('shadow')}>
           <stop offset="0" stopColor={C.deep} stopOpacity="0.3" />
           <stop offset="1" stopColor={C.deep} stopOpacity="0" />
@@ -729,36 +750,52 @@ function SittingPandaArt({ uid }: { uid: string }) {
           <g className="av-breath">
             <path d="M32 28.6c-9.4 0-15.4 8.6-15.4 18 0 7.6 4.6 12.4 15.4 12.4s15.4-4.8 15.4-12.4c0-9.4-6-18-15.4-18Z" fill={fur} />
             <path d="M18.2 52.4c2.2 4.4 7 6.6 13.8 6.6s11.6-2.2 13.8-6.6c-3.6 2.4-8.4 3.4-13.8 3.4s-10.2-1-13.8-3.4Z" fill={C.pandaShade} opacity="0.7" />
-            <g className="av-arm-left">
-              <path d="M24.6 30.4c-4.6 1.2-8.4 5.4-9.4 10.6-.6 3.2.2 6.2 2.6 7.2 2.4 1 5-.2 5.8-2.8l1.8-6.2c.6-2.2 1.4-4.4 2.4-6.4Z" fill={navy} />
-              <g className="pd-palm" opacity="0">
-                <ellipse cx="19.8" cy="45.2" rx="2.3" ry="1.9" fill={pad} />
-                <path d="M17 42.4h.01M19.2 41.7h.01M21.4 42.1h.01" {...round} stroke={p.padDeep} strokeWidth="1.2" />
+            <g className="pd-arms">
+              <g className="av-arm-left">
+                <path d="M24.6 30.4c-4.6 1.2-8.4 5.4-9.4 10.6-.6 3.2.2 6.2 2.6 7.2 2.4 1 5-.2 5.8-2.8l1.8-6.2c.6-2.2 1.4-4.4 2.4-6.4Z" fill={navy} />
+                <g className="pd-palm" opacity="0">
+                  <ellipse cx="19.8" cy="45.2" rx="2.3" ry="1.9" fill={pad} />
+                  <path d="M17 42.4h.01M19.2 41.7h.01M21.4 42.1h.01" {...round} stroke={p.padDeep} strokeWidth="1.2" />
+                </g>
               </g>
+              <path d="M39.4 30.4c4.6 1.2 8.4 5.4 9.4 10.6.6 3.2-.2 6.2-2.6 7.2-2.4 1-5-.2-5.8-2.8l-1.8-6.2c-.6-2.2-1.4-4.4-2.4-6.4Z" fill={navy} />
+              {/* The stalk, drawn upright from its foot and leaned over to the paw. */}
+              <g transform="translate(43.4 56) rotate(17.38)">
+                <rect x="-1.5" y="-27.6" width="3" height="27.6" rx="1.5" fill={url('stalk')} />
+                <path d="M-.7-2.4v-5.6M-.7-10.8v-8.2M-.7-22v-3.8" {...round} stroke={p.light} strokeWidth="0.55" opacity="0.45" />
+                <path d="M-1.55-9.4h3.1M-1.55-20.4h3.1" {...round} stroke={C.jadeDeep} strokeWidth="0.85" />
+                <path d="M-1.1-10.3h2.2M-1.1-21.3h2.2" {...round} stroke={p.stalkLight} strokeWidth="0.5" opacity="0.8" />
+              </g>
+              <g className="av-leaf">
+                <g className="pd-leaflet">
+                  <path d="M51.4 30.4c-1.2-3.4-.4-6.8 2-8.8 1 3-.2 6.4-2 8.8Z" fill={url('leaf')} />
+                  <path d="M51.7 29.4Q52.1 25.6 53.1 22.8" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
+                </g>
+                <g className="pd-leaflet">
+                  <path d="M51.8 31.2c2.4-3.8 6.2-5.6 9.4-4.8-1.2 3.6-5 6-9.4 4.8Z" fill={url('leaf')} />
+                  <path d="M52.6 30.6Q56.4 29.4 60.2 26.9" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
+                </g>
+                <g className="pd-leaflet">
+                  <path d="M50.2 36.4c3.2-1.8 7-1.4 9.4.8-2.8 2.2-6.8 2-9.4-.8Z" fill={url('leaf')} />
+                  <path d="M51 36.4Q55 36.2 58.6 37.1" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
+                </g>
+              </g>
+              <ellipse cx="45.4" cy="44.8" rx="4.1" ry="3.7" fill={navy} />
             </g>
-            <path d="M39.4 30.4c4.6 1.2 8.4 5.4 9.4 10.6.6 3.2-.2 6.2-2.6 7.2-2.4 1-5-.2-5.8-2.8l-1.8-6.2c-.6-2.2-1.4-4.4-2.4-6.4Z" fill={navy} />
-            {/* The stalk, drawn upright from its foot and leaned over to the paw. */}
-            <g transform="translate(43.4 56) rotate(17.38)">
-              <rect x="-1.5" y="-27.6" width="3" height="27.6" rx="1.5" fill={url('stalk')} />
-              <path d="M-.7-2.4v-5.6M-.7-10.8v-8.2M-.7-22v-3.8" {...round} stroke={p.light} strokeWidth="0.55" opacity="0.45" />
-              <path d="M-1.55-9.4h3.1M-1.55-20.4h3.1" {...round} stroke={C.jadeDeep} strokeWidth="0.85" />
-              <path d="M-1.1-10.3h2.2M-1.1-21.3h2.2" {...round} stroke={p.stalkLight} strokeWidth="0.5" opacity="0.8" />
+            {/* Cross: arms folded over its chest, elbows out past its sides; the forearm on top ends in a round paw
+                tucked in at the middle, the other forearm's edge showing beyond it. */}
+            <g className="pd-crossed" opacity="0">
+              <path
+                d="M20.4 30.6C16.4 32.2 13.4 36 13.4 40.2C13.4 43.8 15.8 46 19.2 45.8C24 45.6 28.4 44.8 32.6 45.4C37 46 41 46.8 44.8 46.4C48.6 46 50.6 43.8 50.6 40.4C50.6 36 47.8 32.4 43.6 30.6Z"
+                fill={navy}
+              />
+              <path
+                d="M25 36.6C29.4 35.4 34 35.2 36.6 35.8C38.6 36.4 39 38.8 37.6 40.8C36.6 42.4 35 43.6 33 44.4M39.6 37C40.4 36.8 41 36.9 41.4 37.2"
+                {...round}
+                stroke={p.inner}
+                strokeWidth="0.7"
+              />
             </g>
-            <g className="av-leaf">
-              <g className="pd-leaflet">
-                <path d="M51.4 30.4c-1.2-3.4-.4-6.8 2-8.8 1 3-.2 6.4-2 8.8Z" fill={url('leaf')} />
-                <path d="M51.7 29.4Q52.1 25.6 53.1 22.8" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
-              </g>
-              <g className="pd-leaflet">
-                <path d="M51.8 31.2c2.4-3.8 6.2-5.6 9.4-4.8-1.2 3.6-5 6-9.4 4.8Z" fill={url('leaf')} />
-                <path d="M52.6 30.6Q56.4 29.4 60.2 26.9" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
-              </g>
-              <g className="pd-leaflet">
-                <path d="M50.2 36.4c3.2-1.8 7-1.4 9.4.8-2.8 2.2-6.8 2-9.4-.8Z" fill={url('leaf')} />
-                <path d="M51 36.4Q55 36.2 58.6 37.1" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
-              </g>
-            </g>
-            <ellipse cx="45.4" cy="44.8" rx="4.1" ry="3.7" fill={navy} />
             <g className="av-seat">
               <g className="av-stomp">
                 <ellipse cx="21" cy="55.4" rx="7" ry="6" transform="rotate(-18 21 55.4)" fill={navy} />
@@ -783,16 +820,33 @@ function SittingPandaArt({ uid }: { uid: string }) {
                 <circle cx="45.5" cy="10.7" r="2.5" fill={url('inner')} />
               </g>
               <path d="M32 8.4c9.2 0 16.4 5.6 16.4 13.4S41.2 34.2 32 34.2 15.6 29.6 15.6 21.8 22.8 8.4 32 8.4Z" fill={fur} />
-              <path d="M29.4 9.4c.2-2 1-3.4 2.6-4-.4 1-.4 2 0 2.8.6-1.2 1.6-1.8 2.8-1.8-.6.6-.8 1.6-.4 2.8Z" fill={p.light} />
+              <path d="M30.4 9C30 6.8 31.4 5 33.6 4.8 32.6 5.8 32.2 7.2 32.6 8.8Z" fill={p.light} />
               <path d="M17.2 27.4c2.4 4.2 8 6.8 14.8 6.8s12.4-2.6 14.8-6.8c-3.6 2.6-9 4-14.8 4s-11.2-1.4-14.8-4Z" fill={C.pandaShade} opacity="0.75" />
               <g className="av-face">
                 <ellipse cx="32" cy="29.6" rx="5.6" ry="3.9" fill={url('muzzle')} />
-                <ellipse cx="25.2" cy="22.3" rx="4.6" ry="5.8" transform="rotate(32 25.2 22.3)" fill={navy} />
-                <ellipse cx="38.8" cy="22.3" rx="4.6" ry="5.8" transform="rotate(-32 38.8 22.3)" fill={navy} />
+                <g className="pd-patches">
+                  <ellipse cx="25.2" cy="22.3" rx="4.6" ry="5.8" transform="rotate(32 25.2 22.3)" fill={navy} />
+                  <ellipse cx="38.8" cy="22.3" rx="4.6" ry="5.8" transform="rotate(-32 38.8 22.3)" fill={navy} />
+                </g>
                 <Eyes uid={uid} eyes={sittingPandaEyes} iris={url('iris')} />
                 <path className="av-happy" d="M23.4 22.8Q26.2 19.4 29 22.8M35 22.8Q37.8 19.4 40.6 22.8" {...round} stroke={C.marigold} strokeWidth="1.7" />
                 <path className="av-shut" opacity="0" d="M23.6 22.2Q26.2 24.6 28.8 22.2M35.2 22.2Q37.8 24.6 40.4 22.2" {...round} stroke={C.smoke} strokeWidth="1.3" />
-                <path className="av-cross" opacity="0" d="M21.2 14.2 27.8 16.4M42.8 14.2 36.2 16.4" {...round} stroke={C.fur} strokeWidth="2.1" />
+                <g className="pd-glare" opacity="0">
+                  <path d={GLARE.patch} fill={navy} />
+                  <path d={mirror(GLARE.patch)} fill={navy} />
+                  {[25.8, 38.2].map((cx, i) => (
+                    <g className="av-eye" key={i}>
+                      <path d={i ? mirror(GLARE.eye) : GLARE.eye} fill={p.light} />
+                      <g clipPath={url(`glare-${i}`)}>
+                        <g className={i ? 'av-look-right' : 'av-look-left'}>
+                          <circle cx={cx} cy="22.3" r="2.3" fill={C.ink} />
+                          <circle cx={cx + 0.8} cy="22.5" r="0.45" fill={p.light} />
+                        </g>
+                      </g>
+                    </g>
+                  ))}
+                  <path d={`${GLARE.lines}${mirror(GLARE.lines)}M31.2 23.6H32.8`} {...round} stroke={C.fur} strokeWidth="0.55" />
+                </g>
                 <g className="av-blush">
                   <ellipse cx="20.8" cy="28.8" rx="2.7" ry="1.75" fill={url('blush')} opacity="0.6" />
                   <ellipse cx="43.2" cy="28.8" rx="2.7" ry="1.75" fill={url('blush')} opacity="0.6" />
@@ -804,20 +858,8 @@ function SittingPandaArt({ uid }: { uid: string }) {
                   <path d="M29.5 30.5h5c0 1.8-1.1 3-2.5 3s-2.5-1.2-2.5-3Z" fill={C.fur} />
                   <path d="M30.6 32.7c.4-.5.9-.7 1.4-.7s1 .2 1.4.7c-.4.5-.9.8-1.4.8s-1-.3-1.4-.8Z" fill={C.tomato} />
                 </g>
-                <path className="av-frown" opacity="0" d="M29.6 32.2Q32 30.4 34.4 32.2" {...round} stroke={C.fur} strokeWidth="1.1" />
+                <path className="av-frown" opacity="0" d="M32 30.2V31.6M29.7 33Q32 30.6 34.3 33" {...round} stroke={C.fur} strokeWidth="1" />
               </g>
-              <path
-                className="av-vein"
-                opacity="0"
-                d="M37.6 10.9q1.1 0 1.1-1.1M40.8 10.9q-1.1 0-1.1-1.1M37.6 11.9q1.1 0 1.1 1.1M40.8 11.9q-1.1 0-1.1 1.1"
-                {...round}
-                stroke={C.tomato}
-                strokeWidth="1.1"
-              />
-            </g>
-            <g className="av-steam" opacity="0">
-              <circle cx="17.2" cy="4" r="2.3" fill={C.smoke} />
-              <circle cx="46.8" cy="4" r="2.3" fill={C.smoke} />
             </g>
             <g className="av-zzz" opacity="0">
               <path d="M46.6 9.4h2.6l-2.6 3h2.6" {...round} stroke={C.steel} strokeWidth="1.6" />
