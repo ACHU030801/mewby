@@ -215,7 +215,7 @@ button:disabled {
   opacity: 0;
 }
 .cat.av-sitting-panda:is(.is-smile, .is-happy) .av-blush ellipse {
-  opacity: 0.55;
+  opacity: 0.9;
 }
 /* Asleep, or yawning awake: eyes shut, ears down; asleep, the head nods forward and Zs rise. */
 .cat.av-sitting-panda:is(.is-asleep, .is-waking) :is(.av-eyes, .av-happy) {
@@ -244,7 +244,7 @@ button:disabled {
   opacity: 0;
 }
 .cat.av-sitting-panda.is-angry .av-blush ellipse {
-  opacity: 0.8;
+  opacity: 1;
 }
 .cat.av-sitting-panda.is-angry .av-eye {
   transform: scaleY(0.68);
@@ -252,8 +252,97 @@ button:disabled {
 .cat.av-sitting-panda.is-angry.is-blink .av-eye {
   transform: scaleY(0.1);
 }
+/* Its breath, its leaves, each leaf about where it grows, and the shadow under it. */
+.cat.av-sitting-panda .av-breath {
+  transform-origin: 32px 60px;
+}
+.cat.av-sitting-panda .pd-leaflet:nth-child(1) {
+  transform-origin: 51.4px 30.4px;
+}
+.cat.av-sitting-panda .pd-leaflet:nth-child(2) {
+  transform-origin: 51.8px 31.2px;
+}
+.cat.av-sitting-panda .pd-leaflet:nth-child(3) {
+  transform-origin: 50.2px 36.4px;
+}
+.cat.av-sitting-panda .pd-shadow {
+  transform-origin: 32px 61.6px;
+}
+/* A paw raised, to wave or to cheer, shows its pink palm. */
+.cat.av-sitting-panda:is(.is-wave, .is-happy) .pd-palm {
+  opacity: 1;
+}
+/* Waving hello, it grins. */
+.cat.av-sitting-panda.is-wave .av-grin {
+  opacity: 1;
+}
+.cat.av-sitting-panda.is-wave .av-smile {
+  opacity: 0;
+}
+/* Curious: the head tilts to one side (--pd-tilt, set by Cat.tsx) and the ears prick up. */
+.cat.av-sitting-panda.is-tilt {
+  --perk: 0.8;
+}
+.cat.av-sitting-panda.is-tilt .av-head {
+  transform: rotate(calc(var(--pd-tilt, -1) * 9deg));
+}
+/* Humming a tune: eyes closed happily, rosy, swaying, with notes rising. */
+.cat.av-sitting-panda.is-hum .av-eyes {
+  opacity: 0;
+}
+.cat.av-sitting-panda.is-hum .av-happy {
+  opacity: 1;
+}
+.cat.av-sitting-panda:is(.is-wave, .is-hum) .av-blush ellipse {
+  opacity: 0.85;
+}
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Never stock-still: it breathes, a breeze stirs the bamboo, and each leaf flutters on its own. */
+  .cat.av-sitting-panda:not(.is-asleep, .is-angry, .is-walking) .av-breath {
+    animation: pd-idle 4.8s ease-in-out infinite;
+  }
+  .cat.av-sitting-panda:not(.is-walking, .is-happy, .is-twitch-left, .is-twitch-right) .av-leaf {
+    animation: pd-breeze 7s ease-in-out infinite;
+  }
+  .cat.av-sitting-panda .pd-leaflet {
+    animation: pd-flutter 3.6s ease-in-out infinite;
+  }
+  .cat.av-sitting-panda .pd-leaflet:nth-child(2) {
+    animation-duration: 4.4s;
+    animation-delay: -1.3s;
+  }
+  .cat.av-sitting-panda .pd-leaflet:nth-child(3) {
+    animation-duration: 5.2s;
+    animation-delay: -2.6s;
+  }
+  /* The shadow shrinks and fades as it leaves the ground. */
+  .cat.av-sitting-panda.is-happy .pd-shadow {
+    animation: pd-shadow 780ms var(--ease-out);
+  }
+  .cat.av-sitting-panda.is-hop .pd-shadow {
+    animation: pd-shadow-hop 520ms var(--ease-out);
+  }
+  /* A wave hello, the paw swinging beside its head. */
+  .cat.av-sitting-panda.is-wave .av-arm-left {
+    animation: pd-wave 1.9s var(--ease-out) both;
+  }
+  /* Humming: swaying side to side, two notes rising. */
+  .cat.av-sitting-panda.is-hum .av-torso {
+    animation: pd-hum 2.8s ease-in-out;
+  }
+  .cat.av-sitting-panda.is-hum .pd-notes {
+    opacity: 1;
+  }
+  .cat.av-sitting-panda.is-hum .pd-notes > g {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pd-note 1.4s ease-out 2 both;
+  }
+  .cat.av-sitting-panda.is-hum .pd-notes > g:nth-child(2) {
+    animation-delay: 0.7s;
+    animation-iteration-count: 1;
+  }
   /* Cross: steam from the ears, the mark throbbing, and a stamp of the foot, twice, every few seconds. */
   .cat.av-sitting-panda.is-angry .av-steam {
     opacity: 1;
@@ -478,6 +567,88 @@ button:disabled {
   12.5%,
   23.5% {
     transform: translateX(0.7px);
+  }
+}
+@keyframes pd-idle {
+  50% {
+    transform: scale(1.01, 1.022);
+  }
+}
+@keyframes pd-breeze {
+  30% {
+    transform: rotate(-3.5deg);
+  }
+  65% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes pd-flutter {
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes pd-shadow {
+  16% {
+    transform: scale(1.06, 1);
+  }
+  46%,
+  62% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  86% {
+    transform: scale(1.05, 1);
+  }
+}
+@keyframes pd-shadow-hop {
+  35% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+}
+/* Up beside its head, the paw swings back and forth three times, then comes down. */
+@keyframes pd-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(112deg);
+  }
+  28%,
+  52% {
+    transform: rotate(96deg);
+  }
+  40%,
+  64% {
+    transform: rotate(114deg);
+  }
+  80% {
+    transform: rotate(106deg);
+  }
+}
+@keyframes pd-hum {
+  12.5%,
+  62.5% {
+    transform: rotate(-4deg);
+  }
+  37.5%,
+  87.5% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes pd-note {
+  0% {
+    opacity: 0;
+    transform: translate(0, 1.5px) scale(0.8);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1.5px, -4px) rotate(10deg);
   }
 }
 

@@ -11,13 +11,16 @@ const between = (min: number, max: number) => min + Math.random() * (max - min);
 /** The test copy of the app (FLOAT_TEST_ISOLATE) loads the page with ?test=1, and may then set a life going by hand. */
 const TESTING = new URLSearchParams(location.search).get('test') === '1';
 
-// A lively companion's clock: a quiet spell long enough for a nap, how long the nap lasts, and how often, awake and
-// idle, it gets up to something.
+// A lively companion's clock: a quiet spell long enough for a nap, how long the nap lasts, how often, awake and
+// idle, it gets up to something, and how long the pointer must have been away for it to wave hello when it comes.
 const NAP_AFTER = 12 * 60_000;
 const NAP_FOR: [number, number] = [6 * 60_000, 10 * 60_000];
-const ACT_EVERY: [number, number] = [50_000, 130_000];
+const ACT_EVERY: [number, number] = [24_000, 60_000];
+const HELLO_AFTER = 45_000;
 
-type Act = 'stroll' | 'hop' | 'smile' | 'look';
+type Act = 'stroll' | 'hop' | 'smile' | 'look' | 'wave' | 'tilt' | 'hum';
+/** What an act leaves on the svg while it lasts. */
+const ACTING = ['is-smile', 'is-hop', 'is-wave', 'is-tilt', 'is-hum'];
 type Rest = RefObject<{ x: number; y: number }>;
 
 /**
@@ -127,11 +130,23 @@ export function Cat({
     >
       <defs>
         {/* A faint rim around the whole figure keeps it visible on dark desktops. It follows the outline as one shape,
-            so no line shows where an ear or a tail meets the body. */}
+            so no line shows where an ear or a tail meets the body. A painted companion (a.glow) has a soft glow
+            instead, which fades out rather than drawing a line. */}
         <filter id={`${uid}-rim`} filterUnits="userSpaceOnUse" x="-8" y="-14" width="80" height="86">
-          <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown" />
-          <feFlood floodColor="#fff" floodOpacity="0.16" />
-          <feComposite in2="grown" operator="in" result="rim" />
+          {a.glow ? (
+            <>
+              <feMorphology in="SourceAlpha" operator="dilate" radius="0.5" result="grown" />
+              <feGaussianBlur in="grown" stdDeviation="1.1" result="soft" />
+              <feFlood floodColor="#eef1ff" floodOpacity="0.3" />
+              <feComposite in2="soft" operator="in" result="rim" />
+            </>
+          ) : (
+            <>
+              <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown" />
+              <feFlood floodColor="#fff" floodOpacity="0.16" />
+              <feComposite in2="grown" operator="in" result="rim" />
+            </>
+          )}
           <feMerge>
             <feMergeNode in="rim" />
             <feMergeNode in="SourceGraphic" />
@@ -147,7 +162,8 @@ export function Cat({
 
 /**
  * A lively companion's life in the bubble (the whole panda). Sitting is its rest. Now and then, awake and idle, it
- * strolls a little way along the screen and back, hops, grins or looks about; after a long quiet spell it naps, and
+ * strolls a little way along the screen and back, hops, grins, looks about, waves, tilts its head or hums a tune;
+ * the pointer coming back after a quiet spell gets a wave hello. After a long quiet spell it naps, and
  * the pointer coming over it wakes it with a stretch and a yawn. A mood comes first: cross, happy, or the binder away
  * (it sleeps) stops whatever it was doing, and if it's out on a stroll it hurries home. So does the pointer coming
  * over it mid-stroll: it stops and looks, and walks home once the pointer has gone. desktop/main.mjs moves the window
@@ -178,7 +194,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     });
     return () => {
       off();
-      el.classList.remove('is-walking', 'is-walk-left', 'is-hurry', 'is-standing', 'is-asleep', 'is-smile', 'is-hop', 'is-waking');
+      el.classList.remove('is-walking', 'is-walk-left', 'is-hurry', 'is-standing', 'is-asleep', 'is-waking', ...ACTING);
       asleep.current = false;
       away.current = false;
       busy.current = false;
@@ -250,7 +266,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       asleep.current = true;
       sleptAt.current = Date.now();
       napFor.current = between(...NAP_FOR);
-      el.classList.remove('is-smile', 'is-hop');
+      el.classList.remove(...ACTING);
       el.classList.add('is-asleep');
     };
     const wake = (stretch: boolean) => {
@@ -264,7 +280,16 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       if (name === 'stroll') void stroll();
       else if (name === 'hop') flash('is-hop', 560);
       else if (name === 'smile') flash('is-smile', 1800);
-      else {
+      else if (name === 'wave') flash('is-wave', 1900);
+      else if (name === 'hum') flash('is-hum', 2900);
+      else if (name === 'tilt') {
+        // Head on one side, eyes up the same way, as if wondering about something.
+        const side = Math.random() < 0.5 ? -1 : 1;
+        el.style.setProperty('--pd-tilt', String(side));
+        setLook(el, side * 0.5, -0.5);
+        flash('is-tilt', 2000);
+        later(2000, settle);
+      } else {
         setLook(el, -0.9, 0);
         later(1100, () => setLook(el, 0.9, 0));
         later(2200, settle);
@@ -273,9 +298,9 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     const choose = (): Act => {
       const r = Math.random();
       if (calm()) return r < 0.6 ? 'smile' : 'look';
-      if (roam && r < 0.4) return 'stroll';
-      const w = roam ? (r - 0.4) / 0.6 : r;
-      return w < 0.35 ? 'hop' : w < 0.75 ? 'smile' : 'look';
+      if (roam && r < 0.3) return 'stroll';
+      const w = roam ? (r - 0.3) / 0.7 : r;
+      return w < 0.14 ? 'hop' : w < 0.32 ? 'smile' : w < 0.46 ? 'look' : w < 0.64 ? 'wave' : w < 0.82 ? 'tilt' : 'hum';
     };
     const idle = mood === 'idle' && !open;
     const wasAsleep = was.current === 'sleepy';
@@ -285,6 +310,8 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
         __mewbyLife: {
           act: (name: Act | 'nap' | 'wake') => (name === 'nap' ? sleep() : name === 'wake' ? wake(true) : act(name)),
           state: () => ({ away: away.current, asleep: asleep.current, busy: busy.current, mood, open, classes: el.getAttribute('class') }),
+          // As if nobody had been about for this long.
+          quiet: (ms: number) => void (poked.current = Date.now() - ms),
         },
       });
     }
@@ -301,7 +328,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       sleep();
     } else if (!idle) {
       wake(false);
-      el.classList.remove('is-smile', 'is-hop');
+      el.classList.remove(...ACTING);
       if (away.current) void goHome(true);
       else if (!busy.current) sitDown();
     } else {
@@ -311,7 +338,8 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       else sitDown();
     }
 
-    // The pointer over it: a sleeper wakes; out on a stroll, it stops to look, and heads home once left alone. Only
+    // The pointer over it: a sleeper wakes; back after a quiet spell, it waves hello; out on a stroll, it stops to
+    // look, and heads home once left alone. Only
     // the pointer moving, over the companion itself, counts: a window walking under a still pointer brings mouse
     // moves too, and so does the pointer crossing the window's see-through margin.
     const homeTimer: number[] = [];
@@ -321,9 +349,11 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       seen = { x: e.screenX, y: e.screenY };
       const r = el.getBoundingClientRect();
       if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) return;
+      const quiet = Date.now() - poked.current;
       poked.current = Date.now();
       if (!idle) return;
       if (asleep.current) wake(!calm());
+      else if (quiet > HELLO_AFTER && !busy.current && !away.current && !calm()) flash('is-wave', 1900);
       if (busy.current && away.current) {
         trip.current++;
         busy.current = false;
@@ -362,7 +392,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       live = false;
       timers.forEach(clearTimeout);
       window.removeEventListener('mousemove', onMove);
-      el.classList.remove('is-smile', 'is-hop', 'is-waking');
+      el.classList.remove('is-waking', ...ACTING);
       if (busy.current) {
         trip.current++;
         busy.current = false;
