@@ -156,6 +156,7 @@ const COMPANIONS = [
   ['fox', 'Fox'],
   ['bunny', 'Bunny'],
   ['panda', 'Panda'],
+  ['sitting-panda', 'Whole panda'],
   ['penguin', 'Penguin'],
   ['frog', 'Frog'],
   ['dragon', 'Dragon'],

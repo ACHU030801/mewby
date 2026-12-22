@@ -31,6 +31,7 @@ export type AvatarId =
   | 'fox'
   | 'bunny'
   | 'panda'
+  | 'sitting-panda'
   | 'penguin'
   | 'frog'
   | 'dragon'
@@ -585,6 +586,62 @@ function PandaArt({ uid }: { uid: string }) {
             <ellipse cx="46.4" cy="38.2" rx="2.6" ry="1.5" fill={C.tomato} opacity="0.32" />
             <path d="M29.4 36.4h5.2c.9 0 1.3 1 .7 1.6l-2.4 2.2c-.4.4-1.1.4-1.5 0L29 38c-.6-.6-.2-1.6.7-1.6Z" fill={C.fur} />
             <path d="M32 40.2v1m0 0c-.6 1.3-2.3 1.6-3.4.8m3.4-.8c.6 1.3 2.3 1.6 3.4.8" {...round} stroke={C.fur} strokeWidth="1.1" />
+          </g>
+        </g>
+      </g>
+    </>
+  );
+}
+
+/* ---------- the whole panda: the panda sitting up, navy arms and legs, pale soles, a bamboo stalk in one paw ---------- */
+
+const sittingPandaEyes: EyeSpec[] = [26.2, 37.8].map((cx) => ({
+  cx,
+  cy: 21.8,
+  rx: 2.8,
+  ry: 3,
+  pupil: { rx: 1.6, ry: 1.8 },
+  glint: { dx: 1, dy: -1.2, r: 0.75 },
+}));
+
+function SittingPandaArt({ uid }: { uid: string }) {
+  return (
+    <>
+      <EyeClips uid={uid} eyes={sittingPandaEyes} />
+      <g className="av-body">
+        <path d="M32 28.6c-9.4 0-15.4 8.6-15.4 18 0 7.6 4.6 12.4 15.4 12.4s15.4-4.8 15.4-12.4c0-9.4-6-18-15.4-18Z" fill={C.panda} />
+        <path d="M18.2 52.4c2.2 4.4 7 6.6 13.8 6.6s11.6-2.2 13.8-6.6c-3.6 2.4-8.4 3.4-13.8 3.4s-10.2-1-13.8-3.4Z" fill={C.pandaShade} />
+        <path className="av-fur" d="M24.6 30.4c-4.6 1.2-8.4 5.4-9.4 10.6-.6 3.2.2 6.2 2.6 7.2 2.4 1 5-.2 5.8-2.8l1.8-6.2c.6-2.2 1.4-4.4 2.4-6.4Z" fill={C.fur} />
+        <path className="av-fur" d="M39.4 30.4c4.6 1.2 8.4 5.4 9.4 10.6.6 3.2-.2 6.2-2.6 7.2-2.4 1-5-.2-5.8-2.8l-1.8-6.2c-.6-2.2-1.4-4.4-2.4-6.4Z" fill={C.fur} />
+        <path d="M43.4 56 51.6 29.8" stroke={C.jade} strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M47 36.6l3 .9M49.2 31.6l2.6.8" stroke={C.jadeDeep} strokeWidth="0.9" strokeLinecap="round" />
+        <g className="av-leaf">
+          <path d="M51.8 31.2c2.4-3.8 6.2-5.6 9.4-4.8-1.2 3.6-5 6-9.4 4.8ZM50.2 36.4c3.2-1.8 7-1.4 9.4.8-2.8 2.2-6.8 2-9.4-.8Z" fill={C.bamboo} />
+        </g>
+        <ellipse className="av-fur" cx="45.4" cy="44.8" rx="4.1" ry="3.7" fill={C.fur} />
+        <ellipse className="av-fur" cx="21" cy="55.4" rx="7" ry="6" transform="rotate(-18 21 55.4)" fill={C.fur} />
+        <ellipse className="av-fur" cx="43" cy="55.4" rx="7" ry="6" transform="rotate(18 43 55.4)" fill={C.fur} />
+        <ellipse cx="19.6" cy="56.6" rx="3.4" ry="3" fill={C.pandaShade} />
+        <ellipse cx="44.4" cy="56.6" rx="3.4" ry="3" fill={C.pandaShade} />
+        <path d="M16.6 52.6h.01M19.4 51.6h.01M22.2 52.2h.01M47.4 52.6h.01M44.6 51.6h.01M41.8 52.2h.01" {...round} stroke={C.pandaShade} strokeWidth="1.7" />
+        <g className="av-head">
+          <g className="av-ear av-ear-left">
+            <circle cx="19" cy="11.2" r="5" fill={C.deep} />
+          </g>
+          <g className="av-ear av-ear-right">
+            <circle cx="45" cy="11.2" r="5" fill={C.deep} />
+          </g>
+          <path d="M32 8.4c9.2 0 16.4 5.6 16.4 13.4S41.2 34.2 32 34.2 15.6 29.6 15.6 21.8 22.8 8.4 32 8.4Z" fill={C.panda} />
+          <path d="M17.2 27.4c2.4 4.2 8 6.8 14.8 6.8s12.4-2.6 14.8-6.8c-3.6 2.6-9 4-14.8 4s-11.2-1.4-14.8-4Z" fill={C.pandaShade} />
+          <g className="av-face">
+            <ellipse cx="25.2" cy="22.3" rx="4.6" ry="5.8" transform="rotate(32 25.2 22.3)" fill={C.fur} />
+            <ellipse cx="38.8" cy="22.3" rx="4.6" ry="5.8" transform="rotate(-32 38.8 22.3)" fill={C.fur} />
+            <Eyes uid={uid} eyes={sittingPandaEyes} />
+            <path className="av-happy" d="M23.4 22.8Q26.2 19.4 29 22.8M35 22.8Q37.8 19.4 40.6 22.8" {...round} stroke={C.marigold} strokeWidth="1.7" />
+            <ellipse cx="19.8" cy="28" rx="2.2" ry="1.3" fill={C.tomato} opacity="0.32" />
+            <ellipse cx="44.2" cy="28" rx="2.2" ry="1.3" fill={C.tomato} opacity="0.32" />
+            <path d="M30 27h4c.8 0 1.1.9.6 1.4l-1.9 1.7c-.4.3-1 .3-1.4 0l-1.9-1.7c-.5-.5-.2-1.4.6-1.4Z" fill={C.fur} />
+            <path d="M32 30.1v.8m0 0c-.5 1-1.8 1.3-2.7.6m2.7-.6c.5 1 1.8 1.3 2.7.6" {...round} stroke={C.fur} strokeWidth="0.9" />
           </g>
         </g>
       </g>
@@ -1250,6 +1307,16 @@ export const AVATARS: Avatar[] = [
   { id: 'fox', name: 'Fox', about: 'Bushy tail', eyes: foxEyes, travel: { x: 1.9, y: 0.7 }, dilate: { x: 0.9, y: 0.06 }, pivot: [32, 54], Art: FoxArt },
   { id: 'bunny', name: 'Bunny', about: 'Long ears', eyes: bunnyEyes, travel: { x: 1.4, y: 1.4 }, dilate: { x: 0.24, y: 0.24 }, pivot: [32, 56], Art: BunnyArt },
   { id: 'panda', name: 'Panda', about: 'Loves bamboo', eyes: pandaEyes, travel: { x: 1.1, y: 1.1 }, dilate: { x: 0.24, y: 0.24 }, pivot: [32, 47], Art: PandaArt },
+  {
+    id: 'sitting-panda',
+    name: 'Whole panda',
+    about: 'Panda, sitting',
+    eyes: sittingPandaEyes,
+    travel: { x: 1, y: 0.9 },
+    dilate: { x: 0.2, y: 0.2 },
+    pivot: [32, 34],
+    Art: SittingPandaArt,
+  },
   { id: 'penguin', name: 'Penguin', about: 'Flappy wings', eyes: penguinEyes, travel: { x: 1, y: 0.8 }, dilate: { x: 0.12, y: 0.12 }, pivot: [32, 58], Art: PenguinArt },
   { id: 'frog', name: 'Frog', about: 'Puffy throat', eyes: frogEyes, travel: { x: 1.7, y: 2.1 }, dilate: { x: 0.2, y: 0.9 }, pivot: [32, 55], Art: FrogArt },
   { id: 'dragon', name: 'Dragon', about: 'Little and fiery', eyes: dragonEyes, travel: { x: 2.2, y: 0.9 }, dilate: { x: 1.1, y: 0.04 }, pivot: [32, 52], Art: DragonArt },

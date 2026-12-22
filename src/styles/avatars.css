@@ -277,11 +277,11 @@
   }
 }
 
-/* The panda's bamboo leaves sway. */
-.av-panda .av-leaf {
+/* The pandas' bamboo leaves sway. */
+:is(.av-panda, .av-sitting-panda) .av-leaf {
   transform-origin: 0% 100%;
 }
-.av-panda:is(.is-happy, .is-twitch-left, .is-twitch-right) .av-leaf {
+:is(.av-panda, .av-sitting-panda):is(.is-happy, .is-twitch-left, .is-twitch-right) .av-leaf {
   animation: av-leaf 900ms ease-in-out;
 }
 @keyframes av-leaf {
