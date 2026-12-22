@@ -557,14 +557,42 @@ export function App() {
   const [habit, setHabit] = useState<HabitNudge | null>(null);
   const [habitError, setHabitError] = useState<string | null>(null);
   const [habitBusy, setHabitBusy] = useState(false);
+  const shownHabit = useRef('');
   useEffect(() => {
-    void bridge.habitCurrent().then((h) => h && setHabit(h));
-    return bridge.onHabit((h) => {
+    const heard = (h: HabitNudge | null) => {
       setHabit(h);
       setHabitError(null);
-      if (h) setNudging(true);
-    });
+      // A new nudge gets the hop; the same one turning cross doesn't.
+      const key = h ? `${h.id}-${h.at}` : '';
+      if (h && key !== shownHabit.current) setNudging(true);
+      shownHabit.current = key;
+    };
+    void bridge.habitCurrent().then((h) => h && heard(h));
+    return bridge.onHabit(heard);
   }, []);
+  // Cross (the whole panda draws it): a nudge left waiting a while (the desktop app says when), one left until it gave
+  // up (a sulk, for a while after), and a short huff at Skip. Done, or Later, puts it right.
+  const [sulkUntil, setSulkUntil] = useState(0);
+  const [sulking, setSulking] = useState(false);
+  const [huff, setHuff] = useState(false);
+  useEffect(() => {
+    const heard = (until: number) => setSulkUntil(typeof until === 'number' ? until : 0);
+    void bridge.sulkCurrent().then(heard);
+    return bridge.onSulk(heard);
+  }, []);
+  useEffect(() => {
+    const left = sulkUntil - Date.now();
+    setSulking(left > 0);
+    if (left <= 0) return;
+    const t = setTimeout(() => setSulking(false), left);
+    return () => clearTimeout(t);
+  }, [sulkUntil]);
+  useEffect(() => {
+    if (!huff) return;
+    const t = setTimeout(() => setHuff(false), 4500);
+    return () => clearTimeout(t);
+  }, [huff]);
+  const cross = Boolean(habit?.cross) || sulking || huff;
   const answerHabit = async (answer: 'done' | 'later' | 'skip') => {
     if (!habit || habitBusy) return;
     setHabitBusy(true);
@@ -572,7 +600,11 @@ export function App() {
     setHabitBusy(false);
     if ('error' in res) return setHabitError(res.error);
     setHabit(null);
-    if (answer === 'done') setNudging(true);
+    if (answer === 'done') {
+      setSulkUntil(0);
+      setHuff(false);
+      setNudging(true);
+    } else if (answer === 'skip') setHuff(true);
   };
 
   // A notification for a reminder in one of these notes was clicked: its tab comes forward, at the line.
@@ -1451,7 +1483,7 @@ export function App() {
     const t = setTimeout(() => setHappy(false), 1600);
     return () => clearTimeout(t);
   }, [flash]);
-  const catMood: CatMood = happy || nudging ? 'happy' : status && !status.online ? 'sleepy' : 'idle';
+  const catMood: CatMood = happy ? 'happy' : cross ? 'angry' : nudging ? 'happy' : status && !status.online ? 'sleepy' : 'idle';
 
   const save = useCallback(async () => {
     // A page or canvas in the card saves as you go; ⌘↵ just saves it now.
@@ -2006,7 +2038,7 @@ export function App() {
         ref={bubbleRef}
         type="button"
         className={`bubble${layout.open ? ' is-open' : ''}${nudging ? ' is-nudging' : ''}`}
-        aria-label={`${layout.open ? 'Close quick note' : 'New quick note'}${overdue ? `. ${overdue} ${overdue === 1 ? 'reminder' : 'reminders'} overdue` : ''}${habit ? `. Time to ${habit.title}` : ''}`}
+        aria-label={`${layout.open ? 'Close quick note' : 'New quick note'}${overdue ? `. ${overdue} ${overdue === 1 ? 'reminder' : 'reminders'} overdue` : ''}${habit ? `. ${habit.cross ? 'Still waiting' : 'Time'} to ${habit.title}` : ''}`}
         aria-expanded={layout.open}
         onPointerDown={dragStart}
         onPointerMove={dragMove}
@@ -2019,7 +2051,7 @@ export function App() {
           bridge.menu();
         }}
       >
-        <Cat mood={catMood} open={layout.open} look={layout} avatar={layout.companion} />
+        <Cat mood={catMood} open={layout.open} look={layout} avatar={layout.companion} roam={layout.stroll !== false} />
         {pending > 0 && (
           <span className="bubble-badge" aria-label={`${pending} ${pending === 1 ? 'note' : 'notes'} waiting to be filed`}>
             {pending}

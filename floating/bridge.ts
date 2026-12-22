@@ -64,6 +64,8 @@ export interface FloatLayout {
   /** The bubble's size, and the see-through margin around the window's contents, which grows with it. */
   bubble?: number;
   margin?: number;
+  /** Whether a lively companion may stroll away from its spot (the menu's Whole Panda Strolls About). */
+  stroll?: boolean;
 }
 
 export const DEFAULT_CARD: CardSize = { width: 380, height: 460 };
@@ -127,8 +129,12 @@ export type AiStatus = { ready: true } | { ready: false; reason: string };
 export type AiResult = { text: string } | { error: string };
 /** What Claude is asked; `task` as in src/editor/ai.ts (a tidy, a chat, a diagram), else Claude writes what is asked. */
 export type RemindersPulse = { open: number; stamp: string };
-/** A habit the companion is nudging about, waiting on Done, Later or Skip. */
-export type HabitNudge = { id: string; kind: HabitKind; title: string; at: number };
+/** A habit the companion is nudging about, waiting on Done, Later or Skip; `cross` once it has waited a while. */
+export type HabitNudge = { id: string; kind: HabitKind; title: string; at: number; cross?: boolean };
+/** Where a stroll left the companion: `away` while the window is off its spot. */
+export type StrollResult = { ok: boolean; away: boolean };
+/** The window moving with the companion walking: which way, and whether it's hurrying home. */
+export type Walk = { dir: 'left' | 'right'; hurry: boolean };
 export type ReminderNote = { id: string; title: string; chips: Chip[] };
 
 export type AskRequest = { prompt: string; context?: string; task?: 'tidy' | 'chat' | 'diagram' };
@@ -214,6 +220,16 @@ export interface FloatBridge {
   openHabits(): void;
   /** A habit to nudge about, or null when it's been answered (here, on the Habits page or from a notification). */
   onHabit(cb: (habit: HabitNudge | null) => void): () => void;
+  /** A nudge left until it gave up: the companion stays cross until this time (0 when a habit is done). */
+  onSulk(cb: (until: number) => void): () => void;
+  sulkCurrent(): Promise<number>;
+  /**
+   * A lively companion's stroll (floating/Cat.tsx): out a little way from its spot, back home (or hurrying back), or
+   * stopping where it is. The window moves; the answer comes when it stops.
+   */
+  stroll(to: 'away' | 'home' | 'hurry' | 'stop'): Promise<StrollResult>;
+  /** The window starts moving with the companion walking, or stops (null). */
+  onWalk(cb: (walk: Walk | null) => void): () => void;
   /** A binder page's saved chats with Claude, the latest first: a page tab's chat is the page's own. */
   chats(pageId: string): Promise<ChatSummary[] | ChatProblem>;
   chat(id: string): Promise<SavedChat | ChatProblem>;
@@ -378,6 +394,10 @@ export function previewBridge(): FloatBridge {
     answerHabit: async () => ({ error: 'Habits work in the Mewby app, not in this preview.' }),
     openHabits: () => {},
     onHabit: () => () => {},
+    onSulk: () => () => {},
+    sulkCurrent: async () => 0,
+    stroll: async () => ({ ok: false, away: false }),
+    onWalk: () => () => {},
     chats: async () => [],
     chat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.', gone: true }),
     saveChat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.' }),

@@ -160,6 +160,298 @@ button:disabled {
   }
 }
 
+/* ---------- the whole panda's life (Cat.tsx) ----------
+   It sits, stands up and strolls a little way along the screen and back (desktop/main.mjs moves the window; the
+   legs and the waddle are here), naps after a long quiet spell, grins now and then, jumps for a filed note or a habit
+   done, and gets cross at a habit left waiting. Its faces show under reduced motion too; what moves doesn't. */
+.cat.av-sitting-panda .av-torso {
+  transform-origin: 32px 60px;
+  transition: transform 260ms var(--ease-out);
+}
+.cat.av-sitting-panda :is(.av-seat, .av-stance) {
+  transition: opacity 140ms;
+}
+.cat.av-sitting-panda .av-arm-left {
+  transform-origin: 23px 32px;
+}
+.cat.av-sitting-panda .av-head {
+  transform-origin: 32px 33px;
+  transition: transform 700ms var(--ease-out);
+}
+.cat.av-sitting-panda.is-standing .av-torso {
+  transform: translateY(-4px);
+}
+.cat.av-sitting-panda.is-standing .av-seat {
+  opacity: 0;
+}
+.cat.av-sitting-panda.is-standing .av-stance {
+  opacity: 1;
+}
+/* A grin now and then, with the happy eyes; and on waking, a yawn. */
+.cat.av-sitting-panda.is-smile .av-eyes {
+  opacity: 0;
+}
+.cat.av-sitting-panda.is-smile .av-happy {
+  opacity: 1;
+}
+.cat.av-sitting-panda:is(.is-smile, .is-waking) .av-grin {
+  opacity: 1;
+}
+.cat.av-sitting-panda:is(.is-smile, .is-waking) .av-smile {
+  opacity: 0;
+}
+.cat.av-sitting-panda:is(.is-smile, .is-happy) .av-blush ellipse {
+  opacity: 0.55;
+}
+/* Asleep, or yawning awake: eyes shut, ears down; asleep, the head nods forward and Zs rise. */
+.cat.av-sitting-panda:is(.is-asleep, .is-waking) :is(.av-eyes, .av-happy) {
+  opacity: 0;
+}
+.cat.av-sitting-panda:is(.is-asleep, .is-waking) .av-shut {
+  opacity: 1;
+}
+.cat.av-sitting-panda.is-asleep {
+  --perk: -0.6;
+}
+.cat.av-sitting-panda.is-asleep .av-zzz {
+  opacity: 1;
+}
+.cat.av-sitting-panda.is-asleep .av-head {
+  transform: rotate(7deg) translateY(1.2px);
+}
+/* Cross: brows down, a frown, squinting eyes, red cheeks, ears back and an anger mark. */
+.cat.av-sitting-panda.is-angry {
+  --perk: -0.5;
+}
+.cat.av-sitting-panda.is-angry :is(.av-cross, .av-frown, .av-vein) {
+  opacity: 1;
+}
+.cat.av-sitting-panda.is-angry :is(.av-smile, .av-grin) {
+  opacity: 0;
+}
+.cat.av-sitting-panda.is-angry .av-blush ellipse {
+  opacity: 0.8;
+}
+.cat.av-sitting-panda.is-angry .av-eye {
+  transform: scaleY(0.68);
+}
+.cat.av-sitting-panda.is-angry.is-blink .av-eye {
+  transform: scaleY(0.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cross: steam from the ears, the mark throbbing, and a stamp of the foot, twice, every few seconds. */
+  .cat.av-sitting-panda.is-angry .av-steam {
+    opacity: 1;
+  }
+  .cat.av-sitting-panda.is-angry .av-steam circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pd-steam 3.2s ease-out infinite both;
+  }
+  .cat.av-sitting-panda.is-angry .av-steam circle:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .cat.av-sitting-panda.is-angry .av-vein {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pd-vein 900ms ease-in-out infinite;
+  }
+  .cat.av-sitting-panda.is-angry .av-stomp {
+    transform-origin: 25px 51px;
+    animation: pd-stomp 3.2s ease-in infinite;
+  }
+  .cat.av-sitting-panda.is-angry .av-torso {
+    animation: pd-shake 3.2s linear infinite;
+  }
+  /* Asleep: slow breaths and Zs, one after another. Waking: a stretch. */
+  .cat.av-sitting-panda.is-asleep .av-torso {
+    animation: pd-breathe 3.6s ease-in-out infinite;
+  }
+  .cat.av-sitting-panda.is-asleep .av-zzz path {
+    animation: pd-z 3.6s ease-out infinite both;
+  }
+  .cat.av-sitting-panda.is-asleep .av-zzz path:nth-child(2) {
+    animation-delay: 1.2s;
+  }
+  .cat.av-sitting-panda.is-asleep .av-zzz path:nth-child(3) {
+    animation-delay: 2.4s;
+  }
+  .cat.av-sitting-panda.is-waking .av-arm-left {
+    animation: pd-stretch 1100ms var(--ease-out);
+  }
+  /* A jump, paw in the air and legs tucked, for a note filed or a habit done; a little hop now and then. */
+  .cat.av-sitting-panda.is-happy .av-body {
+    animation: pd-jump 780ms var(--ease-out);
+  }
+  .cat.av-sitting-panda.is-happy .av-arm-left {
+    animation: pd-cheer 780ms var(--ease-out);
+  }
+  .cat.av-sitting-panda.is-happy .av-seat {
+    transform-origin: 32px 52px;
+    animation: pd-tuck 780ms var(--ease-out);
+  }
+  .cat.av-sitting-panda.is-hop .av-body {
+    animation: cat-hop 520ms var(--ease-out);
+  }
+  /* Walking: one leg then the other, the body bobbing and rocking over them, the free arm swinging, the leaves
+     bouncing; quicker when it hurries home. Last, so a walk home outranks a mood's motion. */
+  .cat.av-sitting-panda.is-walking .av-torso {
+    animation: pd-waddle 560ms ease-in-out infinite;
+  }
+  .cat.av-sitting-panda.is-walking .av-step-left {
+    animation: pd-step 560ms ease-in-out infinite;
+  }
+  .cat.av-sitting-panda.is-walking .av-step-right {
+    animation: pd-step 560ms ease-in-out -280ms infinite;
+  }
+  .cat.av-sitting-panda.is-walking .av-arm-left {
+    animation: pd-swing 560ms ease-in-out infinite;
+  }
+  .cat.av-sitting-panda.is-walking .av-leaf {
+    animation: av-leaf 1120ms ease-in-out infinite;
+  }
+  .cat.av-sitting-panda.is-walking.is-hurry :is(.av-torso, .av-step-left, .av-arm-left) {
+    animation-duration: 300ms;
+  }
+  .cat.av-sitting-panda.is-walking.is-hurry .av-step-right {
+    animation-duration: 300ms;
+    animation-delay: -150ms;
+  }
+}
+@keyframes pd-waddle {
+  0%,
+  100% {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-5.2px);
+  }
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+@keyframes pd-step {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-2.6px);
+  }
+}
+@keyframes pd-swing {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes pd-jump {
+  16% {
+    transform: scale(1.06, 0.9);
+  }
+  46% {
+    transform: translateY(-10px) scale(0.97, 1.04);
+  }
+  62% {
+    transform: translateY(-10px);
+  }
+  86% {
+    transform: translateY(0) scale(1.05, 0.93);
+  }
+}
+@keyframes pd-cheer {
+  30%,
+  72% {
+    transform: rotate(115deg);
+  }
+}
+@keyframes pd-tuck {
+  40%,
+  64% {
+    transform: translateY(-1.5px) scaleY(0.85);
+  }
+}
+@keyframes pd-stretch {
+  35%,
+  65% {
+    transform: rotate(120deg);
+  }
+}
+@keyframes pd-breathe {
+  50% {
+    transform: scale(1.02, 1.035);
+  }
+}
+@keyframes pd-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 1.5px);
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -3.5px);
+  }
+}
+@keyframes pd-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(1px) scale(0.6);
+  }
+  8% {
+    opacity: 0.95;
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(1.4);
+  }
+}
+@keyframes pd-vein {
+  50% {
+    transform: scale(1.22);
+  }
+}
+@keyframes pd-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-3.4px) rotate(-14deg);
+  }
+}
+@keyframes pd-shake {
+  0%,
+  10.5%,
+  13.5%,
+  21.5%,
+  24.5%,
+  100% {
+    transform: none;
+  }
+  11.5%,
+  22.5% {
+    transform: translateX(-0.7px);
+  }
+  12.5%,
+  23.5% {
+    transform: translateX(0.7px);
+  }
+}
+
 .bubble-badge {
   position: absolute;
   right: -6px;
@@ -232,6 +524,12 @@ button:disabled {
     0 6px 14px -6px rgb(18 23 41 / 0.45);
   pointer-events: none;
   animation: bubble-prop 620ms cubic-bezier(0.34, 1.5, 0.5, 1) 160ms both;
+}
+/* The whole panda's face fills the top of the bubble (and frowns, when a habit waits), so it holds the drawing up
+   beside its left paw instead. */
+.bubble:has(.cat.av-sitting-panda) .bubble-prop {
+  left: calc(var(--bubble, 56px) * -0.28);
+  top: calc(var(--bubble, 56px) * 0.32);
 }
 @keyframes bubble-prop {
   from {

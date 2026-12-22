@@ -68,6 +68,11 @@ contextBridge.exposeInMainWorld('tabsFloat', {
   answerHabit: (id, answer) => ipcRenderer.invoke('float:habit-answer', String(id), String(answer)),
   openHabits: () => ipcRenderer.send('float:habits-open'),
   onHabit: subscribe('float:habit'),
+  sulkCurrent: () => ipcRenderer.invoke('float:sulk-current'),
+  onSulk: subscribe('float:sulk'),
+  // A lively companion's strolls: the window walks a little way from its spot and back.
+  stroll: (to) => ipcRenderer.invoke('float:stroll', ['away', 'home', 'hurry', 'stop'].includes(to) ? to : 'stop'),
+  onWalk: subscribe('float:walk'),
   // Saved chats about a binder page (a page tab's chat): the page's list, one chat, saving one, deleting one.
   chats: (pageId) => ipcRenderer.invoke('float:chats', String(pageId)),
   chat: (id) => ipcRenderer.invoke('float:chat', String(id)),

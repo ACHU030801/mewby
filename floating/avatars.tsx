@@ -14,7 +14,8 @@ import { CAT, CAT_COLORS } from './catArt';
 //   av-fur     navy fur (av-fur-line on a stroke, the tail): lightens under the pointer in the bubble
 //
 // Each also has a touch of its own: av-tail, av-tongue, av-sparkle, av-wing-left / av-wing-right, av-brow, av-nose,
-// av-leaf, av-throat, av-puff, av-antenna, av-glow, av-heart, av-love, av-cheek, av-mane.
+// av-leaf, av-throat, av-puff, av-antenna, av-glow, av-heart, av-love, av-cheek, av-mane. The whole panda has the
+// parts of its life in the bubble too (see SittingPandaArt).
 // All of them share Mewby's family look: Pressboard Navy, Marigold eyes, accents from the tab stocks (Tomato, Marigold,
 // Jade, Plum), and the same flat shapes with no outlines. The ginger kitten and the rider have palettes of their own
 // (drawn from pictures the user gave) and soft gradients, and leave out av-fur, which turns fur navy under the pointer.
@@ -62,6 +63,11 @@ export interface Avatar {
   dilate: { x: number; y: number };
   pivot: [number, number];
   Art: (props: { uid: string }) => ReactNode;
+  /**
+   * A life of its own in the bubble (floating/Cat.tsx): it strolls a little way and back, naps, grins and gets cross
+   * at a habit left waiting. Its drawing has the parts for it; desktop/main.mjs lets only these ids stroll (WALKERS).
+   */
+  lively?: boolean;
 }
 
 const C = {
@@ -593,7 +599,12 @@ function PandaArt({ uid }: { uid: string }) {
   );
 }
 
-/* ---------- the whole panda: the panda sitting up, navy arms and legs, pale soles, a bamboo stalk in one paw ---------- */
+/* ---------- the whole panda: the panda sitting up, navy arms and legs, pale soles, a bamboo stalk in one paw ----------
+   The one companion with a life of its own in the bubble (Cat.tsx, floating.css). Parts only that life shows start
+   hidden: legs to stand and stroll on (av-stance, av-step), eyes shut for a nap (av-shut) with Zs (av-zzz), an open
+   grin (av-grin), and for a habit left waiting, cross brows, a frown, an anger mark and steam (av-cross, av-frown,
+   av-vein, av-steam). The body above the legs is av-torso, which rises to stand; the sitting legs are av-seat, and
+   the left one stamps (av-stomp). */
 
 const sittingPandaEyes: EyeSpec[] = [26.2, 37.8].map((cx) => ({
   cx,
@@ -609,39 +620,84 @@ function SittingPandaArt({ uid }: { uid: string }) {
     <>
       <EyeClips uid={uid} eyes={sittingPandaEyes} />
       <g className="av-body">
-        <path d="M32 28.6c-9.4 0-15.4 8.6-15.4 18 0 7.6 4.6 12.4 15.4 12.4s15.4-4.8 15.4-12.4c0-9.4-6-18-15.4-18Z" fill={C.panda} />
-        <path d="M18.2 52.4c2.2 4.4 7 6.6 13.8 6.6s11.6-2.2 13.8-6.6c-3.6 2.4-8.4 3.4-13.8 3.4s-10.2-1-13.8-3.4Z" fill={C.pandaShade} />
-        <path className="av-fur" d="M24.6 30.4c-4.6 1.2-8.4 5.4-9.4 10.6-.6 3.2.2 6.2 2.6 7.2 2.4 1 5-.2 5.8-2.8l1.8-6.2c.6-2.2 1.4-4.4 2.4-6.4Z" fill={C.fur} />
-        <path className="av-fur" d="M39.4 30.4c4.6 1.2 8.4 5.4 9.4 10.6.6 3.2-.2 6.2-2.6 7.2-2.4 1-5-.2-5.8-2.8l-1.8-6.2c-.6-2.2-1.4-4.4-2.4-6.4Z" fill={C.fur} />
-        <path d="M43.4 56 51.6 29.8" stroke={C.jade} strokeWidth="2.8" strokeLinecap="round" />
-        <path d="M47 36.6l3 .9M49.2 31.6l2.6.8" stroke={C.jadeDeep} strokeWidth="0.9" strokeLinecap="round" />
-        <g className="av-leaf">
-          <path d="M51.8 31.2c2.4-3.8 6.2-5.6 9.4-4.8-1.2 3.6-5 6-9.4 4.8ZM50.2 36.4c3.2-1.8 7-1.4 9.4.8-2.8 2.2-6.8 2-9.4-.8Z" fill={C.bamboo} />
+        <g className="av-stance" opacity="0">
+          <g className="av-step av-step-left">
+            <rect className="av-fur" x="21.6" y="46" width="7.6" height="15.4" rx="3.8" fill={C.fur} />
+          </g>
+          <g className="av-step av-step-right">
+            <rect className="av-fur" x="34.8" y="46" width="7.6" height="15.4" rx="3.8" fill={C.fur} />
+          </g>
         </g>
-        <ellipse className="av-fur" cx="45.4" cy="44.8" rx="4.1" ry="3.7" fill={C.fur} />
-        <ellipse className="av-fur" cx="21" cy="55.4" rx="7" ry="6" transform="rotate(-18 21 55.4)" fill={C.fur} />
-        <ellipse className="av-fur" cx="43" cy="55.4" rx="7" ry="6" transform="rotate(18 43 55.4)" fill={C.fur} />
-        <ellipse cx="19.6" cy="56.6" rx="3.4" ry="3" fill={C.pandaShade} />
-        <ellipse cx="44.4" cy="56.6" rx="3.4" ry="3" fill={C.pandaShade} />
-        <path d="M16.6 52.6h.01M19.4 51.6h.01M22.2 52.2h.01M47.4 52.6h.01M44.6 51.6h.01M41.8 52.2h.01" {...round} stroke={C.pandaShade} strokeWidth="1.7" />
-        <g className="av-head">
-          <g className="av-ear av-ear-left">
-            <circle cx="19" cy="11.2" r="5" fill={C.deep} />
+        <g className="av-torso">
+          <path d="M32 28.6c-9.4 0-15.4 8.6-15.4 18 0 7.6 4.6 12.4 15.4 12.4s15.4-4.8 15.4-12.4c0-9.4-6-18-15.4-18Z" fill={C.panda} />
+          <path d="M18.2 52.4c2.2 4.4 7 6.6 13.8 6.6s11.6-2.2 13.8-6.6c-3.6 2.4-8.4 3.4-13.8 3.4s-10.2-1-13.8-3.4Z" fill={C.pandaShade} />
+          <path
+            className="av-fur av-arm-left"
+            d="M24.6 30.4c-4.6 1.2-8.4 5.4-9.4 10.6-.6 3.2.2 6.2 2.6 7.2 2.4 1 5-.2 5.8-2.8l1.8-6.2c.6-2.2 1.4-4.4 2.4-6.4Z"
+            fill={C.fur}
+          />
+          <path className="av-fur" d="M39.4 30.4c4.6 1.2 8.4 5.4 9.4 10.6.6 3.2-.2 6.2-2.6 7.2-2.4 1-5-.2-5.8-2.8l-1.8-6.2c-.6-2.2-1.4-4.4-2.4-6.4Z" fill={C.fur} />
+          <path d="M43.4 56 51.6 29.8" stroke={C.jade} strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M47 36.6l3 .9M49.2 31.6l2.6.8" stroke={C.jadeDeep} strokeWidth="0.9" strokeLinecap="round" />
+          <g className="av-leaf">
+            <path d="M51.8 31.2c2.4-3.8 6.2-5.6 9.4-4.8-1.2 3.6-5 6-9.4 4.8ZM50.2 36.4c3.2-1.8 7-1.4 9.4.8-2.8 2.2-6.8 2-9.4-.8Z" fill={C.bamboo} />
           </g>
-          <g className="av-ear av-ear-right">
-            <circle cx="45" cy="11.2" r="5" fill={C.deep} />
+          <ellipse className="av-fur" cx="45.4" cy="44.8" rx="4.1" ry="3.7" fill={C.fur} />
+          <g className="av-seat">
+            <g className="av-stomp">
+              <ellipse className="av-fur" cx="21" cy="55.4" rx="7" ry="6" transform="rotate(-18 21 55.4)" fill={C.fur} />
+              <ellipse cx="19.6" cy="56.6" rx="3.4" ry="3" fill={C.pandaShade} />
+              <path d="M16.6 52.6h.01M19.4 51.6h.01M22.2 52.2h.01" {...round} stroke={C.pandaShade} strokeWidth="1.7" />
+            </g>
+            <ellipse className="av-fur" cx="43" cy="55.4" rx="7" ry="6" transform="rotate(18 43 55.4)" fill={C.fur} />
+            <ellipse cx="44.4" cy="56.6" rx="3.4" ry="3" fill={C.pandaShade} />
+            <path d="M47.4 52.6h.01M44.6 51.6h.01M41.8 52.2h.01" {...round} stroke={C.pandaShade} strokeWidth="1.7" />
           </g>
-          <path d="M32 8.4c9.2 0 16.4 5.6 16.4 13.4S41.2 34.2 32 34.2 15.6 29.6 15.6 21.8 22.8 8.4 32 8.4Z" fill={C.panda} />
-          <path d="M17.2 27.4c2.4 4.2 8 6.8 14.8 6.8s12.4-2.6 14.8-6.8c-3.6 2.6-9 4-14.8 4s-11.2-1.4-14.8-4Z" fill={C.pandaShade} />
-          <g className="av-face">
-            <ellipse cx="25.2" cy="22.3" rx="4.6" ry="5.8" transform="rotate(32 25.2 22.3)" fill={C.fur} />
-            <ellipse cx="38.8" cy="22.3" rx="4.6" ry="5.8" transform="rotate(-32 38.8 22.3)" fill={C.fur} />
-            <Eyes uid={uid} eyes={sittingPandaEyes} />
-            <path className="av-happy" d="M23.4 22.8Q26.2 19.4 29 22.8M35 22.8Q37.8 19.4 40.6 22.8" {...round} stroke={C.marigold} strokeWidth="1.7" />
-            <ellipse cx="19.8" cy="28" rx="2.2" ry="1.3" fill={C.tomato} opacity="0.32" />
-            <ellipse cx="44.2" cy="28" rx="2.2" ry="1.3" fill={C.tomato} opacity="0.32" />
-            <path d="M30 27h4c.8 0 1.1.9.6 1.4l-1.9 1.7c-.4.3-1 .3-1.4 0l-1.9-1.7c-.5-.5-.2-1.4.6-1.4Z" fill={C.fur} />
-            <path d="M32 30.1v.8m0 0c-.5 1-1.8 1.3-2.7.6m2.7-.6c.5 1 1.8 1.3 2.7.6" {...round} stroke={C.fur} strokeWidth="0.9" />
+          <g className="av-head">
+            <g className="av-ear av-ear-left">
+              <circle cx="19" cy="11.2" r="5" fill={C.deep} />
+            </g>
+            <g className="av-ear av-ear-right">
+              <circle cx="45" cy="11.2" r="5" fill={C.deep} />
+            </g>
+            <path d="M32 8.4c9.2 0 16.4 5.6 16.4 13.4S41.2 34.2 32 34.2 15.6 29.6 15.6 21.8 22.8 8.4 32 8.4Z" fill={C.panda} />
+            <path d="M17.2 27.4c2.4 4.2 8 6.8 14.8 6.8s12.4-2.6 14.8-6.8c-3.6 2.6-9 4-14.8 4s-11.2-1.4-14.8-4Z" fill={C.pandaShade} />
+            <g className="av-face">
+              <ellipse cx="25.2" cy="22.3" rx="4.6" ry="5.8" transform="rotate(32 25.2 22.3)" fill={C.fur} />
+              <ellipse cx="38.8" cy="22.3" rx="4.6" ry="5.8" transform="rotate(-32 38.8 22.3)" fill={C.fur} />
+              <Eyes uid={uid} eyes={sittingPandaEyes} />
+              <path className="av-happy" d="M23.4 22.8Q26.2 19.4 29 22.8M35 22.8Q37.8 19.4 40.6 22.8" {...round} stroke={C.marigold} strokeWidth="1.7" />
+              <path className="av-shut" opacity="0" d="M23.6 22.2Q26.2 24.6 28.8 22.2M35.2 22.2Q37.8 24.6 40.4 22.2" {...round} stroke={C.smoke} strokeWidth="1.3" />
+              <path className="av-cross" opacity="0" d="M21.2 14.2 27.8 16.4M42.8 14.2 36.2 16.4" {...round} stroke={C.fur} strokeWidth="2.1" />
+              <g className="av-blush">
+                <ellipse cx="19.8" cy="28" rx="2.2" ry="1.3" fill={C.tomato} opacity="0.32" />
+                <ellipse cx="44.2" cy="28" rx="2.2" ry="1.3" fill={C.tomato} opacity="0.32" />
+              </g>
+              <path d="M30 27h4c.8 0 1.1.9.6 1.4l-1.9 1.7c-.4.3-1 .3-1.4 0l-1.9-1.7c-.5-.5-.2-1.4.6-1.4Z" fill={C.fur} />
+              <path className="av-smile" d="M32 30.1v.8m0 0c-.5 1-1.8 1.3-2.7.6m2.7-.6c.5 1 1.8 1.3 2.7.6" {...round} stroke={C.fur} strokeWidth="0.9" />
+              <g className="av-grin" opacity="0">
+                <path d="M29.5 30.5h5c0 1.8-1.1 3-2.5 3s-2.5-1.2-2.5-3Z" fill={C.fur} />
+                <path d="M30.6 32.7c.4-.5.9-.7 1.4-.7s1 .2 1.4.7c-.4.5-.9.8-1.4.8s-1-.3-1.4-.8Z" fill={C.tomato} />
+              </g>
+              <path className="av-frown" opacity="0" d="M29.6 32.2Q32 30.4 34.4 32.2" {...round} stroke={C.fur} strokeWidth="1.1" />
+            </g>
+            <path
+              className="av-vein"
+              opacity="0"
+              d="M37.6 10.9q1.1 0 1.1-1.1M40.8 10.9q-1.1 0-1.1-1.1M37.6 11.9q1.1 0 1.1 1.1M40.8 11.9q-1.1 0-1.1 1.1"
+              {...round}
+              stroke={C.tomato}
+              strokeWidth="1.1"
+            />
+          </g>
+          <g className="av-steam" opacity="0">
+            <circle cx="17.2" cy="4" r="2.3" fill={C.smoke} />
+            <circle cx="46.8" cy="4" r="2.3" fill={C.smoke} />
+          </g>
+          <g className="av-zzz" opacity="0">
+            <path d="M46.6 9.4h2.6l-2.6 3h2.6" {...round} stroke={C.steel} strokeWidth="1.6" />
+            <path d="M50.6 4.4h3.2l-3.2 3.6h3.2" {...round} stroke={C.steel} strokeWidth="1.8" />
+            <path d="M55-.8h3.8l-3.8 4.2h3.8" {...round} stroke={C.steel} strokeWidth="2" />
           </g>
         </g>
       </g>
@@ -1316,6 +1372,7 @@ export const AVATARS: Avatar[] = [
     dilate: { x: 0.2, y: 0.2 },
     pivot: [32, 34],
     Art: SittingPandaArt,
+    lively: true,
   },
   { id: 'penguin', name: 'Penguin', about: 'Flappy wings', eyes: penguinEyes, travel: { x: 1, y: 0.8 }, dilate: { x: 0.12, y: 0.12 }, pivot: [32, 58], Art: PenguinArt },
   { id: 'frog', name: 'Frog', about: 'Puffy throat', eyes: frogEyes, travel: { x: 1.7, y: 2.1 }, dilate: { x: 0.2, y: 0.9 }, pivot: [32, 55], Art: FrogArt },

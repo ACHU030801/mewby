@@ -165,6 +165,8 @@ const COMPANIONS = [
   ['unicorn', 'Unicorn'],
   ['robot', 'Robot'],
 ];
+// The companions with a life of their own in the bubble (lively in floating/avatars.tsx): only they stroll.
+const WALKERS = new Set(['sitting-panda']);
 
 // companion: which one lives in the bubble; companionDirty: chosen here but not yet saved to the binder.
 let state = { anchor: null, card: null, canvasCard: null, lastTargetId: null, targets: [], hidden: false, companion: 'cat', companionDirty: false };
@@ -175,6 +177,8 @@ let online = false;
 let open = false;
 let align = { h: 'right', v: 'up' };
 let dragging = null;
+let strollDx = 0; // how far a stroll has taken the closed window from its spot (see strolls)
+let walk = null; // a stroll under way: { timer, resolve }
 let resizing = false;
 let geometry = { card: CARD, max: CARD };
 /** The bubble's size, kept as state.bubble once chosen. */
@@ -240,7 +244,7 @@ function boundsFor(isOpen, { expand = false } = {}) {
   const a = state.anchor;
   const m = margin();
   const h = half();
-  if (!isOpen) return { x: Math.round(a.x - h), y: Math.round(a.y - h), width: bubble + m * 2, height: bubble + m * 2 };
+  if (!isOpen) return { x: Math.round(a.x - h + strollDx), y: Math.round(a.y - h), width: bubble + m * 2, height: bubble + m * 2 };
   const { bounds: sb, workArea: wa } = screen.getDisplayNearestPoint({ x: Math.round(a.x), y: Math.round(a.y) });
   align = { h: a.x > wa.x + wa.width / 2 ? 'right' : 'left', v: a.y > wa.y + wa.height / 2 ? 'up' : 'down' };
   // Room for the note (and, vertically, the bubble under or over it) out to the far edges of the screen. Sideways
@@ -290,6 +294,7 @@ const layout = () => ({
   companion: state.companion,
   bubble,
   margin: margin(),
+  stroll: state.stroll !== false,
 });
 const send = (channel, value) => win && !win.isDestroyed() && win.webContents.send(channel, value);
 
@@ -328,6 +333,7 @@ function takeKeyboard() {
 
 function setOpen(next, { focus = next } = {}) {
   if (next !== open) focusLog(next ? 'card opens' : 'card closes');
+  if (next) comeHome();
   open = next;
   resizing = false;
   if (open) {
@@ -355,6 +361,7 @@ function setBubble(size) {
   const next = bubbleSize(size);
   if (!win || win.isDestroyed() || next === bubble || dragging || resizing) return;
   const growing = next > bubble;
+  comeHome();
   bubble = next;
   state.bubble = next;
   state.anchor = clampAnchor(state.anchor);
@@ -462,6 +469,7 @@ function showBubble() {
 
 function hideBubble() {
   if (open) setOpen(false);
+  comeHome();
   win.hide();
   state.hidden = true;
   saveState();
@@ -493,6 +501,7 @@ function menuItems(held = null) {
       label: 'Move Bubble to Corner',
       enabled: !hidden,
       click: () => {
+        comeHome();
         state.anchor = clampAnchor(defaultAnchor());
         saveState();
         win.setBounds(boundsFor(open));
@@ -512,12 +521,28 @@ function menuItems(held = null) {
     },
     {
       label: 'Companion',
-      submenu: COMPANIONS.map(([id, label]) => ({
-        label,
-        type: 'radio',
-        checked: state.companion === id,
-        click: () => chooseCompanion(id),
-      })),
+      submenu: [
+        ...COMPANIONS.map(([id, label]) => ({
+          label,
+          type: 'radio',
+          checked: state.companion === id,
+          click: () => chooseCompanion(id),
+        })),
+        { type: 'separator' },
+        {
+          label: 'Whole Panda Strolls About',
+          type: 'checkbox',
+          checked: state.stroll !== false,
+          enabled: WALKERS.has(state.companion),
+          click: () => {
+            state.stroll = state.stroll === false;
+            saveState();
+            if (!state.stroll) void walkTo(0, true);
+            send('float:layout', layout());
+            updateTray();
+          },
+        },
+      ],
     },
     {
       // Ticks rather than radio buttons: a size pinched between two of these ticks none.
@@ -666,6 +691,7 @@ async function refreshStatus() {
 /** Chosen from the bubble's menu: shown at once, and saved to the binder now or as soon as it's running. */
 function chooseCompanion(id) {
   if (id === state.companion) return;
+  if (!WALKERS.has(id)) comeHome();
   state.companion = id;
   state.companionDirty = true;
   saveState();
@@ -693,6 +719,7 @@ async function syncCompanion() {
     const companion = body?.companion;
     if (!ok || typeof companion !== 'string' || companion === asked) return;
     if (state.companion !== asked || state.companionDirty) return; // chosen here while asking
+    if (!WALKERS.has(companion)) comeHome();
     state.companion = companion;
     saveState();
     send('float:layout', layout());
@@ -1299,7 +1326,9 @@ function createWindow() {
 
   if (ISOLATED) ignoreMouse(true);
   // The page's first frame draws the bubble at its size, before the layout arrives (see firstBubble in App.tsx).
-  win.loadFile(path.join(here, 'renderer', 'index.html'), { query: { bubble: String(bubble), margin: String(margin()) } });
+  win.loadFile(path.join(here, 'renderer', 'index.html'), {
+    query: { bubble: String(bubble), margin: String(margin()), ...(ISOLATED ? { test: '1' } : {}) },
+  });
   win.once('ready-to-show', () => {
     if (!state.hidden) win.showInactive();
   });
@@ -1431,6 +1460,7 @@ ipcMain.on('float:drag', (event, phase) => {
   if (!fromWindow(event)) return;
   const cursor = screen.getCursorScreenPoint();
   if (phase === 'start') {
+    endWalk(false);
     const [x, y] = win.getPosition();
     dragging = { dx: cursor.x - x, dy: cursor.y - y };
     ignoreMouse(false, 'move starts');
@@ -1443,7 +1473,9 @@ ipcMain.on('float:drag', (event, phase) => {
 function endDrag() {
   if (!dragging || !win || win.isDestroyed()) return;
   dragging = null;
+  // Dropped mid-stroll, where it was left is its new spot.
   state.anchor = clampAnchor(anchorFromWindow());
+  strollDx = 0;
   saveState();
   // Open, the card re-fits to the room where it was dropped (and turns toward the middle of the screen).
   win.setBounds(boundsFor(open));
@@ -1710,6 +1742,88 @@ ipcMain.on('float:reminders-open', (event) => {
   if (fromWindow(event)) openBinderAt('/#/reminders');
 });
 
+/* ---------------- strolls: a lively companion walks a little way from its spot and back ---------------- */
+
+// While the note is closed the window is the bubble and its margin, so a stroll moves the window: an offset from
+// the anchor that is never saved. The renderer (floating/Cat.tsx) says when; this walks the window there at a
+// walking pace and says when it starts and stops moving. Opening the note, a new size, hiding the bubble or another
+// companion bring it home at once; a drag mid-stroll makes where it is dropped its new spot.
+const STROLL_PACE = 0.55; // bubble widths a second; hurrying home, 2.4 times that
+
+function endWalk(ok) {
+  if (!walk) return;
+  clearInterval(walk.timer);
+  const { resolve } = walk;
+  walk = null;
+  send('float:walk', null);
+  resolve({ ok, away: strollDx !== 0 });
+}
+
+/** Back on its spot without walking. */
+function comeHome() {
+  endWalk(false);
+  if (!strollDx) return;
+  strollDx = 0;
+  if (win && !win.isDestroyed() && !open) win.setBounds(boundsFor(false));
+}
+
+/** How far it may go each way from its spot and stay on the screen. */
+function strollRoom() {
+  const a = state.anchor;
+  const { bounds: sb } = screen.getDisplayNearestPoint({ x: Math.round(a.x), y: Math.round(a.y) });
+  const r = bubble / 2 + 6;
+  return { left: Math.max(0, a.x - (sb.x + r)), right: Math.max(0, sb.x + sb.width - r - a.x) };
+}
+
+/** Walks the window to `target` px from its spot; the answer comes when it gets there, or is stopped. */
+function walkTo(target, hurry = false) {
+  endWalk(false);
+  if (!win || win.isDestroyed() || open || dragging || resizing || state.hidden || !win.isVisible() || !state.anchor) {
+    return Promise.resolve({ ok: false, away: strollDx !== 0 });
+  }
+  const room = strollRoom();
+  const to = Math.round(Math.min(room.right, Math.max(-room.left, target)));
+  if (Math.abs(to - strollDx) < 1) {
+    strollDx = to;
+    return Promise.resolve({ ok: true, away: strollDx !== 0 });
+  }
+  const a = { ...state.anchor };
+  const pace = bubble * STROLL_PACE * (hurry ? 2.4 : 1);
+  send('float:walk', { dir: to < strollDx ? 'left' : 'right', hurry });
+  return new Promise((resolve) => {
+    let last = Date.now();
+    const timer = setInterval(() => {
+      if (!win || win.isDestroyed()) return endWalk(false);
+      const now = Date.now();
+      const step = (pace * (now - last)) / 1000;
+      last = now;
+      const left = to - strollDx;
+      strollDx = Math.abs(left) <= step ? to : strollDx + Math.sign(left) * step;
+      const h = half();
+      win.setPosition(Math.round(a.x - h + strollDx), Math.round(a.y - h));
+      if (strollDx === to) endWalk(true);
+    }, 16);
+    walk = { timer, resolve };
+  });
+}
+
+ipcMain.handle('float:stroll', (event, to) => {
+  if (!fromWindow(event)) return { ok: false, away: strollDx !== 0 };
+  if (to === 'stop') {
+    endWalk(false);
+    return { ok: true, away: strollDx !== 0 };
+  }
+  if (to === 'home' || to === 'hurry') return walkTo(0, to === 'hurry');
+  if (to !== 'away' || state.stroll === false || !WALKERS.has(state.companion) || strollDx !== 0) return { ok: false, away: strollDx !== 0 };
+  // A little way, toward whichever side has room (either, when both do).
+  const want = bubble * (1.3 + Math.random() * 1.5);
+  const room = strollRoom();
+  const side = room.left >= want && room.right >= want ? (Math.random() < 0.5 ? -1 : 1) : room.left > room.right ? -1 : 1;
+  const far = Math.min(want, side < 0 ? room.left : room.right);
+  if (far < bubble / 2) return { ok: false, away: false };
+  return walkTo(side * far);
+});
+
 /* ---------------- habits ---------------- */
 
 // With each look for reminders, the app tells the binder's server whether you're at the Mac and since when (how
@@ -1719,7 +1833,12 @@ ipcMain.on('float:reminders-open', (event) => {
 // from macOS (powerMonitor), which needs no permission; nothing else about what you do is looked at.
 const AWAY_AFTER = 5 * 60; // seconds idle: stepped away, so screen time starts again
 const HERE_WITHIN = 2 * 60; // seconds idle: still at the Mac, so the companion may nudge
-const HABIT_WAITS = 45 * 60_000; // a nudge nobody answers stops waiting (as on the server)
+// A nudge nobody answers stops waiting (as on the server); one left a while makes the companion cross, and one left
+// until it stops waiting keeps it cross (sulking) a while longer. Tests shorten these.
+const testMs = (name, fallback) => (ISOLATED && Number(process.env[name]) > 0 ? Number(process.env[name]) : fallback);
+const HABIT_WAITS = testMs('FLOAT_TEST_HABIT_WAITS_MS', 45 * 60_000);
+const CROSS_AFTER = testMs('FLOAT_TEST_CROSS_MS', 10 * 60_000);
+const SULK_FOR = testMs('FLOAT_TEST_SULK_MS', 30 * 60_000);
 const HABIT_ID = /^[0-9a-f-]{36}$/i;
 const HABIT_KINDS = new Set(['water', 'eyes', 'move', 'posture', 'focus', 'meal', 'winddown', 'other']);
 let activeSince = null;
@@ -1728,6 +1847,8 @@ let screenLocked = false;
 let habitNudge = null;
 let habitStamp = '';
 let checkingHabits = false;
+let crossTimer = null;
+let sulkUntil = 0;
 
 const idleSeconds = () => {
   if (ISOLATED && typeof globalThis.__mewbyIdle === 'number') return globalThis.__mewbyIdle;
@@ -1739,8 +1860,24 @@ const idleSeconds = () => {
 };
 
 function showHabit(next) {
+  clearTimeout(crossTimer);
   habitNudge = next;
   send('float:habit', next);
+  if (!next || next.cross) return;
+  crossTimer = setTimeout(
+    () => {
+      if (habitNudge !== next) return;
+      habitNudge = { ...next, cross: true };
+      send('float:habit', habitNudge);
+    },
+    Math.max(0, next.at + CROSS_AFTER - Date.now()),
+  );
+}
+
+/** Cross for a while after a nudge was left until it gave up; a habit done puts that right (0). */
+function sulk(until) {
+  sulkUntil = until;
+  send('float:sulk', until);
 }
 
 function nudgeHabit(h) {
@@ -1763,6 +1900,7 @@ async function answerHabit(id, answer, minutes) {
   notices.get(`habit-${id}`)?.close?.();
   notices.delete(`habit-${id}`);
   if (habitNudge?.id === id) showHabit(null);
+  if (answer === 'done' && sulkUntil) sulk(0);
   try {
     const res = await call(`/api/habits/${encodeURIComponent(id)}/${answer}`, { method: 'POST', body: JSON.stringify(answer === 'later' && minutes ? { minutes } : {}) });
     if (!res.ok) return { error: res.body?.error ?? 'That didn’t work.' };
@@ -1788,9 +1926,13 @@ async function checkHabits() {
     // Answered somewhere else (the Habits page), or left too long: the companion puts it down.
     const stamp = typeof res.body.stamp === 'string' ? res.body.stamp : '';
     if (habitNudge && !nudge.length && (stamp !== habitStamp || now - habitNudge.at > HABIT_WAITS)) {
-      const list = now - habitNudge.at > HABIT_WAITS ? null : await call('/api/habits');
+      const missed = now - habitNudge.at > HABIT_WAITS;
+      const list = missed ? null : await call('/api/habits');
       const still = list?.body?.habits?.find?.((h) => h.id === habitNudge?.id);
-      if (!still?.due) showHabit(null);
+      if (!still?.due) {
+        if (missed) sulk(now + SULK_FOR);
+        showHabit(null);
+      }
     }
     habitStamp = stamp;
   } catch {
@@ -1801,6 +1943,7 @@ async function checkHabits() {
 }
 
 ipcMain.handle('float:habit-current', (event) => (fromWindow(event) ? habitNudge : null));
+ipcMain.handle('float:sulk-current', (event) => (fromWindow(event) ? sulkUntil : 0));
 ipcMain.handle('float:habit-answer', (event, id, answer) => {
   if (!fromWindow(event) || typeof id !== 'string') return { error: 'Not allowed.' };
   return answerHabit(id, answer);
@@ -1924,6 +2067,7 @@ app.whenReady().then(() => {
   }
 
   const reflow = () => {
+    comeHome();
     state.anchor = clampAnchor(state.anchor);
     if (win) win.setBounds(boundsFor(open));
     send('float:layout', layout());

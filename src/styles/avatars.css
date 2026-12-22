@@ -292,6 +292,14 @@
     transform: rotate(5deg);
   }
 }
+/* The whole panda grins when it celebrates. The rest of its life (standing, strolling, napping, getting cross) is
+   the bubble's, in floating/floating.css; the parts for it start hidden in its drawing. */
+.av-sitting-panda.is-happy .av-grin {
+  opacity: 1;
+}
+.av-sitting-panda.is-happy .av-smile {
+  opacity: 0;
+}
 
 /* The penguin flaps three times when a note is filed, and waves a flipper when an ear would flick. */
 .av-penguin .av-wing-left {

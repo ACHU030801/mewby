@@ -1,10 +1,24 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 import { avatarById, avatarStyle } from './avatars';
+import { bridge } from './bridge';
 
-export type CatMood = 'idle' | 'happy' | 'sleepy';
+/** `angry`: a habit nudge left waiting (only the whole panda draws it; see App.tsx). */
+export type CatMood = 'idle' | 'happy' | 'sleepy' | 'angry';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const between = (min: number, max: number) => min + Math.random() * (max - min);
+
+/** The test copy of the app (FLOAT_TEST_ISOLATE) loads the page with ?test=1, and may then set a life going by hand. */
+const TESTING = new URLSearchParams(location.search).get('test') === '1';
+
+// A lively companion's clock: a quiet spell long enough for a nap, how long the nap lasts, and how often, awake and
+// idle, it gets up to something.
+const NAP_AFTER = 12 * 60_000;
+const NAP_FOR: [number, number] = [6 * 60_000, 10 * 60_000];
+const ACT_EVERY: [number, number] = [50_000, 130_000];
+
+type Act = 'stroll' | 'hop' | 'smile' | 'look';
+type Rest = RefObject<{ x: number; y: number }>;
 
 /**
  * The bubble's companion: Mewby the cat unless another was chosen (floating/avatars.tsx draws them all).
@@ -16,17 +30,21 @@ export function Cat({
   open,
   look,
   avatar,
+  roam = true,
 }: {
   mood: CatMood;
   open: boolean;
   look: { h: 'left' | 'right'; v: 'up' | 'down' };
   avatar?: string | null;
+  /** Whether a lively companion may stroll away from its spot (the menu's Whole Panda Strolls About). */
+  roam?: boolean;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const uid = `bubble-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const a = avatarById(avatar);
   const Art = a.Art;
   const rest = useRef({ x: 0, y: 0 });
+  useLife(ref, a.lively === true, mood, open, roam, rest);
 
   // Where the eyes rest: toward the note card while it is open, straight ahead otherwise.
   useEffect(() => {
@@ -125,6 +143,224 @@ export function Cat({
       </g>
     </svg>
   );
+}
+
+/**
+ * A lively companion's life in the bubble (the whole panda). Sitting is its rest. Now and then, awake and idle, it
+ * strolls a little way along the screen and back, hops, grins or looks about; after a long quiet spell it naps, and
+ * the pointer coming over it wakes it with a stretch and a yawn. A mood comes first: cross, happy, or the binder away
+ * (it sleeps) stops whatever it was doing, and if it's out on a stroll it hurries home. So does the pointer coming
+ * over it mid-stroll: it stops and looks, and walks home once the pointer has gone. desktop/main.mjs moves the window
+ * and says when it is walking; opening the note brings it home at once.
+ */
+function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: CatMood, open: boolean, roam: boolean, rest: Rest) {
+  const away = useRef(false); // off its spot, or on the way
+  const busy = useRef(false); // in the middle of a stroll
+  const trip = useRef(0); // the stroll going on; a newer one (or a stop) makes an older one give up
+  const asleep = useRef(false);
+  const napFor = useRef(0);
+  const sleptAt = useRef(0);
+  const poked = useRef(Date.now()); // the last sign of someone about: the pointer over it, the note opened, a mood
+  const was = useRef(mood);
+
+  // Walking, while the desktop app moves the window: standing, the legs going, eyes on the way ahead.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !lively) return;
+    const off = bridge.onWalk((w) => {
+      el.classList.toggle('is-walking', Boolean(w));
+      el.classList.toggle('is-hurry', Boolean(w?.hurry));
+      if (w) {
+        el.classList.add('is-standing');
+        setLook(el, w.dir === 'left' ? -1 : 1, 0.15);
+      }
+    });
+    return () => {
+      off();
+      el.classList.remove('is-walking', 'is-hurry', 'is-standing', 'is-asleep', 'is-smile', 'is-hop', 'is-waking');
+      asleep.current = false;
+      away.current = false;
+      busy.current = false;
+      trip.current++;
+    };
+  }, [ref, lively]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !lively) return;
+    const timers = new Set<number>();
+    let live = true;
+    const later = (ms: number, fn: () => void) => {
+      const t = window.setTimeout(() => {
+        timers.delete(t);
+        if (live) fn();
+      }, ms);
+      timers.add(t);
+    };
+    const pause = (ms: number) => new Promise<void>((resolve) => later(ms, resolve));
+    const flash = (cls: string, ms: number) => {
+      el.classList.add(cls);
+      later(ms, () => el.classList.remove(cls));
+    };
+    const settle = () => setLook(el, rest.current.x, rest.current.y);
+    poked.current = Date.now();
+
+    const sitDown = () => {
+      el.classList.remove('is-standing');
+      settle();
+    };
+    const goHome = async (hurry: boolean) => {
+      const my = ++trip.current;
+      busy.current = true;
+      el.classList.add('is-standing');
+      const r = await bridge.stroll(hurry ? 'hurry' : 'home');
+      if (my !== trip.current || !live) return;
+      away.current = r.away;
+      busy.current = false;
+      if (r.away) return;
+      await pause(220);
+      if (my === trip.current) sitDown();
+    };
+    const stroll = async () => {
+      const my = ++trip.current;
+      busy.current = true;
+      el.classList.add('is-standing');
+      await pause(320);
+      if (my !== trip.current) return;
+      away.current = true;
+      const out = await bridge.stroll('away');
+      if (my !== trip.current || !live) return;
+      away.current = out.away;
+      if (!out.away) {
+        busy.current = false;
+        return sitDown();
+      }
+      // A look about before heading back.
+      setLook(el, Math.random() < 0.5 ? -0.8 : 0.8, between(-0.2, 0.3));
+      await pause(between(900, 1500));
+      if (my !== trip.current) return;
+      setLook(el, 0, 0.2);
+      await pause(between(700, 1300));
+      if (my !== trip.current) return;
+      await goHome(false);
+    };
+    const sleep = () => {
+      if (asleep.current) return;
+      asleep.current = true;
+      sleptAt.current = Date.now();
+      napFor.current = between(...NAP_FOR);
+      el.classList.remove('is-smile', 'is-hop');
+      el.classList.add('is-asleep');
+    };
+    const wake = (stretch: boolean) => {
+      poked.current = Date.now();
+      if (!asleep.current) return;
+      asleep.current = false;
+      el.classList.remove('is-asleep');
+      if (stretch) flash('is-waking', 1100);
+    };
+    const act = (name: Act) => {
+      if (name === 'stroll') void stroll();
+      else if (name === 'hop') flash('is-hop', 560);
+      else if (name === 'smile') flash('is-smile', 1800);
+      else {
+        setLook(el, -0.9, 0);
+        later(1100, () => setLook(el, 0.9, 0));
+        later(2200, settle);
+      }
+    };
+    const choose = (): Act => {
+      const r = Math.random();
+      if (calm()) return r < 0.6 ? 'smile' : 'look';
+      if (roam && r < 0.4) return 'stroll';
+      const w = roam ? (r - 0.4) / 0.6 : r;
+      return w < 0.35 ? 'hop' : w < 0.75 ? 'smile' : 'look';
+    };
+    const idle = mood === 'idle' && !open;
+    const wasAsleep = was.current === 'sleepy';
+    was.current = mood;
+    if (TESTING) {
+      Object.assign(window, {
+        __mewbyLife: {
+          act: (name: Act | 'nap' | 'wake') => (name === 'nap' ? sleep() : name === 'wake' ? wake(true) : act(name)),
+          state: () => ({ away: away.current, asleep: asleep.current, busy: busy.current, mood, open, classes: el.getAttribute('class') }),
+        },
+      });
+    }
+
+    if (open) {
+      // Opening the note brought it home (desktop/main.mjs); it sits, awake.
+      away.current = false;
+      busy.current = false;
+      trip.current++;
+      wake(false);
+      sitDown();
+    } else if (mood === 'sleepy') {
+      if (away.current) void goHome(true);
+      sleep();
+    } else if (!idle) {
+      wake(false);
+      el.classList.remove('is-smile', 'is-hop');
+      if (away.current) void goHome(true);
+      else if (!busy.current) sitDown();
+    } else {
+      // Idle again: the binder back (it wakes), or a mood over; out on a stroll that was cut short, it heads home.
+      if (wasAsleep) wake(!calm());
+      if (away.current) void goHome(false);
+      else sitDown();
+    }
+
+    // The pointer over it: a sleeper wakes; out on a stroll, it stops to look, and heads home once left alone.
+    const homeTimer: number[] = [];
+    const onMove = () => {
+      poked.current = Date.now();
+      if (!idle) return;
+      if (asleep.current) wake(!calm());
+      if (busy.current && away.current) {
+        trip.current++;
+        busy.current = false;
+        void bridge.stroll('stop').then((r) => (away.current = r.away));
+      }
+      if (away.current) {
+        for (const t of homeTimer) clearTimeout(t);
+        homeTimer.length = 0;
+        const t = window.setTimeout(() => live && away.current && !busy.current && void goHome(false), 2500);
+        homeTimer.push(t);
+        timers.add(t);
+      }
+    };
+    if (idle) window.addEventListener('mousemove', onMove);
+
+    // Its clock, while idle: something to do now and then, a nap after a quiet spell, and waking after it.
+    if (idle) {
+      const tick = () =>
+        later(between(...ACT_EVERY), () => {
+          if (!asleep.current && !busy.current && !away.current && !el.dataset.watching) act(choose());
+          tick();
+        });
+      tick();
+      const clock = () =>
+        later(15_000, () => {
+          const now = Date.now();
+          if (asleep.current) {
+            if (now - sleptAt.current > napFor.current) wake(!calm());
+          } else if (!busy.current && !away.current && now - poked.current > NAP_AFTER) sleep();
+          clock();
+        });
+      clock();
+    }
+
+    return () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      window.removeEventListener('mousemove', onMove);
+      el.classList.remove('is-smile', 'is-hop', 'is-waking');
+      if (busy.current) {
+        trip.current++;
+        busy.current = false;
+      }
+    };
+  }, [ref, lively, mood, open, roam, rest]);
 }
 
 /** Both eyes look the same way here; the sidebar mark aims each one on its own. */
