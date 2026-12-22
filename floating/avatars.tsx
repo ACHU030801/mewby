@@ -622,10 +622,14 @@ function SittingPandaArt({ uid }: { uid: string }) {
       <g className="av-body">
         <g className="av-stance" opacity="0">
           <g className="av-step av-step-left">
-            <rect className="av-fur" x="21.6" y="46" width="7.6" height="15.4" rx="3.8" fill={C.fur} />
+            <path className="av-fur" d="M21.6 44h7.6v13.2c0 1.4-.4 2.4-1.2 3h-5.2c-.8-.6-1.2-1.6-1.2-3Z" fill={C.fur} />
+            <ellipse className="av-fur" cx="25.4" cy="60.5" rx="4.9" ry="2.7" fill={C.fur} />
+            <path d="M22.4 62.2q3 1.1 6 0" {...round} stroke={C.pandaShade} strokeWidth="0.9" />
           </g>
           <g className="av-step av-step-right">
-            <rect className="av-fur" x="34.8" y="46" width="7.6" height="15.4" rx="3.8" fill={C.fur} />
+            <path className="av-fur" d="M34.8 44h7.6v13.2c0 1.4-.4 2.4-1.2 3h-5.2c-.8-.6-1.2-1.6-1.2-3Z" fill={C.fur} />
+            <ellipse className="av-fur" cx="38.6" cy="60.5" rx="4.9" ry="2.7" fill={C.fur} />
+            <path d="M35.6 62.2q3 1.1 6 0" {...round} stroke={C.pandaShade} strokeWidth="0.9" />
           </g>
         </g>
         <g className="av-torso">

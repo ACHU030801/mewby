@@ -169,6 +169,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     if (!el || !lively) return;
     const off = bridge.onWalk((w) => {
       el.classList.toggle('is-walking', Boolean(w));
+      el.classList.toggle('is-walk-left', w?.dir === 'left');
       el.classList.toggle('is-hurry', Boolean(w?.hurry));
       if (w) {
         el.classList.add('is-standing');
@@ -177,7 +178,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     });
     return () => {
       off();
-      el.classList.remove('is-walking', 'is-hurry', 'is-standing', 'is-asleep', 'is-smile', 'is-hop', 'is-waking');
+      el.classList.remove('is-walking', 'is-walk-left', 'is-hurry', 'is-standing', 'is-asleep', 'is-smile', 'is-hop', 'is-waking');
       asleep.current = false;
       away.current = false;
       busy.current = false;
@@ -310,9 +311,16 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       else sitDown();
     }
 
-    // The pointer over it: a sleeper wakes; out on a stroll, it stops to look, and heads home once left alone.
+    // The pointer over it: a sleeper wakes; out on a stroll, it stops to look, and heads home once left alone. Only
+    // the pointer moving, over the companion itself, counts: a window walking under a still pointer brings mouse
+    // moves too, and so does the pointer crossing the window's see-through margin.
     const homeTimer: number[] = [];
-    const onMove = () => {
+    let seen = { x: NaN, y: NaN };
+    const onMove = (e: MouseEvent) => {
+      if (e.screenX === seen.x && e.screenY === seen.y) return;
+      seen = { x: e.screenX, y: e.screenY };
+      const r = el.getBoundingClientRect();
+      if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) return;
       poked.current = Date.now();
       if (!idle) return;
       if (asleep.current) wake(!calm());

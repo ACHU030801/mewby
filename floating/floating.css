@@ -164,9 +164,23 @@ button:disabled {
    It sits, stands up and strolls a little way along the screen and back (desktop/main.mjs moves the window; the
    legs and the waddle are here), naps after a long quiet spell, grins now and then, jumps for a filed note or a habit
    done, and gets cross at a habit left waiting. Its faces show under reduced motion too; what moves doesn't. */
+.cat.av-sitting-panda {
+  /* Which way it walks: 1 to the right, -1 to the left. */
+  --pd-dir: 1;
+}
+.cat.av-sitting-panda.is-walk-left {
+  --pd-dir: -1;
+}
 .cat.av-sitting-panda .av-torso {
   transform-origin: 32px 60px;
   transition: transform 260ms var(--ease-out);
+}
+/* Each leg swings from its hip, under the body. */
+.cat.av-sitting-panda .av-step-left {
+  transform-origin: 25.4px 47px;
+}
+.cat.av-sitting-panda .av-step-right {
+  transform-origin: 38.6px 47px;
 }
 .cat.av-sitting-panda :is(.av-seat, .av-stance) {
   transition: opacity 140ms;
@@ -179,7 +193,7 @@ button:disabled {
   transition: transform 700ms var(--ease-out);
 }
 .cat.av-sitting-panda.is-standing .av-torso {
-  transform: translateY(-4px);
+  transform: translateY(-8.5px);
 }
 .cat.av-sitting-panda.is-standing .av-seat {
   opacity: 0;
@@ -294,61 +308,76 @@ button:disabled {
   .cat.av-sitting-panda.is-hop .av-body {
     animation: cat-hop 520ms var(--ease-out);
   }
-  /* Walking: one leg then the other, the body bobbing and rocking over them, the free arm swinging, the leaves
-     bouncing; quicker when it hurries home. Last, so a walk home outranks a mood's motion. */
+  /* Walking: a stride, each leg swinging through in the air to land ahead (the way it's going) and pushing back
+     along the ground while the other swings, half a step apart; the body rising over each passing leg, leaning into
+     the walk and rocking onto the leg it stands on; the free arm swinging against its leg; the leaves bouncing.
+     Quicker when it hurries home. Last, so a walk home outranks a mood's motion. */
   .cat.av-sitting-panda.is-walking .av-torso {
-    animation: pd-waddle 560ms ease-in-out infinite;
+    animation: pd-gait 600ms linear infinite;
   }
   .cat.av-sitting-panda.is-walking .av-step-left {
-    animation: pd-step 560ms ease-in-out infinite;
+    animation: pd-stride 600ms linear infinite;
   }
   .cat.av-sitting-panda.is-walking .av-step-right {
-    animation: pd-step 560ms ease-in-out -280ms infinite;
+    animation: pd-stride 600ms linear -300ms infinite;
   }
   .cat.av-sitting-panda.is-walking .av-arm-left {
-    animation: pd-swing 560ms ease-in-out infinite;
+    animation: pd-arm 600ms ease-in-out infinite;
   }
   .cat.av-sitting-panda.is-walking .av-leaf {
     animation: av-leaf 1120ms ease-in-out infinite;
   }
   .cat.av-sitting-panda.is-walking.is-hurry :is(.av-torso, .av-step-left, .av-arm-left) {
-    animation-duration: 300ms;
+    animation-duration: 340ms;
   }
   .cat.av-sitting-panda.is-walking.is-hurry .av-step-right {
-    animation-duration: 300ms;
-    animation-delay: -150ms;
+    animation-duration: 340ms;
+    animation-delay: -170ms;
   }
 }
-@keyframes pd-waddle {
+/* One stride of a leg: behind and pushing off (0%), lifted and swinging through (25%), ahead with the foot down
+   (50%), then back along the ground under the body (to 100%). Rotating about the hip, a positive angle puts the foot
+   to the left, so --pd-dir turns "ahead" the way it walks. */
+@keyframes pd-stride {
   0%,
   100% {
-    transform: translateY(-4px) rotate(-3deg);
+    transform: rotate(calc(var(--pd-dir) * 17deg));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
   }
-  25%,
-  75% {
-    transform: translateY(-5.2px);
+  25% {
+    transform: translateY(-3px) rotate(calc(var(--pd-dir) * -2deg));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
   }
   50% {
-    transform: translateY(-4px) rotate(3deg);
+    transform: rotate(calc(var(--pd-dir) * -17deg));
+    animation-timing-function: linear;
   }
 }
-@keyframes pd-step {
+/* The body over the legs: lowest as each foot lands, highest as the other passes under it, leaning a little into
+   the walk and rocking onto the standing leg. */
+@keyframes pd-gait {
   0%,
   50%,
   100% {
-    transform: none;
+    transform: translateY(-7.9px) rotate(calc(var(--pd-dir) * 2deg));
+    animation-timing-function: ease-out;
   }
   25% {
-    transform: translateY(-2.6px);
+    transform: translateY(-9.6px) rotate(calc(var(--pd-dir) * 2deg + 2.5deg));
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: translateY(-9.6px) rotate(calc(var(--pd-dir) * 2deg - 2.5deg));
+    animation-timing-function: ease-in;
   }
 }
-@keyframes pd-swing {
+@keyframes pd-arm {
   0%,
   100% {
-    transform: rotate(-8deg);
+    transform: rotate(calc(var(--pd-dir) * -11deg));
   }
   50% {
-    transform: rotate(8deg);
+    transform: rotate(calc(var(--pd-dir) * 11deg));
   }
 }
 @keyframes pd-jump {
