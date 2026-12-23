@@ -1,6 +1,8 @@
 import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, PaintBucket } from 'lucide-react';
 import { useState } from 'react';
+import { Popover } from '../../components/Popover';
+import { TINTS } from '../tints';
 
 export const CODE_LANGUAGES: { value: string; label: string }[] = [
   { value: 'plaintext', label: 'Plain text' },
@@ -31,7 +33,10 @@ export const CODE_LANGUAGES: { value: string; label: string }[] = [
 
 export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   const [copied, setCopied] = useState(false);
+  const [tintBtn, setTintBtn] = useState<HTMLButtonElement | null>(null);
+  const [tinting, setTinting] = useState(false);
   const language = (node.attrs.language as string) || 'plaintext';
+  const background = (node.attrs.background as string | null) ?? null;
 
   const copy = async () => {
     try {
@@ -44,7 +49,7 @@ export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewP
   };
 
   return (
-    <NodeViewWrapper className="code-block">
+    <NodeViewWrapper className="code-block" data-background={background ?? undefined}>
       <div className="code-block-bar" contentEditable={false}>
         <select
           className="code-lang"
@@ -59,10 +64,46 @@ export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewP
             </option>
           ))}
         </select>
-        <button type="button" className="code-copy" onClick={copy} aria-label="Copy code">
-          {copied ? <Check size={14} /> : <Copy size={14} />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
-        </button>
+        <span className="code-tools">
+          {editor.isEditable && (
+            <>
+              <button
+                type="button"
+                ref={setTintBtn}
+                className={`code-tint${tinting ? ' is-open' : ''}`}
+                aria-label="Code block colour"
+                aria-haspopup="dialog"
+                aria-expanded={tinting}
+                data-tip="Code block colour"
+                onClick={() => setTinting((o) => !o)}
+              >
+                <PaintBucket size={14} />
+              </button>
+              <Popover anchor={tintBtn} open={tinting} onClose={() => setTinting(false)} className="swatch-popover" label="Code block colour" placement="bottom-end">
+                <div className="swatch-grid cells">
+                  {TINTS.map((t) => (
+                    <button
+                      key={t.label}
+                      type="button"
+                      className={`cell-swatch${t.key ? ` cell-${t.key}` : ' is-none'}${t.key === background ? ' is-current' : ''}`}
+                      aria-label={t.label}
+                      aria-pressed={t.key === background}
+                      data-tip={t.label}
+                      onClick={() => {
+                        updateAttributes({ background: t.key });
+                        setTinting(false);
+                      }}
+                    />
+                  ))}
+                </div>
+              </Popover>
+            </>
+          )}
+          <button type="button" className="code-copy" onClick={copy} aria-label="Copy code">
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
+          </button>
+        </span>
       </div>
       <pre spellCheck={false}>
         <NodeViewContent<'code'> as="code" className={`hljs language-${language}`} />

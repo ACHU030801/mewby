@@ -31,7 +31,8 @@ import { ListJoin } from './ListJoin';
 
 const lowlight = createLowlight(common);
 
-const cellBackground = {
+/** A tint behind a table cell or a whole code block, by key (tints.ts). */
+const tint = {
   background: {
     default: null as string | null,
     parseHTML: (el: HTMLElement) => el.getAttribute('data-background'),
@@ -42,12 +43,12 @@ const cellBackground = {
 
 const ColoredCell = TableCell.extend({
   addAttributes() {
-    return { ...this.parent?.(), ...cellBackground };
+    return { ...this.parent?.(), ...tint };
   },
 });
 const ColoredHeader = TableHeader.extend({
   addAttributes() {
-    return { ...this.parent?.(), ...cellBackground };
+    return { ...this.parent?.(), ...tint };
   },
 });
 
@@ -103,10 +104,14 @@ export function coreExtensions({
     ColoredCell,
     TaskTable,
     AiTarget,
-    // Words in code can be given a text colour or a highlight (Text colour in the toolbar), and nothing else: bold,
-    // links and the rest stay out, so code stays as typed. A colour given wins over the syntax colours (editor.css).
+    // Words in code can be made bold, italic, underlined or struck through, and given a text colour or a highlight,
+    // from the toolbar as anywhere; links, inline code and the rest stay out. A colour given wins over the syntax
+    // colours (editor.css). The whole block can take a tint behind it, from its own bar (CodeBlockView).
     CodeBlockLowlight.extend({
-      marks: 'textStyle highlight',
+      marks: 'bold italic underline strike textStyle highlight',
+      addAttributes() {
+        return { ...this.parent?.(), ...tint };
+      },
       addNodeView() {
         return ReactNodeViewRenderer(CodeBlockView);
       },

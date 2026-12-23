@@ -897,36 +897,43 @@
 }
 .doc td[data-background='grey'],
 .doc th[data-background='grey'],
+.doc .code-block[data-background='grey'],
 .cell-grey {
   background: #eef0f4;
 }
 .doc td[data-background='blue'],
 .doc th[data-background='blue'],
+.doc .code-block[data-background='blue'],
 .cell-blue {
   background: #e6eefd;
 }
 .doc td[data-background='teal'],
 .doc th[data-background='teal'],
+.doc .code-block[data-background='teal'],
 .cell-teal {
   background: #dff4f4;
 }
 .doc td[data-background='green'],
 .doc th[data-background='green'],
+.doc .code-block[data-background='green'],
 .cell-green {
   background: #e3f5ea;
 }
 .doc td[data-background='yellow'],
 .doc th[data-background='yellow'],
+.doc .code-block[data-background='yellow'],
 .cell-yellow {
   background: #fff3d1;
 }
 .doc td[data-background='red'],
 .doc th[data-background='red'],
+.doc .code-block[data-background='red'],
 .cell-red {
   background: #fde6e1;
 }
 .doc td[data-background='purple'],
 .doc th[data-background='purple'],
+.doc .code-block[data-background='purple'],
 .cell-purple {
   background: #f0e9fc;
 }
@@ -985,7 +992,7 @@
   cursor: pointer;
 }
 .code-lang:hover {
-  background-color: var(--pressed);
+  background-color: rgb(18 23 41 / 0.07);
 }
 .code-copy {
   display: inline-flex;
@@ -999,7 +1006,27 @@
   color: var(--ink-muted);
 }
 .code-copy:hover {
-  background: var(--pressed);
+  background: rgb(18 23 41 / 0.07);
+  color: var(--ink);
+}
+.code-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+/* The block's tint (CodeBlockView); its hover, like the others in the bar, darkens whatever tint is under it. */
+.code-tint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  color: var(--ink-muted);
+}
+.code-tint:hover,
+.code-tint.is-open {
+  background: rgb(18 23 41 / 0.07);
   color: var(--ink);
 }
 .doc .code-block pre {

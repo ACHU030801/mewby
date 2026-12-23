@@ -32,6 +32,7 @@ import { Popover } from '../components/Popover';
 import { PANEL_TYPES, type PanelType } from './extensions/Panel';
 import { headingsOf, jumpToHeading, linkedHeading, newAnchor } from './extensions/HeadingLinks';
 import { editorBus } from './bus';
+import { TINTS } from './tints';
 
 /* ---------- shared bits ---------- */
 
@@ -81,17 +82,6 @@ function domFor(editor: Editor, pos: number): HTMLElement | null {
 }
 
 /* ---------- table ---------- */
-
-const CELL_COLORS: { key: string | null; label: string }[] = [
-  { key: null, label: 'No colour' },
-  { key: 'grey', label: 'Grey' },
-  { key: 'blue', label: 'Blue' },
-  { key: 'teal', label: 'Teal' },
-  { key: 'green', label: 'Green' },
-  { key: 'yellow', label: 'Yellow' },
-  { key: 'red', label: 'Red' },
-  { key: 'purple', label: 'Purple' },
-];
 
 export function TableMenu({ editor }: { editor: Editor }) {
   const [colorBtn, setColorBtn] = useState<HTMLButtonElement | null>(null);
@@ -150,7 +140,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
       </ToolButton>
       <Popover anchor={colorBtn} open={colorOpen} onClose={() => setColorOpen(false)} className="swatch-popover" label="Cell colour" placement="bottom">
         <div className="swatch-grid cells">
-          {CELL_COLORS.map((c) => (
+          {TINTS.map((c) => (
             <button
               key={c.label}
               type="button"

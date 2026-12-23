@@ -1688,7 +1688,8 @@ body.is-resizing .sb-resizer {
   transform: translateY(-1px);
 }
 .text-swatch.is-current,
-.hl-swatch.is-current {
+.hl-swatch.is-current,
+.cell-swatch.is-current {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }

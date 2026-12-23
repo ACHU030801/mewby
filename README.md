@@ -280,7 +280,7 @@ Earlier versions kept the binder in `./data` inside the project. The first start
 
 Text pasted from another app (a dark-themed editor, a web page) comes in the page's own black, without its text or background colours; bold, links and lists stay. Give it a colour afterwards like any other text. Text copied from a Mewby page keeps its colours.
 
-Words in a code block can have a colour or a highlight too: select them and use **Text colour** in the toolbar (the T with a colour bar under it). The colour you give shows over the code's own syntax colours, and **Copy** still copies the plain code. Bold, italics and links stay out of code.
+Code blocks can be formatted too. Select words in the code and use the toolbar or the usual keys: **bold** (⌘B), *italic* (⌘I), underline (⌘U), strikethrough, and **Text colour** (the T with a colour bar under it) for a colour or a highlight. A colour you give shows over the code's own syntax colours. To colour the whole block, click the paint bucket in its bar, beside **Copy**, and pick a tint (the same soft tints as table cells), or **No colour** to go back to plain. **Copy** still copies just the code, and links and inline code stay out of code blocks.
 
 Lists that touch are one list. Add to a numbered list however you like (type `1. ` on the line under it, paste items there, or use the toolbar) and the numbers carry on; bullet and checkbox lists join up the same way. To start a new list at 1, put a line of text between the two.
 

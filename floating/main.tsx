@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/jetbrains-mono/wght-italic.css';
 import '../src/styles/tokens.css';
 import '../src/styles/avatars.css';
 // The binder's styles, as in src/main.tsx: its toolbar, menus, pickers and tooltips are shared with the quick note.

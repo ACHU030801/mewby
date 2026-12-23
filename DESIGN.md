@@ -277,7 +277,7 @@ Cool ink neutrals on white, one blue for selection and action, and six saturated
 
 **Display Font:** Hanken Grotesk Variable (with ui-sans-serif, system-ui)
 **Body Font:** Hanken Grotesk Variable
-**Label/Mono Font:** JetBrains Mono Variable, for code blocks and inline code only. Words in a code block take a text colour or a highlight from the toolbar like any text (no other marks); a text colour shows over the syntax colours, a highlight sits under them
+**Label/Mono Font:** JetBrains Mono Variable, for code blocks and inline code only. Words in a code block take bold, italic (the font's own italic), underline, strikethrough, a text colour and a highlight from the toolbar like any text (no links or inline code); a text colour shows over the syntax colours, a highlight sits under them. A code block takes one of the cell tints as its whole background, from a 28px paint-bucket button in its bar between the language and Copy (Ink Muted; a 7% ink wash on hover and while open, as the bar's other controls now have, so they read on any tint): the cell swatches in a popover under it (bottom-end), the current one outlined in Ink, No colour first
 
 **Character:** a single warm grotesk at every size. The title and headings get their authority from weight (700–750) and tight negative tracking, not from a second face.
 
