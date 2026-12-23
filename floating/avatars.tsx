@@ -768,29 +768,31 @@ function SittingPandaArt({ uid }: { uid: string }) {
                     <path d="M17 42.4h.01M19.2 41.7h.01M21.4 42.1h.01" {...round} stroke={p.padDeep} strokeWidth="1.2" />
                   </g>
                 </g>
-                <path d="M39.4 30.4c4.6 1.2 8.4 5.4 9.4 10.6.6 3.2-.2 6.2-2.6 7.2-2.4 1-5-.2-5.8-2.8l-1.8-6.2c-.6-2.2-1.4-4.4-2.4-6.4Z" fill={navy} />
-                {/* The stalk, drawn upright from its foot and leaned over to the paw. */}
-                <g transform="translate(43.4 56) rotate(17.38)">
-                  <rect x="-1.5" y="-27.6" width="3" height="27.6" rx="1.5" fill={url('stalk')} />
-                  <path d="M-.7-2.4v-5.6M-.7-10.8v-8.2M-.7-22v-3.8" {...round} stroke={p.light} strokeWidth="0.55" opacity="0.45" />
-                  <path d="M-1.55-9.4h3.1M-1.55-20.4h3.1" {...round} stroke={C.jadeDeep} strokeWidth="0.85" />
-                  <path d="M-1.1-10.3h2.2M-1.1-21.3h2.2" {...round} stroke={p.stalkLight} strokeWidth="0.5" opacity="0.8" />
+                <g className="pd-arm-right">
+                  <path d="M39.4 30.4c4.6 1.2 8.4 5.4 9.4 10.6.6 3.2-.2 6.2-2.6 7.2-2.4 1-5-.2-5.8-2.8l-1.8-6.2c-.6-2.2-1.4-4.4-2.4-6.4Z" fill={navy} />
+                  {/* The stalk, drawn upright from its foot and leaned over to the paw. */}
+                  <g transform="translate(43.4 56) rotate(17.38)">
+                    <rect x="-1.5" y="-27.6" width="3" height="27.6" rx="1.5" fill={url('stalk')} />
+                    <path d="M-.7-2.4v-5.6M-.7-10.8v-8.2M-.7-22v-3.8" {...round} stroke={p.light} strokeWidth="0.55" opacity="0.45" />
+                    <path d="M-1.55-9.4h3.1M-1.55-20.4h3.1" {...round} stroke={C.jadeDeep} strokeWidth="0.85" />
+                    <path d="M-1.1-10.3h2.2M-1.1-21.3h2.2" {...round} stroke={p.stalkLight} strokeWidth="0.5" opacity="0.8" />
+                  </g>
+                  <g className="av-leaf">
+                    <g className="pd-leaflet">
+                      <path d="M51.4 30.4c-1.2-3.4-.4-6.8 2-8.8 1 3-.2 6.4-2 8.8Z" fill={url('leaf')} />
+                      <path d="M51.7 29.4Q52.1 25.6 53.1 22.8" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
+                    </g>
+                    <g className="pd-leaflet">
+                      <path d="M51.8 31.2c2.4-3.8 6.2-5.6 9.4-4.8-1.2 3.6-5 6-9.4 4.8Z" fill={url('leaf')} />
+                      <path d="M52.6 30.6Q56.4 29.4 60.2 26.9" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
+                    </g>
+                    <g className="pd-leaflet">
+                      <path d="M50.2 36.4c3.2-1.8 7-1.4 9.4.8-2.8 2.2-6.8 2-9.4-.8Z" fill={url('leaf')} />
+                      <path d="M51 36.4Q55 36.2 58.6 37.1" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
+                    </g>
+                  </g>
+                  <ellipse cx="45.4" cy="44.8" rx="4.1" ry="3.7" fill={navy} />
                 </g>
-                <g className="av-leaf">
-                  <g className="pd-leaflet">
-                    <path d="M51.4 30.4c-1.2-3.4-.4-6.8 2-8.8 1 3-.2 6.4-2 8.8Z" fill={url('leaf')} />
-                    <path d="M51.7 29.4Q52.1 25.6 53.1 22.8" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
-                  </g>
-                  <g className="pd-leaflet">
-                    <path d="M51.8 31.2c2.4-3.8 6.2-5.6 9.4-4.8-1.2 3.6-5 6-9.4 4.8Z" fill={url('leaf')} />
-                    <path d="M52.6 30.6Q56.4 29.4 60.2 26.9" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
-                  </g>
-                  <g className="pd-leaflet">
-                    <path d="M50.2 36.4c3.2-1.8 7-1.4 9.4.8-2.8 2.2-6.8 2-9.4-.8Z" fill={url('leaf')} />
-                    <path d="M51 36.4Q55 36.2 58.6 37.1" {...round} stroke={p.light} strokeWidth="0.4" opacity="0.5" />
-                  </g>
-                </g>
-                <ellipse cx="45.4" cy="44.8" rx="4.1" ry="3.7" fill={navy} />
               </g>
               {/* Cross: arms folded over its chest, elbows out past its sides; the forearm on top ends in a round paw
                   tucked in at the middle, the other forearm's edge showing beyond it. */}

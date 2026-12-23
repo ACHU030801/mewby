@@ -18,10 +18,11 @@ const NAP_FOR: [number, number] = [6 * 60_000, 10 * 60_000];
 const ACT_EVERY: [number, number] = [24_000, 60_000];
 const HELLO_AFTER = 45_000;
 
-type Act = 'stroll' | 'hop' | 'smile' | 'look' | 'wave' | 'tilt' | 'hum';
-const ACTS: string[] = ['stroll', 'hop', 'smile', 'look', 'wave', 'tilt', 'hum'] satisfies Act[];
+// The happy dance is only ever asked for, from the menu's Actions; the others it also does in its own time.
+type Act = 'stroll' | 'hop' | 'smile' | 'look' | 'wave' | 'tilt' | 'hum' | 'dance';
+const ACTS: string[] = ['stroll', 'hop', 'smile', 'look', 'wave', 'tilt', 'hum', 'dance'] satisfies Act[];
 /** What an act leaves on the svg while it lasts. */
-const ACTING = ['is-smile', 'is-hop', 'is-wave', 'is-tilt', 'is-hum'];
+const ACTING = ['is-smile', 'is-hop', 'is-wave', 'is-tilt', 'is-hum', 'is-dance'];
 type Rest = RefObject<{ x: number; y: number }>;
 
 /**
@@ -290,6 +291,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       else if (name === 'smile') flash('is-smile', 1800);
       else if (name === 'wave') flash('is-wave', 1900);
       else if (name === 'hum') flash('is-hum', 2900);
+      else if (name === 'dance') flash('is-dance', 3250);
       else if (name === 'tilt') {
         // Head on one side, eyes up the same way, as if wondering about something.
         const side = Math.random() < 0.5 ? -1 : 1;

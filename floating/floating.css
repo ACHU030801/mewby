@@ -202,19 +202,19 @@ button:disabled {
   opacity: 1;
 }
 /* A grin now and then, with the happy eyes; and on waking, a yawn. */
-.cat.av-sitting-panda.is-smile .av-eyes {
+.cat.av-sitting-panda:is(.is-smile, .is-dance) .av-eyes {
   opacity: 0;
 }
-.cat.av-sitting-panda.is-smile .av-happy {
+.cat.av-sitting-panda:is(.is-smile, .is-dance) .av-happy {
   opacity: 1;
 }
-.cat.av-sitting-panda:is(.is-smile, .is-waking) .av-grin {
+.cat.av-sitting-panda:is(.is-smile, .is-waking, .is-dance) .av-grin {
   opacity: 1;
 }
-.cat.av-sitting-panda:is(.is-smile, .is-waking) .av-smile {
+.cat.av-sitting-panda:is(.is-smile, .is-waking, .is-dance) .av-smile {
   opacity: 0;
 }
-.cat.av-sitting-panda:is(.is-smile, .is-happy) .av-blush ellipse {
+.cat.av-sitting-panda:is(.is-smile, .is-happy, .is-dance) .av-blush ellipse {
   opacity: 0.9;
 }
 /* Asleep, or yawning awake: eyes shut, ears down, and Zs rising. At its spot it naps like a baby panda: it lies down
@@ -308,9 +308,16 @@ button:disabled {
 .cat.av-sitting-panda .pd-dream {
   transform-origin: 48px 57px;
 }
-/* A paw raised, to wave or to cheer, shows its pink palm. */
-.cat.av-sitting-panda:is(.is-wave, .is-happy) .pd-palm {
+/* A paw raised, to wave, to cheer or to dance, shows its pink palm. */
+.cat.av-sitting-panda:is(.is-wave, .is-happy, .is-dance) .pd-palm {
   opacity: 1;
+}
+/* Dancing (the menu's Happy Dance): happy eyes, a grin, rosy cheeks and ears up; the bamboo swings from its shoulder. */
+.cat.av-sitting-panda.is-dance {
+  --perk: 0.6;
+}
+.cat.av-sitting-panda .pd-arm-right {
+  transform-origin: 41px 32px;
 }
 /* Waving hello, it grins. */
 .cat.av-sitting-panda.is-wave .av-grin {
@@ -382,6 +389,49 @@ button:disabled {
   .cat.av-sitting-panda.is-hum .pd-notes > g:nth-child(2) {
     animation-delay: 0.7s;
     animation-iteration-count: 1;
+  }
+  /* A happy dance: up on its feet, it bounces to a beat (every 0.4 seconds) for 2.4 seconds, swaying side to side
+     with its head bobbing against the sway, kicking a foot out on each beat, one paw up and waving, the bamboo swung
+     about and notes popping up; then a twirl, a ta-da, and it sits down again. */
+  .cat.av-sitting-panda.is-dance .av-seat {
+    opacity: 0;
+  }
+  .cat.av-sitting-panda.is-dance .av-stance {
+    opacity: 1;
+  }
+  .cat.av-sitting-panda.is-dance .av-torso {
+    animation: pd-dance 3.2s linear both;
+  }
+  .cat.av-sitting-panda.is-dance .av-head {
+    animation: pd-dance-head 3.2s ease-in-out both;
+  }
+  .cat.av-sitting-panda.is-dance .av-step-left {
+    animation: pd-kick-left 3.2s ease-out both;
+  }
+  .cat.av-sitting-panda.is-dance .av-step-right {
+    animation: pd-kick-right 3.2s ease-out both;
+  }
+  .cat.av-sitting-panda.is-dance .av-arm-left {
+    animation: pd-dance-paw 3.2s ease-in-out both;
+  }
+  .cat.av-sitting-panda.is-dance .pd-arm-right {
+    animation: pd-dance-stalk 3.2s ease-in-out both;
+  }
+  .cat.av-sitting-panda.is-dance .av-body {
+    animation: pd-twirl 3.2s ease-in-out both;
+  }
+  .cat.av-sitting-panda.is-dance .pd-notes {
+    opacity: 1;
+    transform: translate(-1px, 7px);
+  }
+  .cat.av-sitting-panda.is-dance .pd-notes > g {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pd-note 0.8s ease-out 4 both;
+  }
+  .cat.av-sitting-panda.is-dance .pd-notes > g:nth-child(2) {
+    animation-delay: 0.4s;
+    animation-iteration-count: 3;
   }
   /* Cross: a stamp of the foot, twice, with a shudder, then a huff (a breath in, the folded arms rising, and out),
      every few seconds. */
@@ -714,6 +764,170 @@ button:disabled {
   37.5%,
   87.5% {
     transform: rotate(4deg);
+  }
+}
+/* The dance, in beats of 12.5% (0.4 seconds): up onto its feet; down on each beat leaning one way then the other,
+   up between; up on its toes for the twirl; ta-da; and down to sit. */
+@keyframes pd-dance {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: translateY(-8.5px);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(-7px) rotate(-6deg);
+    animation-timing-function: ease-out;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(-7px) rotate(6deg);
+    animation-timing-function: ease-out;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: translateY(-9.8px);
+    animation-timing-function: ease-in;
+  }
+  82% {
+    transform: translateY(-11px);
+  }
+  90% {
+    transform: translateY(-8.5px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pd-dance-head {
+  0%,
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  80%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(8deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-8deg);
+  }
+}
+/* Leaning one way puts its weight on that foot, so the other kicks out. */
+@keyframes pd-kick-left {
+  0%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  81.25%,
+  100% {
+    transform: none;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(-2.5px) rotate(16deg);
+  }
+}
+@keyframes pd-kick-right {
+  0%,
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(-2.5px) rotate(-16deg);
+  }
+}
+@keyframes pd-dance-paw {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(120deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(138deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(112deg);
+  }
+  82%,
+  92% {
+    transform: rotate(150deg);
+  }
+}
+@keyframes pd-dance-stalk {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-18deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-1deg);
+  }
+  90% {
+    transform: rotate(-10deg);
+  }
+}
+/* A twirl: narrowing to turn away, round to its other side, and back. */
+@keyframes pd-twirl {
+  0%,
+  76%,
+  92%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: scaleX(0.08);
+  }
+  84% {
+    transform: scaleX(-1);
+  }
+  88% {
+    transform: scaleX(0.08);
   }
 }
 @keyframes pd-note {

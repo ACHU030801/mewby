@@ -171,6 +171,7 @@ const WALKERS = new Set(['sitting-panda']);
 const ACTIONS = [
   ['hop', 'Hop'],
   ['jump', 'Jump'],
+  ['dance', 'Happy Dance'],
   ['smile', 'Grin'],
   ['wave', 'Wave'],
   ['tilt', 'Tilt Head'],
