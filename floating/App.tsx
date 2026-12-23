@@ -38,6 +38,7 @@ import {
   type HabitNudge,
 } from './bridge';
 import { Cat, type CatMood } from './Cat';
+import { MewbyChat } from './MewbyChat';
 import { quickPages, setPages } from './pages';
 import { PageSession, type PageHooks, type PageSync } from './pageSession';
 import { binderId, firstLine, noteHasContent, noteTab, readTabs, tabId, writeTabs, type CanvasTab, type NoteTab, type PageTab, type Tab, type TabSet } from './tabs';
@@ -607,6 +608,23 @@ export function App() {
     } else if (answer === 'skip') setHuff(true);
   };
 
+  // A chat with Mewby, the companion itself (the menu's Chat with Mewby): it fills the card over the note, as the
+  // chat about a note does, and goes with the card.
+  const [mewbyOpen, setMewbyOpen] = useState(false);
+  useEffect(() => bridge.onMewbyChat(() => setMewbyOpen(true)), []);
+  useEffect(() => {
+    if (!layout.open) setMewbyOpen(false);
+  }, [layout.open]);
+  /** Back to the note, with the keyboard in it (or to the chat about the note, if that was showing: it takes the keyboard itself). */
+  const closeMewby = () => {
+    flushSync(() => setMewbyOpen(false));
+    if (!chattingRef.current && editor && !editor.isDestroyed) editor.commands.focus(null, { scrollIntoView: false });
+  };
+  const mewbyRef = useRef(mewbyOpen);
+  mewbyRef.current = mewbyOpen;
+  const closeMewbyRef = useRef(closeMewby);
+  closeMewbyRef.current = closeMewby;
+
   // A notification for a reminder in one of these notes was clicked: its tab comes forward, at the line.
   useEffect(() => {
     if (!editor) return;
@@ -645,7 +663,8 @@ export function App() {
     } else if (menuOpen) {
       setMenuOpen(false);
       tabRef.current?.focus();
-    } else if (chattingRef.current) closeChatRef.current();
+    } else if (mewbyRef.current) closeMewbyRef.current();
+    else if (chattingRef.current) closeChatRef.current();
     else bridge.setOpen(false);
   };
   const escapeRef = useRef(escape);
@@ -1864,7 +1883,7 @@ export function App() {
             addImages(files);
           }}
         >
-          <div className="note-head" inert={chatting} {...headDrag}>
+          <div className="note-head" inert={chatting || mewbyOpen} {...headDrag}>
             {activeTab.kind === 'canvas' ? (
               <input
                 className="note-canvas-title"
@@ -1906,7 +1925,7 @@ export function App() {
             ref={titleRef}
             className="note-title"
             hidden={onCanvas}
-            inert={chatting}
+            inert={chatting || mewbyOpen}
             value={title}
             placeholder="Title"
             aria-label="Title"
@@ -1951,7 +1970,7 @@ export function App() {
             className="note-body"
             ref={bodyRef}
             hidden={onCanvas}
-            inert={chatting}
+            inert={chatting || mewbyOpen}
             onMouseDown={(e) => {
               // On a wide card the text keeps its measure; a click in the space beside it still writes. Only that
               // space: the menus over the text (a table's tools, a link's, a status picker) are children here too,
@@ -1977,7 +1996,7 @@ export function App() {
           </div>
 
           {habit && (
-            <div className="habit-strip ha-host" role="status" inert={chatting}>
+            <div className="habit-strip ha-host" role="status" inert={chatting || mewbyOpen}>
               <HabitArt key={`${habit.id}-${habit.at}`} kind={habit.kind} size={30} play />
               <p className="habit-strip-text">
                 {habitError ?? (
@@ -2002,7 +2021,7 @@ export function App() {
 
           <footer
             className="note-foot"
-            inert={chatting}
+            inert={chatting || mewbyOpen}
             // A press on the footer's words (not its buttons) leaves the cursor in the note.
             onMouseDown={(e) => !(e.target as Element).closest('button, input, a') && e.preventDefault()}
           >
@@ -2041,10 +2060,23 @@ export function App() {
               title={title}
               noun={chatNoun}
               variant="card"
-              hidden={!chatting}
+              hidden={!chatting || mewbyOpen}
               headProps={headDrag}
               onClose={closeChat}
               beforeInsert={() => flushSync(() => showChat(activeRef.current, false))}
+            />
+          )}
+          {mewbyOpen && (
+            <MewbyChat
+              avatar={layout.companion}
+              mood={catMood}
+              huff={huff}
+              nudge={habit}
+              answering={habitBusy}
+              onAnswer={(answer) => void answerHabit(answer)}
+              onHabits={() => bridge.openHabits()}
+              onClose={closeMewby}
+              headProps={headDrag}
             />
           )}
         </div>

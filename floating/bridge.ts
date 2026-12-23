@@ -137,7 +137,42 @@ export type StrollResult = { ok: boolean; away: boolean };
 export type Walk = { dir: 'left' | 'right'; hurry: boolean };
 export type ReminderNote = { id: string; title: string; chips: Chip[] };
 
-export type AskRequest = { prompt: string; context?: string; task?: 'tidy' | 'chat' | 'diagram' };
+export type AskRequest = { prompt: string; context?: string; task?: 'tidy' | 'chat' | 'diagram' | 'mewby' };
+/** A habit as the companion knows it, for a chat with it: its schedule, and today so far. */
+export type MewbyHabit = {
+  title: string;
+  cadence: 'every' | 'screen' | 'daily';
+  minutes: number;
+  at: number;
+  start: number;
+  end: number;
+  days: number;
+  due: boolean;
+  done: number;
+  of: number | null;
+  lastDoneAt: number | null;
+  nextAt: number | null;
+  snoozedUntil: number | null;
+};
+/** What the companion knows about itself and your day, for a chat with it (desktop/main.mjs). Nothing from notes. */
+export type MewbyFacts = {
+  now: number;
+  /** What it looks like: the companion's name in the menu. */
+  companion: string;
+  napping: boolean;
+  /** The habit nudge waiting on you, and whether it has waited long enough to make it cross. */
+  nudge: { title: string; at: number; cross: boolean } | null;
+  /** Sulking after a nudge gave up: until when, and the nudge it was. */
+  sulk: { until: number; title: string | null; at: number | null } | null;
+  /** How long a nudge waits before it's cross, and before it gives up. */
+  crossAfter: number;
+  waits: number;
+  /** Reminders overdue, a count. */
+  overdue: number;
+  /** Whether the binder is running (the habits come from it). */
+  binder: boolean;
+  habits: MewbyHabit[];
+};
 /** Why a saved chat couldn't be had: `gone` when it (or its page) was deleted. */
 export type ChatProblem = { error: string; gone?: boolean };
 
@@ -235,6 +270,10 @@ export interface FloatBridge {
   onAct(cb: (act: string) => void): () => void;
   /** Tells the desktop app whether the lively companion is napping, so the menu can offer to wake it. */
   napping(asleep: boolean): void;
+  /** The menu's Chat with Mewby: open the chat with the companion in the card. */
+  onMewbyChat(cb: () => void): () => void;
+  /** What the companion knows about itself and your day, for that chat. */
+  mewbyFacts(): Promise<MewbyFacts | null>;
   /** A binder page's saved chats with Claude, the latest first: a page tab's chat is the page's own. */
   chats(pageId: string): Promise<ChatSummary[] | ChatProblem>;
   chat(id: string): Promise<SavedChat | ChatProblem>;
@@ -405,6 +444,8 @@ export function previewBridge(): FloatBridge {
     onWalk: () => () => {},
     onAct: () => () => {},
     napping: () => {},
+    onMewbyChat: () => () => {},
+    mewbyFacts: async () => null,
     chats: async () => [],
     chat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.', gone: true }),
     saveChat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.' }),

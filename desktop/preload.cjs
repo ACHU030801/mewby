@@ -10,7 +10,7 @@ const subscribe = (channel) => (callback) => {
 const askRequest = (request) => ({
   prompt: String(request?.prompt ?? ''),
   context: typeof request?.context === 'string' ? request.context : '',
-  task: ['tidy', 'chat', 'diagram'].includes(request?.task) ? request.task : undefined,
+  task: ['tidy', 'chat', 'diagram', 'mewby'].includes(request?.task) ? request.task : undefined,
 });
 
 contextBridge.exposeInMainWorld('tabsFloat', {
@@ -76,6 +76,9 @@ contextBridge.exposeInMainWorld('tabsFloat', {
   // The menu's Actions (something to do now), and whether it's napping, for the menu to offer to wake it.
   onAct: subscribe('float:act'),
   napping: (asleep) => ipcRenderer.send('float:life', Boolean(asleep)),
+  // A chat with the companion: the menu asking for it, and what it knows about itself and your day.
+  onMewbyChat: subscribe('float:mewby-chat'),
+  mewbyFacts: () => ipcRenderer.invoke('float:mewby-facts'),
   // Saved chats about a binder page (a page tab's chat): the page's list, one chat, saving one, deleting one.
   chats: (pageId) => ipcRenderer.invoke('float:chats', String(pageId)),
   chat: (id) => ipcRenderer.invoke('float:chat', String(id)),

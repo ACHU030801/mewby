@@ -380,7 +380,7 @@ function readAsk(req: Request, res: Response) {
   const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
   const context = typeof req.body?.context === 'string' ? req.body.context : '';
   const asked = req.body?.task;
-  const task: 'write' | 'tidy' | 'chat' | 'diagram' = asked === 'tidy' || asked === 'chat' || asked === 'diagram' ? asked : 'write';
+  const task: 'write' | 'tidy' | 'chat' | 'diagram' | 'mewby' = asked === 'tidy' || asked === 'chat' || asked === 'diagram' || asked === 'mewby' ? asked : 'write';
   if (task === 'tidy' ? !context.trim() : !prompt) return void bad(res, task === 'tidy' ? 'There’s nothing to tidy.' : 'Ask Claude something first.');
   if (prompt.length + context.length > 200_000)
     return void bad(res, task === 'chat' || task === 'diagram' ? 'This page is too long to send to Claude in one go.' : 'That’s too much text to send at once. Select less and try again.');

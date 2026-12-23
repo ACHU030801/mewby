@@ -506,6 +506,15 @@ function menuItems(held = null) {
       ? { label: held.kind === 'canvas' ? 'Open Canvas in Binder' : 'Open Page in Binder', click: () => openBinder(held.id, held.kind) }
       : { label: 'Open Binder', click: () => openBinder() },
     { label: reminderPulse.open ? `Reminders (${reminderPulse.open} overdue)` : 'Reminders', click: () => openBinderAt('/#/reminders') },
+    {
+      // A chat with the companion itself, in the card: it says how it feels and why, and talks about your habits.
+      label: 'Chat with Mewby',
+      click: () => {
+        if (hidden) showBubble();
+        if (!open) setOpen(true);
+        send('float:mewby-chat', true);
+      },
+    },
     { type: 'separator' },
     hidden
       ? { label: 'Show Bubble', click: showBubble }
@@ -984,7 +993,7 @@ async function aiStatus() {
 async function askClaude(id, request, onText) {
   const prompt = typeof request?.prompt === 'string' ? request.prompt : '';
   const context = typeof request?.context === 'string' ? request.context : '';
-  const task = ['tidy', 'chat', 'diagram'].includes(request?.task) ? request.task : undefined;
+  const task = ['tidy', 'chat', 'diagram', 'mewby'].includes(request?.task) ? request.task : undefined;
   const tidy = task === 'tidy';
   if (tidy ? !context.trim() : !prompt.trim()) return { error: tidy ? 'There’s nothing to tidy.' : 'Ask Claude something first.' };
   const stop = new AbortController();
@@ -1885,6 +1894,8 @@ let habitStamp = '';
 let checkingHabits = false;
 let crossTimer = null;
 let sulkUntil = 0;
+/** The nudge a sulk is about: the one left until it gave up. */
+let sulkAbout = null;
 
 const idleSeconds = () => {
   if (ISOLATED && typeof globalThis.__mewbyIdle === 'number') return globalThis.__mewbyIdle;
@@ -1911,8 +1922,9 @@ function showHabit(next) {
 }
 
 /** Cross for a while after a nudge was left until it gave up; a habit done puts that right (0). */
-function sulk(until) {
+function sulk(until, about = null) {
   sulkUntil = until;
+  sulkAbout = until ? about : null;
   send('float:sulk', until);
 }
 
@@ -1966,7 +1978,7 @@ async function checkHabits() {
       const list = missed ? null : await call('/api/habits');
       const still = list?.body?.habits?.find?.((h) => h.id === habitNudge?.id);
       if (!still?.due) {
-        if (missed) sulk(now + SULK_FOR);
+        if (missed) sulk(now + SULK_FOR, { title: habitNudge.title, at: habitNudge.at });
         showHabit(null);
       }
     }
@@ -1979,6 +1991,55 @@ async function checkHabits() {
 }
 
 ipcMain.handle('float:habit-current', (event) => (fromWindow(event) ? habitNudge : null));
+
+/**
+ * What the companion knows about itself and your day, for a chat with it (floating/MewbyChat.tsx): what it looks like,
+ * whether it's napping, the nudge waiting on you or the one it's sulking about, the overdue reminders (a count) and
+ * the habits with today's progress (from the binder, when it's running). Nothing from your notes.
+ */
+ipcMain.handle('float:mewby-facts', async (event) => {
+  if (!fromWindow(event)) return null;
+  const now = Date.now();
+  const facts = {
+    now,
+    companion: COMPANIONS.find(([id]) => id === state.companion)?.[1] ?? 'Mewby',
+    napping,
+    nudge: habitNudge ? { title: habitNudge.title, at: habitNudge.at, cross: Boolean(habitNudge.cross) } : null,
+    sulk: sulkUntil > now ? { until: sulkUntil, title: sulkAbout?.title ?? null, at: sulkAbout?.at ?? null } : null,
+    crossAfter: CROSS_AFTER,
+    waits: HABIT_WAITS,
+    overdue: reminderPulse.open,
+    binder: false,
+    habits: [],
+  };
+  try {
+    const res = await call('/api/habits');
+    if (res.ok && Array.isArray(res.body?.habits)) {
+      facts.binder = true;
+      facts.habits = res.body.habits
+        .filter((h) => h && h.enabled !== false && typeof h.title === 'string')
+        .slice(0, 40)
+        .map((h) => ({
+          title: h.title.slice(0, 60),
+          cadence: h.cadence,
+          minutes: Number(h.minutes) || 0,
+          at: Number(h.at) || 0,
+          start: Number(h.start) || 0,
+          end: Number(h.end) || 0,
+          days: Number(h.days) || 0,
+          due: Boolean(h.due),
+          done: Number(h.today?.done) || 0,
+          of: typeof h.today?.of === 'number' ? h.today.of : null,
+          lastDoneAt: typeof h.lastDoneAt === 'number' ? h.lastDoneAt : null,
+          nextAt: typeof h.nextAt === 'number' ? h.nextAt : null,
+          snoozedUntil: typeof h.snoozedUntil === 'number' && h.snoozedUntil > now ? h.snoozedUntil : null,
+        }));
+    }
+  } catch {
+    /* the binder isn't running: it knows that much */
+  }
+  return facts;
+});
 ipcMain.handle('float:sulk-current', (event) => (fromWindow(event) ? sulkUntil : 0));
 ipcMain.handle('float:habit-answer', (event, id, answer) => {
   if (!fromWindow(event) || typeof id !== 'string') return { error: 'Not allowed.' };
