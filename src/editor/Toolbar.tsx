@@ -38,7 +38,7 @@ import { DictateButton } from './DictateButton';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 export const MOD = isMac ? '⌘' : 'Ctrl+';
-const ALT = isMac ? '⌥' : 'Alt+';
+export const ALT = isMac ? '⌥' : 'Alt+';
 const SHIFT = isMac ? '⇧' : 'Shift+';
 
 const TEXT_STYLES = [
@@ -212,7 +212,17 @@ export function Toolbar({ editor }: { editor: Editor }) {
           <MenuItem
             icon={<RemoveFormatting size={16} />}
             onSelect={() => {
-              run((c) => c.unsetAllMarks().clearNodes());
+              // Every mark but comments: clearing the look of some words doesn't take away what was said about them.
+              run((c) =>
+                c
+                  .command(({ tr, state }) => {
+                    const { from, to, empty } = state.selection;
+                    if (empty) return true;
+                    for (const type of Object.values(state.schema.marks)) if (type.name !== 'comment') tr.removeMark(from, to, type);
+                    return true;
+                  })
+                  .clearNodes(),
+              );
               moreMenu.close();
             }}
           >

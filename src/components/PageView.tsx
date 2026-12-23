@@ -30,6 +30,7 @@ import { refreshReminders } from '../lib/reminders';
 import { Toolbar, MOD } from '../editor/Toolbar';
 import { ImageMenu, LinkMenu, PanelMenu, TableMenu } from '../editor/menus';
 import { AskAiMenu } from '../editor/AskAi';
+import { CommentsMenu } from '../editor/Comments';
 import { aiAvailable, useAiAvailable } from '../editor/ai';
 import { ChatPanel } from './ChatPanel';
 import { binderChats } from '../lib/chats';
@@ -525,6 +526,7 @@ function PageEditor({ node, heading }: { node: FullNode; heading?: string }) {
           <LinkMenu editor={editor} />
           <ImageMenu editor={editor} />
           <AskAiMenu editor={editor} title={title} />
+          <CommentsMenu editor={editor} />
           <DiagramMenu editor={editor} title={title} place={diagramPlace} />
           <TidyDictation editor={editor} />
         </>

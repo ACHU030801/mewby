@@ -13,6 +13,7 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import Typography from '@tiptap/extension-typography';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import Code from '@tiptap/extension-code';
 import { ReactNodeViewRenderer } from '@tiptap/react';
 import { common, createLowlight } from 'lowlight';
 import { Panel } from './Panel';
@@ -28,6 +29,7 @@ import { HeadingLinks, type HeadingLinksOptions } from './HeadingLinks';
 import { PasteColors } from './PasteColors';
 import { DictationDraftExtension } from './DictationDraft';
 import { ListJoin } from './ListJoin';
+import { Comment } from './Comment';
 
 const lowlight = createLowlight(common);
 
@@ -85,13 +87,17 @@ export function coreExtensions({
   return [
     StarterKit.configure({
       codeBlock: false,
+      code: false,
       heading: { levels: [1, 2, 3, 4, 5, 6] },
       link: { openOnClick: false, autolink: true, linkOnPaste: true, defaultProtocol: 'https', HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } },
       dropcursor: { width: 2, class: 'drop-cursor' },
     }),
+    // Inline code keeps out every other mark, as it always has, but a comment: words with a comment can include it.
+    Code.extend({ excludes: 'bold italic underline strike link textStyle highlight subscript superscript' }),
     TextStyle,
     Color,
     Highlight.configure({ multicolor: true }),
+    Comment,
     TextAlign.configure({ types: ['heading', 'paragraph'] }),
     Subscript,
     Superscript,
@@ -105,10 +111,10 @@ export function coreExtensions({
     TaskTable,
     AiTarget,
     // Words in code can be made bold, italic, underlined or struck through, and given a text colour or a highlight,
-    // from the toolbar as anywhere; links, inline code and the rest stay out. A colour given wins over the syntax
+    // from the toolbar as anywhere, and take comments; links, inline code and the rest stay out. A colour given wins over the syntax
     // colours (editor.css). The whole block can take a tint behind it, from its own bar (CodeBlockView).
     CodeBlockLowlight.extend({
-      marks: 'bold italic underline strike textStyle highlight',
+      marks: 'bold italic underline strike textStyle highlight comment',
       addAttributes() {
         return { ...this.parent?.(), ...tint };
       },

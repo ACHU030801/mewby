@@ -1,4 +1,4 @@
-type EditorEvent = 'link' | 'emoji' | 'image' | 'ai' | 'summarize' | 'actions' | 'chat' | 'diagram';
+type EditorEvent = 'link' | 'emoji' | 'image' | 'ai' | 'summarize' | 'actions' | 'chat' | 'diagram' | 'comment';
 /** 'summarize' and 'actions' may say where from: 'page' (the page's More menu) rather than the cursor. */
 type Handler = (arg?: string) => void;
 const listeners: Partial<Record<EditorEvent, Set<Handler>>> = {};

@@ -188,6 +188,24 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+/* Words with a comment (Comment.ts): a Marigold wash over a Marigold underline, deeper where comments overlap,
+   deepest on the one open; the words a new comment is being written about wear it dashed until it's posted. */
+.doc .comment {
+  background: color-mix(in oklab, var(--tab-marigold) 16%, transparent);
+  border-bottom: 2px solid color-mix(in oklab, var(--tab-marigold) 72%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.doc .comment .comment {
+  background: color-mix(in oklab, var(--tab-marigold) 28%, transparent);
+}
+.doc .comment-active {
+  background: color-mix(in oklab, var(--tab-marigold) 40%, transparent);
+}
+.doc .comment-draft {
+  background: color-mix(in oklab, var(--tab-marigold) 26%, transparent);
+  border-bottom: 2px dashed color-mix(in oklab, var(--tab-marigold) 85%, transparent);
+}
 .doc sub,
 .doc sup {
   font-size: 0.75em;

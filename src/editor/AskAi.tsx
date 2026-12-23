@@ -1,7 +1,7 @@
 import { posToDOMRect, type Editor } from '@tiptap/core';
 import { DOMSerializer } from '@tiptap/pm/model';
 import { TextSelection, type Transaction } from '@tiptap/pm/state';
-import type { JSONContent } from '@tiptap/react';
+import { useEditorState, type JSONContent } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import {
   ChevronLeft,
@@ -15,6 +15,7 @@ import {
   PenLine,
   RotateCcw,
   Shrink,
+  MessageSquarePlus,
   Sparkles,
   SpellCheck,
   TextQuote,
@@ -42,7 +43,9 @@ import {
 } from './ai';
 import { editorBus } from './bus';
 import { markAiTarget } from './extensions/AiTarget';
-import { MOD } from './Toolbar';
+import { ALT, MOD } from './Toolbar';
+import { canComment } from './Comments';
+import { commentUi } from './extensions/Comment';
 
 /* ---------------- what Claude can do with selected text ---------------- */
 
@@ -133,6 +136,18 @@ export function AskAiMenu({ editor, title = '' }: { editor: Editor; title?: stri
   const request = useRef<AbortController | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
+  // What the bubble over a selection offers: ✦ Claude (not in code), and Comment wherever comments are kept (code too).
+  const offerFor = (e: Editor, state = e.state) => {
+    const { selection, doc } = state;
+    // Nothing while a comment is being written about the selection.
+    if (commentUi(state).draft) return { claude: false, comment: false };
+    const text = selection instanceof TextSelection && !selection.empty ? doc.textBetween(selection.from, selection.to, ' ', ' ').trim() : '';
+    return {
+      claude: aiAvailable() && !e.isActive('codeBlock') && text.length > 1,
+      comment: canComment(e) && text.length > 0 && !commentUi(state).draft,
+    };
+  };
+  const offer = useEditorState({ editor, selector: ({ editor: e }) => offerFor(e), equalityFn: (a, b) => a.claude === b?.claude && a.comment === b?.comment });
   const input = useRef<HTMLTextAreaElement>(null);
   const refineInput = useRef<HTMLTextAreaElement>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -441,16 +456,39 @@ export function AskAiMenu({ editor, title = '' }: { editor: Editor; title?: stri
           pluginKey="claudeSelection"
           className="ai-bubble"
           updateDelay={150}
-          shouldShow={({ editor: e, state, from, to }) =>
-            !openRef.current && e.isEditable && aiAvailable() && state.selection instanceof TextSelection && to > from && !e.isActive('codeBlock') && state.doc.textBetween(from, to, ' ', ' ').trim().length > 1
-          }
+          shouldShow={({ editor: e, state, from, to }) => {
+            // Not while a comment is being written about the selection either.
+            if (openRef.current || !e.isEditable || !(state.selection instanceof TextSelection) || to <= from || commentUi(state).draft) return false;
+            const o = offerFor(e, state);
+            return o.claude || o.comment;
+          }}
           options={bubbleOptions}
         >
-          <button type="button" className="ai-bubble-btn" onMouseDown={(e) => e.preventDefault()} onClick={show} aria-label={`Ask Claude about the selection (${MOD}J)`}>
-            <Sparkles size={14} strokeWidth={2} aria-hidden />
-            Claude
-            <kbd>{MOD}J</kbd>
-          </button>
+          <span className="ai-bubble-row">
+            {offer?.claude && (
+              <button type="button" className="ai-bubble-btn" onMouseDown={(e) => e.preventDefault()} onClick={show} aria-label={`Ask Claude about the selection (${MOD}J)`}>
+                <Sparkles size={14} strokeWidth={2} aria-hidden />
+                Claude
+                <kbd>{MOD}J</kbd>
+              </button>
+            )}
+            {offer?.comment && (
+              <button
+                type="button"
+                className="ai-bubble-btn"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => editorBus.emit('comment')}
+                aria-label={`Comment on the selection (${MOD}${ALT}M)`}
+              >
+                <MessageSquarePlus size={14} strokeWidth={2} aria-hidden />
+                Comment
+                <kbd>
+                  {MOD}
+                  {ALT}M
+                </kbd>
+              </button>
+            )}
+          </span>
         </BubbleMenu>
       )}
 

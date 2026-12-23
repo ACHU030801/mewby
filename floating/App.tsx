@@ -20,6 +20,7 @@ import { imageBlock, imageFiles, insertImages, pickImages } from '../src/editor/
 import { ImageMenu, LinkMenu, PanelMenu, TableMenu } from '../src/editor/menus';
 import { provideAi, useAiAvailable } from '../src/editor/ai';
 import { AskAiMenu } from '../src/editor/AskAi';
+import { CommentsMenu } from '../src/editor/Comments';
 import { TidyDictation } from '../src/editor/TidyDictation';
 import { mergeIntoEditor, mergeIntoState } from '../src/editor/merge';
 import { Toolbar } from '../src/editor/Toolbar';
@@ -1988,6 +1989,7 @@ export function App() {
                 <LinkMenu editor={editor} />
                 <ImageMenu editor={editor} />
                 <AskAiMenu editor={editor} title={title} />
+                <CommentsMenu editor={editor} />
                 {/* One editor serves every tab: a drawing asked for in one tab is dropped when another comes forward. */}
                 <DiagramMenu key={activeTab.id} editor={editor} title={title} place={diagramPlace} noun={chatNoun} />
                 <TidyDictation editor={editor} />
