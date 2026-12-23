@@ -103,7 +103,10 @@ export function coreExtensions({
     ColoredCell,
     TaskTable,
     AiTarget,
+    // Words in code can be given a text colour or a highlight (Text colour in the toolbar), and nothing else: bold,
+    // links and the rest stay out, so code stays as typed. A colour given wins over the syntax colours (editor.css).
     CodeBlockLowlight.extend({
+      marks: 'textStyle highlight',
       addNodeView() {
         return ReactNodeViewRenderer(CodeBlockView);
       },

@@ -280,6 +280,8 @@ Earlier versions kept the binder in `./data` inside the project. The first start
 
 Text pasted from another app (a dark-themed editor, a web page) comes in the page's own black, without its text or background colours; bold, links and lists stay. Give it a colour afterwards like any other text. Text copied from a Mewby page keeps its colours.
 
+Words in a code block can have a colour or a highlight too: select them and use **Text colour** in the toolbar (the T with a colour bar under it). The colour you give shows over the code's own syntax colours, and **Copy** still copies the plain code. Bold, italics and links stay out of code.
+
 Lists that touch are one list. Add to a numbered list however you like (type `1. ` on the line under it, paste items there, or use the toolbar) and the numbers carry on; bullet and checkbox lists join up the same way. To start a new list at 1, put a line of text between the two.
 
 A heading's link keeps working when you rename the heading or move it within the page, because it uses a short id saved with the heading the first time it's linked, not its words. If the heading is deleted, the link opens the page at the top and says so. A link to a heading on the same page keeps working in a copy of the page, and in a quick note after it's filed. If that heading is deleted, clicking the link just puts the cursor there, and its toolbar says the heading has gone.

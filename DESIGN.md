@@ -277,7 +277,7 @@ Cool ink neutrals on white, one blue for selection and action, and six saturated
 
 **Display Font:** Hanken Grotesk Variable (with ui-sans-serif, system-ui)
 **Body Font:** Hanken Grotesk Variable
-**Label/Mono Font:** JetBrains Mono Variable, for code blocks and inline code only
+**Label/Mono Font:** JetBrains Mono Variable, for code blocks and inline code only. Words in a code block take a text colour or a highlight from the toolbar like any text (no other marks); a text colour shows over the syntax colours, a highlight sits under them
 
 **Character:** a single warm grotesk at every size. The title and headings get their authority from weight (700–750) and tight negative tracking, not from a second face.
 

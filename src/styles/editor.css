@@ -1070,6 +1070,10 @@
 .hljs-strong {
   font-weight: 700;
 }
+/* A text colour given to words in code (core.ts lets it in) wins over the syntax colours under it. */
+.doc .code-block span[style*='color'] [class*='hljs-'] {
+  color: inherit;
+}
 
 /* ============ Slash menu + mention menu ============ */
 
