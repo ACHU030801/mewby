@@ -1477,12 +1477,28 @@ export function App() {
 
   // The cat hops when a note is filed or kept, and dozes while the binder isn't running.
   const [happy, setHappy] = useState(false);
+  // The menu's Actions (the whole panda's): a jump, as for a filed note, and a short huff, as at Skip.
+  const [jumps, setJumps] = useState(0);
+  useEffect(
+    () =>
+      bridge.onAct((act) => {
+        if (act === 'jump') setJumps((n) => n + 1);
+        else if (act === 'cross') setHuff(true);
+      }),
+    [],
+  );
   useEffect(() => {
     if (flash?.kind !== 'saved' && flash?.kind !== 'queued') return;
     setHappy(true);
     const t = setTimeout(() => setHappy(false), 1600);
     return () => clearTimeout(t);
   }, [flash]);
+  useEffect(() => {
+    if (!jumps) return;
+    setHappy(true);
+    const t = setTimeout(() => setHappy(false), 1600);
+    return () => clearTimeout(t);
+  }, [jumps]);
   const catMood: CatMood = happy ? 'happy' : cross ? 'angry' : nudging ? 'happy' : status && !status.online ? 'sleepy' : 'idle';
 
   const save = useCallback(async () => {

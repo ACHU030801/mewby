@@ -19,6 +19,7 @@ const ACT_EVERY: [number, number] = [24_000, 60_000];
 const HELLO_AFTER = 45_000;
 
 type Act = 'stroll' | 'hop' | 'smile' | 'look' | 'wave' | 'tilt' | 'hum';
+const ACTS: string[] = ['stroll', 'hop', 'smile', 'look', 'wave', 'tilt', 'hum'] satisfies Act[];
 /** What an act leaves on the svg while it lasts. */
 const ACTING = ['is-smile', 'is-hop', 'is-wave', 'is-tilt', 'is-hum'];
 type Rest = RefObject<{ x: number; y: number }>;
@@ -167,7 +168,8 @@ export function Cat({
  * the pointer coming over it wakes it with a stretch and a yawn. A mood comes first: cross, happy, or the binder away
  * (it sleeps) stops whatever it was doing, and if it's out on a stroll it hurries home. So does the pointer coming
  * over it mid-stroll: it stops and looks, and walks home once the pointer has gone. desktop/main.mjs moves the window
- * and says when it is walking; opening the note brings it home at once.
+ * and says when it is walking; opening the note brings it home at once. The bubble menu's Actions ask for any of it
+ * now, to try it out.
  */
 function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: CatMood, open: boolean, roam: boolean, rest: Rest) {
   const away = useRef(false); // off its spot, or on the way
@@ -177,6 +179,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
   const napFor = useRef(0);
   const sleptAt = useRef(0);
   const poked = useRef(Date.now()); // the last sign of someone about: the pointer over it, the note opened, a mood
+  const held = useRef(false); // a nap asked for from the menu: the pointer wakes it only once it has left and come back
   const was = useRef(mood);
 
   // Walking, while the desktop app moves the window: standing, the legs going, eyes on the way ahead.
@@ -195,6 +198,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     return () => {
       off();
       el.classList.remove('is-walking', 'is-walk-left', 'is-hurry', 'is-standing', 'is-asleep', 'is-waking', ...ACTING);
+      if (asleep.current) bridge.napping(false);
       asleep.current = false;
       away.current = false;
       busy.current = false;
@@ -238,14 +242,15 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       await pause(220);
       if (my === trip.current) sitDown();
     };
-    const stroll = async () => {
+    // Asked for from the menu, it goes even with strolls turned off.
+    const stroll = async (asked = false) => {
       const my = ++trip.current;
       busy.current = true;
       el.classList.add('is-standing');
       await pause(320);
       if (my !== trip.current) return;
       away.current = true;
-      const out = await bridge.stroll('away');
+      const out = await bridge.stroll(asked ? 'go' : 'away');
       if (my !== trip.current || !live) return;
       away.current = out.away;
       if (!out.away) {
@@ -268,12 +273,15 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       napFor.current = between(...NAP_FOR);
       el.classList.remove(...ACTING);
       el.classList.add('is-asleep');
+      bridge.napping(true);
     };
     const wake = (stretch: boolean) => {
       poked.current = Date.now();
+      held.current = false;
       if (!asleep.current) return;
       asleep.current = false;
       el.classList.remove('is-asleep');
+      bridge.napping(false);
       if (stretch) flash('is-waking', 1100);
     };
     const act = (name: Act) => {
@@ -348,12 +356,16 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       if (e.screenX === seen.x && e.screenY === seen.y) return;
       seen = { x: e.screenX, y: e.screenY };
       const r = el.getBoundingClientRect();
-      if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) return;
+      if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) {
+        held.current = false;
+        return;
+      }
       const quiet = Date.now() - poked.current;
       poked.current = Date.now();
       if (!idle) return;
-      if (asleep.current) wake(!calm());
-      else if (quiet > HELLO_AFTER && !busy.current && !away.current && !calm()) flash('is-wave', 1900);
+      if (asleep.current) {
+        if (!held.current) wake(!calm());
+      } else if (quiet > HELLO_AFTER && !busy.current && !away.current && !calm()) flash('is-wave', 1900);
       if (busy.current && away.current) {
         trip.current++;
         busy.current = false;
@@ -367,7 +379,38 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
         timers.add(t);
       }
     };
-    if (idle) window.addEventListener('mousemove', onMove);
+    // The pointer leaving the window has left it too.
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) held.current = false;
+    };
+    if (idle) {
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseout', onOut);
+    }
+
+    // The menu's Actions: one thing, now. Asleep, it wakes for it first; asked to nap while out on a stroll, it
+    // hurries home and naps there, and stays asleep (the pointer likely still over it from the menu) until the pointer
+    // has gone and come back. The jump and the cross face are moods, so App.tsx does those.
+    const ask = async (name: string) => {
+      poked.current = Date.now();
+      if (!idle) return;
+      if (name === 'nap') {
+        if (asleep.current) return wake(true);
+        if (busy.current || away.current) await goHome(true);
+        if (asleep.current) return;
+        sleep();
+        held.current = true;
+        return;
+      }
+      if (!ACTS.includes(name)) return;
+      if (asleep.current) {
+        wake(false);
+        await pause(450);
+      }
+      if (name !== 'stroll') act(name as Act);
+      else if (!busy.current && !away.current) void stroll(true);
+    };
+    const offAct = bridge.onAct((name) => void ask(name));
 
     // Its clock, while idle: something to do now and then, a nap after a quiet spell, and waking after it.
     if (idle) {
@@ -392,6 +435,8 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       live = false;
       timers.forEach(clearTimeout);
       window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseout', onOut);
+      offAct();
       el.classList.remove('is-waking', ...ACTING);
       if (busy.current) {
         trip.current++;

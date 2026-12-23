@@ -167,6 +167,18 @@ const COMPANIONS = [
 ];
 // The companions with a life of their own in the bubble (lively in floating/avatars.tsx): only they stroll.
 const WALKERS = new Set(['sitting-panda']);
+// What the menu's Actions ask of one, to try its life out (floating/Cat.tsx does them; floating/App.tsx the jump).
+const ACTIONS = [
+  ['hop', 'Hop'],
+  ['jump', 'Jump'],
+  ['smile', 'Grin'],
+  ['wave', 'Wave'],
+  ['tilt', 'Tilt Head'],
+  ['hum', 'Hum a Tune'],
+  ['look', 'Look About'],
+];
+// Whether it's napping (floating/Cat.tsx says), so Actions offers to wake it.
+let napping = false;
 
 // companion: which one lives in the bubble; companionDirty: chosen here but not yet saved to the binder.
 let state = { anchor: null, card: null, canvasCard: null, lastTargetId: null, targets: [], hidden: false, companion: 'cat', companionDirty: false };
@@ -561,6 +573,24 @@ function menuItems(held = null) {
         { label: 'Or pinch over the companion', enabled: false },
       ],
     },
+    ...(WALKERS.has(state.companion)
+      ? [
+          {
+            // Its life on request, to try: each does now what it would in its own time. A walk goes even with
+            // strolls turned off, and a nap lasts until the pointer comes back over it.
+            label: 'Actions',
+            enabled: !hidden && !open,
+            submenu: [
+              { label: 'Walk About', click: () => send('float:act', 'stroll') },
+              { label: napping ? 'Wake Up' : 'Nap', click: () => send('float:act', 'nap') },
+              { type: 'separator' },
+              ...ACTIONS.map(([act, label]) => ({ label, click: () => send('float:act', act) })),
+              { type: 'separator' },
+              { label: 'Get Cross', click: () => send('float:act', 'cross') },
+            ],
+          },
+        ]
+      : []),
     { type: 'separator' },
     { label: 'Quit Mewby', click: () => app.quit() },
   ];
@@ -692,6 +722,7 @@ async function refreshStatus() {
 function chooseCompanion(id) {
   if (id === state.companion) return;
   if (!WALKERS.has(id)) comeHome();
+  napping = false;
   state.companion = id;
   state.companionDirty = true;
   saveState();
@@ -1814,7 +1845,11 @@ ipcMain.handle('float:stroll', (event, to) => {
     return { ok: true, away: strollDx !== 0 };
   }
   if (to === 'home' || to === 'hurry') return walkTo(0, to === 'hurry');
-  if (to !== 'away' || state.stroll === false || !WALKERS.has(state.companion) || strollDx !== 0) return { ok: false, away: strollDx !== 0 };
+  // 'go' is a walk asked for from the menu's Actions, so it goes even with strolls turned off.
+  const asked = to === 'go';
+  if ((to !== 'away' && !asked) || (state.stroll === false && !asked) || !WALKERS.has(state.companion) || strollDx !== 0) {
+    return { ok: false, away: strollDx !== 0 };
+  }
   // A little way, toward whichever side has room (either, when both do).
   const want = bubble * (1.3 + Math.random() * 1.5);
   const room = strollRoom();
@@ -1963,6 +1998,34 @@ if (ISOLATED) {
   // And the habits: the look, and what the card is showing. Idle time and screen time are set with __mewbyIdle and
   // __mewbyActiveSince.
   globalThis.__mewbyHabits = { check: () => checkHabits(), current: () => habitNudge };
+}
+
+ipcMain.on('float:life', (event, asleep) => {
+  if (!fromWindow(event) || Boolean(asleep) === napping) return;
+  napping = Boolean(asleep);
+  updateTray();
+});
+
+// Tests reach the bubble's menu: its labels, and clicking an item by its path (['Actions', 'Nap']).
+if (ISOLATED) {
+  globalThis.__mewbyMenu = {
+    labels: (...path) => {
+      let items = menuItems();
+      for (const label of path) items = items.find((i) => i.label === label)?.submenu ?? [];
+      return items.map((i) => (i.type === 'separator' ? '-' : `${i.label}${i.enabled === false ? ' (off)' : ''}`));
+    },
+    click: (...path) => {
+      let items = menuItems();
+      let item = null;
+      for (const label of path) {
+        item = items.find((i) => i.label === label && i.enabled !== false);
+        if (!item) return false;
+        items = item.submenu ?? [];
+      }
+      item.click?.();
+      return true;
+    },
+  };
 }
 
 ipcMain.on('float:menu', (event, id, kind) => {

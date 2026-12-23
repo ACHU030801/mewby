@@ -224,12 +224,17 @@ export interface FloatBridge {
   onSulk(cb: (until: number) => void): () => void;
   sulkCurrent(): Promise<number>;
   /**
-   * A lively companion's stroll (floating/Cat.tsx): out a little way from its spot, back home (or hurrying back), or
-   * stopping where it is. The window moves; the answer comes when it stops.
+   * A lively companion's stroll (floating/Cat.tsx): out a little way from its spot ('go' when asked for from the
+   * menu, even with strolls turned off), back home (or hurrying back), or stopping where it is. The window moves; the
+   * answer comes when it stops.
    */
-  stroll(to: 'away' | 'home' | 'hurry' | 'stop'): Promise<StrollResult>;
+  stroll(to: 'away' | 'go' | 'home' | 'hurry' | 'stop'): Promise<StrollResult>;
   /** The window starts moving with the companion walking, or stops (null). */
   onWalk(cb: (walk: Walk | null) => void): () => void;
+  /** Something the menu's Actions asks a lively companion to do now: an act, 'nap' (or wake), 'jump' or 'cross'. */
+  onAct(cb: (act: string) => void): () => void;
+  /** Tells the desktop app whether the lively companion is napping, so the menu can offer to wake it. */
+  napping(asleep: boolean): void;
   /** A binder page's saved chats with Claude, the latest first: a page tab's chat is the page's own. */
   chats(pageId: string): Promise<ChatSummary[] | ChatProblem>;
   chat(id: string): Promise<SavedChat | ChatProblem>;
@@ -398,6 +403,8 @@ export function previewBridge(): FloatBridge {
     sulkCurrent: async () => 0,
     stroll: async () => ({ ok: false, away: false }),
     onWalk: () => () => {},
+    onAct: () => () => {},
+    napping: () => {},
     chats: async () => [],
     chat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.', gone: true }),
     saveChat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.' }),
