@@ -1,12 +1,13 @@
 import { EditorContent, Extension, useEditor, type Editor, type JSONContent } from '@tiptap/react';
 import { EditorState, Selection } from '@tiptap/pm/state';
-import { AlertCircle, BellRing, BookOpen, Check, ChevronDown, CloudOff, FileText, Loader2, MessageCircle, Mic, MoreHorizontal, Plus, Search, Shapes, X } from 'lucide-react';
+import { AlertCircle, BellRing, BookOpen, Check, ChevronDown, CloudOff, FileText, Loader2, MessageCircle, Mic, MoreHorizontal, PanelLeft, Plus, Search, Shapes, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ChatPanel } from '../src/components/ChatPanel';
 import { DiagramMenu, type DiagramPlace } from '../src/components/DiagramMenu';
 import { HabitArt } from '../src/components/HabitArt';
 import { TabGlyph } from '../src/components/Icons';
+import { CardSidebar, SIDEBAR_WIDTH } from './CardSidebar';
 import { setPopoverBoundary } from '../src/components/Popover';
 import { editorBus } from '../src/editor/bus';
 import { dictationPhase, finishDictation, languageName, provideDictation, useDictation } from '../src/editor/dictation';
@@ -299,6 +300,8 @@ export function App() {
   const remote = useRef(false);
   const lastFolder = useRef<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The sidebar of folders and pages (CardSidebar.tsx): shut until asked for, and the card grows to hold it.
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [menuX, setMenuX] = useState(14);
   /** The + button's menu: a new note or a new canvas. */
   const [addOpen, setAddOpen] = useState(false);
@@ -678,6 +681,12 @@ export function App() {
         return;
       }
       if (tabKeys(e, tabKeysRef.current)) return;
+      // ⌘\ opens and shuts the sidebar, as in the binder.
+      if (tabKeysRef.current.open && (IS_MAC ? e.metaKey : e.ctrlKey) && !e.altKey && e.key === '\\' && !e.defaultPrevented) {
+        e.preventDefault();
+        setSidebarOpen((was) => !was);
+        return;
+      }
       if (e.key !== 'Escape' || e.defaultPrevented || canvasTookKey.has(e)) return;
       escapeRef.current();
     };
@@ -819,6 +828,7 @@ export function App() {
   useEffect(() => setCanvasSync(null), [activeTab.id]);
   // The desktop app gives a canvas its own card size, bigger than a note's.
   useEffect(() => bridge.setMode(onCanvas ? 'canvas' : 'note'), [onCanvas]);
+  useEffect(() => bridge.sidebar(sidebarOpen ? SIDEBAR_WIDTH : 0), [sidebarOpen]);
   /** What the binder button and the More menu open: the page or canvas showing, else the binder itself. */
   const heldId = activeTab.kind === 'canvas' ? activeTab.canvasId : (openPage?.id ?? undefined);
   const heldKind = activeTab.kind === 'canvas' ? 'canvas' : 'page';
@@ -1631,7 +1641,7 @@ export function App() {
     const move = (ev: PointerEvent) => {
       if (!(ev.buttons & 1)) return;
       s.size = {
-        width: clamp(s.from.width + s.dx * (ev.screenX - s.x), MIN_CARD.width, s.max.width),
+        width: clamp(s.from.width + s.dx * (ev.screenX - s.x), Math.min(MIN_CARD.width + (sidebarOpen ? SIDEBAR_WIDTH : 0), s.max.width), s.max.width),
         height: clamp(s.from.height + s.dy * (ev.screenY - s.y), MIN_CARD.height, s.max.height),
       };
       if (!s.frame) {
@@ -1863,7 +1873,7 @@ export function App() {
           id="note-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeTab.id}`}
-          className="note-card"
+          className={`note-card${sidebarOpen ? ' has-sidebar' : ''}`}
           // The window is a floating panel: a click in it while another app is in front can place the cursor without
           // giving the window the keyboard, and then no cursor is drawn. A click anywhere on the card asks for it
           // (always: the page can believe it has focus while macOS hasn't given it; asking again costs nothing).
@@ -1884,7 +1894,19 @@ export function App() {
             addImages(files);
           }}
         >
+          {sidebarOpen && <CardSidebar targets={targets} currentId={target?.id ?? null} onOpen={pickTarget} />}
           <div className="note-head" inert={chatting || mewbyOpen} {...headDrag}>
+            <button
+              type="button"
+              className={`note-icon-btn note-sidebar-btn${sidebarOpen ? ' is-on' : ''}`}
+              aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+              title={`${sidebarOpen ? 'Close' : 'Open'} sidebar (${MOD}\\)`}
+              aria-expanded={sidebarOpen}
+              aria-controls="card-sidebar"
+              onClick={() => setSidebarOpen((was) => !was)}
+            >
+              <PanelLeft size={16} strokeWidth={1.9} />
+            </button>
             {activeTab.kind === 'canvas' ? (
               <input
                 className="note-canvas-title"

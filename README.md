@@ -86,6 +86,7 @@ Or, if the server is already running, start just the bubble with `npm run float`
 - **Closing:** press Esc or click the bubble. Esc closes a menu or the chat first, if one is open.
 - **Moving:** drag the bubble anywhere on the screen, including down beside the Dock (not under the menu bar). Near the top or left of the screen, the note opens downward or to the right.
 - **Resizing:** drag the note's edges or corner on the side away from the cat (with the cat bottom-right: the top edge, the left edge or the top-left corner). The size is remembered; **Reset Note Size** in the cat's menu puts it back.
+- **Sidebar:** click the panel button at the left end of the note's toolbar (or press ⌘\\) to open a sidebar of your binder's folders, pages and canvases, in the same order as the binder, with **Quick notes** first. Click a folder to fold it open or shut, or the arrow beside a page that holds pages. Click a page or canvas to open it in a tab (its tab comes forward if it's already open). What the tab in front holds is highlighted, and the folders above it open so you can see it. The sidebar starts closed. Opening it makes the note 220px wider, so your writing keeps its width, and closing it puts the note back to its size; it stays open or closed while Mewby runs. At the note's default width, the toolbar's **Open in binder** button moves into the **More** menu to make room.
 - **Companion size:** choose Small, Medium (the default), Large or Extra Large from **Companion Size** in the bubble's menu. For any size in between, pinch on the trackpad with the pointer over the companion: spread your fingers to make it bigger, pinch them together to make it smaller. It stays centred where it is, and the size is remembered.
 - **Menu:** right-click the bubble (or use the menu bar icon) to open the binder, choose your companion and its size (and whether the whole panda strolls), have the whole panda do something from **Actions**, **Chat with Mewby**, move the bubble back to the corner, reset the note size, hide or show it, or quit.
 - **Companion:** the bubble is Mewby, the cat, unless you choose someone else: a whole cat, Ginger (a blue-eyed ginger kitten), a rider (bearded, in his riding jacket), a dog, a princess, a snake, an owl, a fox, a bunny, a panda, a whole panda (sitting up, painted softly, with its legs, pink paw pads and a bamboo stalk), a penguin, a frog, a little dragon, a bear, a hamster, a unicorn or a robot. Choose from **Companion** in the bubble's menu, or click the cat at the top of the binder's sidebar. The binder and the bubble always show the same one, and each looks around, blinks and celebrates a saved note in its own way.
@@ -156,7 +157,6 @@ A canvas is a whiteboard that lives in the binder beside your pages, for flowcha
 - **Rules:** a canvas sits in a folder or under a page, like a page, but holds nothing itself. Star, rename, duplicate, move and trash it as you would a page. Canvases open in the binder and in the quick note (see **Folder, page or canvas** above).
 - **Fonts:** the canvas fonts come with the binder and the quick note, so canvases work offline. Chinese text uses a large font Excalidraw downloads from its CDN the first time it's needed.
 
-## Reminders
 ## Workbooks
 
 A workbook is a spreadsheet that lives in the binder beside your pages and canvases, for budgets, lists, trackers and anything you'd add up.
@@ -175,6 +175,7 @@ A workbook is a spreadsheet that lives in the binder beside your pages and canva
 - **Search:** sheet names and what you typed into cells (not formulas) show up in search.
 - **Rules:** a workbook sits in a folder or under a page and holds nothing itself. Star, rename, duplicate, move and trash it as you would a page. Workbooks open in the binder only, not in the quick note (yet).
 
+## Reminders
 
 Put a reminder on any line of a page or quick note, and Mewby nudges you about that line at the time you pick.
 
@@ -263,8 +264,8 @@ The Mewby plugin for Claude Code (`plugins/mewby`) lets Claude put documents int
 On a Mac, the binder lives in `~/Library/Application Support/Mewby/Binder`. The Mac app, `npm start` and `npm run dev` all use the same binder:
 - `notes.db`: a SQLite file with all folders, pages, canvases, workbooks and the trash, your reminders, your habits (with what you told the Habits page about your day, what you turned down, and a log of each nudge and tick), your chats with Claude about each page (with the sources each one uses), your Context sources, and your settings (the companion you chose). A Context source's key or connection string is kept here too, on this Mac only, in plain text (not in the Keychain, yet), so use read-only credentials.
 - `notes-before-canvases.db`: a copy of `notes.db` from just before canvases were added to it (once, the first start with canvases). Delete it once you're happy everything is there.
-- `uploads/`: pasted and dropped images.
 - `notes-before-workbooks.db`: the same kind of copy, from just before workbooks were added (once, the first start with workbooks).
+- `uploads/`: pasted and dropped images.
 - `context/repos/`: the repositories Mewby cloned for Context. Removing a source deletes its copy.
 
 Mewby used to be called Tabs. The first time Mewby starts, it moves `~/Library/Application Support/Tabs` to `~/Library/Application Support/Mewby` in one piece, so your notes, the quick note's tabs and the dictation models all come along. `npm run app:install` also moves the old Tabs app to the Trash.
@@ -294,8 +295,8 @@ Earlier versions kept the binder in `./data` inside the project. The first start
 | Rename in the tree | Double-click the item, or press F2 |
 | Move pages and folders | Drag them in the sidebar |
 | New canvas (whiteboard) | **New canvas** in the sidebar; see Canvases above |
-| Images | Paste or drop them into a page; drag a corner to resize |
 | New workbook (spreadsheet) | **New workbook** in the sidebar; see Workbooks above |
+| Images | Paste or drop them into a page; drag a corner to resize |
 | Dictate (any language, written in English) | Click the mic in the toolbar, or type `/dictate`. Click it again to finish; Esc throws the recording away. See Dictation below |
 | Ask Claude | Type `/ask` or press ⌘J. With text selected, ⌘J offers writing help. `/summarize`, `/action items` and `/diagram` work on the whole note. See Ask Claude below |
 | Chat with Claude about the page | The speech-bubble button at the top right (in the quick note, in the note's header), or type `/chat` |

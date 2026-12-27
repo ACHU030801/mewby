@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('tabsFloat', {
     ipcRenderer.invoke('float:canvas-new', typeof folderId === 'string' ? folderId : null, typeof title === 'string' ? title : ''),
   canvasImage: (src) => ipcRenderer.invoke('float:canvas-image', String(src)),
   setMode: (mode) => ipcRenderer.send('float:mode', mode === 'canvas' ? 'canvas' : 'note'),
+  sidebar: (width) => ipcRenderer.send('float:sidebar', Number(width) || 0),
   chooseTarget: (id) => ipcRenderer.send('float:target', String(id)),
   speech: () => ipcRenderer.invoke('float:speech'),
   transcribe: (wav, draft) => ipcRenderer.invoke('float:transcribe', wav ?? null, draft === true),

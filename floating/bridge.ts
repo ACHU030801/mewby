@@ -204,6 +204,8 @@ export interface FloatBridge {
   canvasImage(src: string): Promise<{ type: string; data: ArrayBuffer } | PageProblem>;
   /** Tells the desktop app whether a canvas is showing, which has a card size of its own. */
   setMode(mode: 'note' | 'canvas'): void;
+  /** The card's sidebar opened (its width) or closed (0): the card grows or shrinks by that much. */
+  sidebar(width: number): void;
   /** Remembers the folder or page picked on the tab, for the next time the card opens. */
   chooseTarget(id: string): void;
   /** Lets go of kept images that no note uses any more; `keep` lists the ones still in the card. */
@@ -316,6 +318,8 @@ export function previewBridge(): FloatBridge {
     ...sized(Number(params.get('bubble') ?? DEFAULT_BUBBLE)),
   };
   layout.max = room();
+  // As in desktop/main.mjs, the card grows by the sidebar's width while it is open.
+  let sideWidth = 0;
   const status: FloatStatus = {
     online: params.get('offline') !== '1',
     pending: Number(params.get('pending') ?? 0),
@@ -324,6 +328,7 @@ export function previewBridge(): FloatBridge {
       { kind: 'folder', id: 'f1', title: 'Getting started', color: 'cobalt', depth: 0, icon: null, path: '', updatedAt: 0 },
       { kind: 'folder', id: 'f2', title: 'Projects', color: 'tomato', depth: 0, icon: null, path: '', updatedAt: 0 },
       { kind: 'page', id: 'p1', title: 'Launch plan', color: 'tomato', depth: 1, icon: null, path: 'Projects', updatedAt: 3 },
+      { kind: 'page', id: 'p5', title: 'Timeline', color: 'tomato', depth: 2, icon: null, path: 'Projects / Launch plan', updatedAt: 0 },
       { kind: 'folder', id: 'f3', title: 'Journal', color: 'jade', depth: 0, icon: null, path: '', updatedAt: 0 },
       { kind: 'page', id: 'p3', title: 'Weekly review', color: 'jade', depth: 1, icon: '🗓️', path: 'Journal', updatedAt: 1 },
       { kind: 'folder', id: 'f4', title: 'Ideas', color: 'plum', depth: 0, icon: null, path: '', updatedAt: 0 },
@@ -387,6 +392,12 @@ export function previewBridge(): FloatBridge {
     },
     canvasImage: async () => ({ error: 'Pictures on canvases show in the Mewby app, not in this preview.' }),
     setMode: () => {},
+    sidebar: (width) => {
+      const card = { ...layout.card, width: Math.min(room().width, layout.card.width - sideWidth + width) };
+      sideWidth = width;
+      layout = { ...layout, card };
+      listeners.layout.forEach((cb) => cb(layout));
+    },
     chooseTarget: () => {},
     save: async (note) =>
       status.online

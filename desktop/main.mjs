@@ -185,6 +185,9 @@ let napping = false;
 let state = { anchor: null, card: null, canvasCard: null, lastTargetId: null, targets: [], hidden: false, companion: 'cat', companionDirty: false };
 /** What the card's showing tab holds: a canvas has a size of its own, bigger than a note's. */
 let cardMode = 'note';
+/** The card's sidebar, when open: the card grows by its width, and the size kept for the card never includes it. */
+let sidebar = 0;
+const MAX_SIDEBAR = 400;
 let queue = [];
 let online = false;
 let open = false;
@@ -272,7 +275,7 @@ function boundsFor(isOpen, { expand = false } = {}) {
   };
   const want = savedCard();
   const card = {
-    width: Math.round(Math.max(MIN_CARD.width, Math.min(want.width, max.width))),
+    width: Math.round(Math.max(MIN_CARD.width, Math.min(want.width + sidebar, max.width))),
     height: Math.round(Math.max(MIN_CARD.height, Math.min(want.height, max.height))),
   };
   geometry = { card, max };
@@ -1536,7 +1539,7 @@ ipcMain.on('float:resize', (event, phase, size) => {
     const { max } = geometry;
     if (size && Number.isFinite(size.width) && Number.isFinite(size.height)) {
       state[cardMode === 'canvas' ? 'canvasCard' : 'card'] = {
-        width: Math.round(Math.max(MIN_CARD.width, Math.min(size.width, max.width))),
+        width: Math.round(Math.max(MIN_CARD.width, Math.min(size.width, max.width) - sidebar)),
         height: Math.round(Math.max(MIN_CARD.height, Math.min(size.height, max.height))),
       };
       saveState();
@@ -1578,6 +1581,18 @@ ipcMain.on('float:mode', (event, mode) => {
   const next = mode === 'canvas' ? 'canvas' : 'note';
   if (next === cardMode) return;
   cardMode = next;
+  if (!open || resizing) return;
+  win.setBounds(boundsFor(true));
+  send('float:layout', layout());
+});
+
+// The card's sidebar opened (its width) or closed (0): the card grows or shrinks by it, on the side away from the
+// bubble, so the note stays where it was.
+ipcMain.on('float:sidebar', (event, width) => {
+  if (!fromWindow(event)) return;
+  const next = Number.isFinite(width) ? Math.round(Math.min(MAX_SIDEBAR, Math.max(0, width))) : 0;
+  if (next === sidebar) return;
+  sidebar = next;
   if (!open || resizing) return;
   win.setBounds(boundsFor(true));
   send('float:layout', layout());

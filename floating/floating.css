@@ -1356,10 +1356,10 @@ button:disabled {
   cursor: grab;
   container: note-head / inline-size;
 }
-/* Bold, italic, More, colour, Dictate and + need 237px; beside the chat, binder and more buttons (98px with their
-   gaps) that's 335px of the head's room, a 351px card. Below 340px (a 356px card), keeping a little in hand, the
-   binder button folds away; the More menu opens the binder, or the page, instead. */
-@container note-head (width < 340px) {
+/* Bold, italic, More, colour, Dictate and + need 237px; beside the sidebar, chat, binder and more buttons (130px with
+   their gaps) that's 367px of the head's room, a 383px card. Below 372px (a 388px card, so the default 380px one too),
+   keeping a little in hand, the binder button folds away; the More menu opens the binder, or the page, instead. */
+@container note-head (width < 372px) {
   .note-head:has(.note-chat-btn) .note-binder-btn {
     display: none;
   }
@@ -1434,6 +1434,154 @@ button:disabled {
 .note-icon-btn:hover {
   background: var(--hover);
   color: var(--ink);
+}
+
+/* The sidebar (CardSidebar.tsx): the binder's folders, pages and canvases down the card's left side, opened and shut
+   from the panel button at the head's start or ⌘\. Shut by default. Open, the card grows by its 220px (SIDEBAR_WIDTH;
+   desktop/main.mjs widens the window on the side away from the bubble), so the note keeps its width. White with a
+   hairline, as the binder's sidebar is; rows as its tree's, the tab showing marked in the accent's soft wash. */
+.note-sidebar-btn.is-on {
+  background: var(--hover);
+  color: var(--ink);
+}
+.note-card.has-sidebar {
+  padding-left: 220px;
+}
+.card-sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  background: var(--nav);
+  color: var(--ink-2);
+}
+.card-sidebar-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  margin: 0;
+  padding: 6px 16px 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.card-sidebar-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 6px 10px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.card-sidebar-empty {
+  margin: 0;
+  padding: 2px 16px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cs-row {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding-left: calc(var(--depth, 0) * 14px);
+  border-radius: var(--r-sm);
+  transition:
+    background 120ms,
+    color 120ms;
+}
+.cs-row:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.cs-row.is-current {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.cs-caret {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 24px;
+  border-radius: var(--r-xs);
+  color: var(--ink-faint);
+}
+.cs-caret svg {
+  transition: transform 180ms var(--ease-out);
+}
+.cs-caret.is-open svg {
+  transform: rotate(90deg);
+}
+.cs-row.is-folder .cs-caret,
+button.cs-caret {
+  cursor: pointer;
+}
+button.cs-caret:hover {
+  background: var(--pressed);
+  color: var(--ink);
+}
+.cs-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 8px 0 2px;
+  border-radius: var(--r-sm);
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+}
+.cs-main:focus-visible,
+button.cs-caret:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.cs-glyph {
+  flex: none;
+  color: var(--ink-muted);
+}
+.cs-row.is-current .cs-glyph {
+  color: currentColor;
+}
+.cs-emoji {
+  flex: none;
+  width: 15px;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+}
+.cs-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A chat over the note covers the note, not the sidebar beside it. */
+.note-card.has-sidebar .chat-panel.is-card {
+  left: 220px;
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-sidebar-list {
+    animation: cs-in 200ms var(--ease-out) both;
+  }
+  @keyframes cs-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
 }
 
 /* Chrome steps back while you type and returns as soon as the pointer moves, as in the binder. */
