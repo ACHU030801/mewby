@@ -17,6 +17,14 @@ const NAP_AFTER = 12 * 60_000;
 const NAP_FOR: [number, number] = [6 * 60_000, 10 * 60_000];
 const ACT_EVERY: [number, number] = [24_000, 60_000];
 const HELLO_AFTER = 45_000;
+// The pointer coming over it gets a smile that stays while the pointer does, and one of these, at most this often.
+const GREETINGS: Act[] = ['wave', 'hop', 'tilt', 'wave', 'hum'];
+const GREET_REST = 6_000;
+// A press on the bubble moving this far (App.tsx's own threshold) is a drag; less is a click.
+const DRAG_FROM = 4;
+// Carried faster than this (px per ms, smoothed) it hurries, until it slows under the second.
+const HURRY_OVER = 0.7;
+const HURRY_UNDER = 0.45;
 
 // The happy dance is only ever asked for, from the menu's Actions; the others it also does in its own time.
 type Act = 'stroll' | 'hop' | 'smile' | 'look' | 'wave' | 'tilt' | 'hum' | 'dance';
@@ -95,7 +103,7 @@ export function Cat({
     let frame = 0;
     let settle = 0;
     const onMove = (e: MouseEvent) => {
-      if (frame) return;
+      if (frame || el.dataset.carried) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
         const box = el.getBoundingClientRect();
@@ -182,12 +190,17 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
   const poked = useRef(Date.now()); // the last sign of someone about: the pointer over it, the note opened, a mood
   const held = useRef(false); // a nap asked for from the menu: the pointer wakes it only once it has left and come back
   const was = useRef(mood);
+  const dragging = useRef(false); // being carried by a drag on the bubble
+  // The press on the bubble that may become a drag: where the pointer was last, which way it faces, its pace.
+  const carry = useRef<{ id: number; x: number; y: number; t: number; facing: 'left' | 'right'; turn: number; speed: number } | null>(null);
 
   // Walking, while the desktop app moves the window: standing, the legs going, eyes on the way ahead.
   useEffect(() => {
     const el = ref.current;
     if (!el || !lively) return;
     const off = bridge.onWalk((w) => {
+      // Carried, it walks under the pointer; a drag starting stops any stroll (desktop/main.mjs), which says so here.
+      if (dragging.current) return;
       el.classList.toggle('is-walking', Boolean(w));
       el.classList.toggle('is-walk-left', w?.dir === 'left');
       el.classList.toggle('is-hurry', Boolean(w?.hurry));
@@ -212,6 +225,8 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     if (!el || !lively) return;
     const timers = new Set<number>();
     let live = true;
+    let over = false; // the pointer over the companion
+    let greeted = 0;
     const later = (ms: number, fn: () => void) => {
       const t = window.setTimeout(() => {
         timers.delete(t);
@@ -220,14 +235,16 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       timers.add(t);
     };
     const pause = (ms: number) => new Promise<void>((resolve) => later(ms, resolve));
+    // A smile stays on while the pointer is over it.
     const flash = (cls: string, ms: number) => {
       el.classList.add(cls);
-      later(ms, () => el.classList.remove(cls));
+      later(ms, () => (cls !== 'is-smile' || !over) && el.classList.remove(cls));
     };
     const settle = () => setLook(el, rest.current.x, rest.current.y);
     poked.current = Date.now();
 
     const sitDown = () => {
+      if (dragging.current) return;
       el.classList.remove('is-standing');
       settle();
     };
@@ -319,7 +336,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       Object.assign(window, {
         __mewbyLife: {
           act: (name: Act | 'nap' | 'wake') => (name === 'nap' ? sleep() : name === 'wake' ? wake(true) : act(name)),
-          state: () => ({ away: away.current, asleep: asleep.current, busy: busy.current, mood, open, classes: el.getAttribute('class') }),
+          state: () => ({ away: away.current, asleep: asleep.current, busy: busy.current, carried: dragging.current, mood, open, classes: el.getAttribute('class') }),
           // As if nobody had been about for this long.
           quiet: (ms: number) => void (poked.current = Date.now() - ms),
         },
@@ -352,22 +369,45 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     // look, and heads home once left alone. Only
     // the pointer moving, over the companion itself, counts: a window walking under a still pointer brings mouse
     // moves too, and so does the pointer crossing the window's see-through margin.
+    // The pointer coming over it, awake: a smile that stays while the pointer does, and now and then something to
+    // show for it (a wave hello after a quiet spell; otherwise a wave, a hop, a tilt of the head or a hum).
+    const greet = (quiet: number) => {
+      el.classList.add('is-smile');
+      if (calm() || busy.current || away.current) return;
+      const now = Date.now();
+      if (quiet <= HELLO_AFTER && now - greeted < GREET_REST) return;
+      greeted = now;
+      act(quiet > HELLO_AFTER ? 'wave' : GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
+    };
+    const leave = () => {
+      if (!over) return;
+      over = false;
+      later(300, () => !over && el.classList.remove('is-smile'));
+    };
     const homeTimer: number[] = [];
     let seen = { x: NaN, y: NaN };
     const onMove = (e: MouseEvent) => {
       if (e.screenX === seen.x && e.screenY === seen.y) return;
       seen = { x: e.screenX, y: e.screenY };
+      if (dragging.current) return;
       const r = el.getBoundingClientRect();
       if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) {
         held.current = false;
+        leave();
         return;
       }
       const quiet = Date.now() - poked.current;
       poked.current = Date.now();
       if (!idle) return;
+      const entering = !over;
+      over = true;
       if (asleep.current) {
-        if (!held.current) wake(!calm());
-      } else if (quiet > HELLO_AFTER && !busy.current && !away.current && !calm()) flash('is-wave', 1900);
+        if (!held.current) {
+          wake(!calm());
+          // Up after its stretch, it smiles at whoever woke it.
+          later(calm() ? 0 : 1100, () => over && !asleep.current && el.classList.add('is-smile'));
+        }
+      } else if (entering) greet(quiet);
       if (busy.current && away.current) {
         trip.current++;
         busy.current = false;
@@ -383,11 +423,105 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     };
     // The pointer leaving the window has left it too.
     const onOut = (e: MouseEvent) => {
-      if (!e.relatedTarget) held.current = false;
+      if (e.relatedTarget) return;
+      held.current = false;
+      leave();
     };
     if (idle) {
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseout', onOut);
+    }
+
+    // Carried by a drag on the bubble (App.tsx moves the window under the pointer), it stands and walks along: facing
+    // the way it's carried, turning only for a real move the other way, hurrying when carried fast and standing
+    // while held still. Put down, where it was left is its spot (desktop/main.mjs), and it sits with a smile. A stroll
+    // under way gives up; a napper wakes; cross, it walks cross. Asleep with the binder away, or with the card open,
+    // the drag just moves it.
+    const bubble = el.closest('.bubble');
+    const carrying = Boolean(bubble) && !open && mood !== 'sleepy';
+    let still = 0;
+    const putDown = () => {
+      clearTimeout(still);
+      carry.current = null;
+      if (!dragging.current) return;
+      dragging.current = false;
+      delete el.dataset.carried;
+      el.classList.remove('is-walking', 'is-hurry');
+      // The pointer is still over it: no greeting for that, the smile is its greeting.
+      over = true;
+      greeted = Date.now();
+      later(240, () => {
+        if (dragging.current) return;
+        sitDown();
+        if (idle) flash('is-smile', 1500);
+      });
+    };
+    const pickUp = () => {
+      dragging.current = true;
+      el.dataset.carried = '1';
+      poked.current = Date.now();
+      trip.current++;
+      busy.current = false;
+      away.current = false;
+      for (const t of homeTimer) clearTimeout(t);
+      homeTimer.length = 0;
+      wake(false);
+      el.classList.remove(...ACTING, 'is-waking');
+      el.classList.add('is-standing');
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 || !bubble?.contains(e.target as Node)) return;
+      const facing = el.classList.contains('is-walk-left') ? 'left' : 'right';
+      carry.current = { id: e.pointerId, x: e.screenX, y: e.screenY, t: e.timeStamp, facing, turn: 0, speed: 0 };
+    };
+    const onCarry = (e: PointerEvent) => {
+      const c = carry.current;
+      if (!c || e.pointerId !== c.id) return;
+      if (!dragging.current) {
+        if (Math.hypot(e.screenX - c.x, e.screenY - c.y) < DRAG_FROM) return;
+        pickUp();
+      }
+      const dx = e.screenX - c.x;
+      const dy = e.screenY - c.y;
+      const dt = Math.max(8, e.timeStamp - c.t);
+      c.x = e.screenX;
+      c.y = e.screenY;
+      c.t = e.timeStamp;
+      if (!dx && !dy) return;
+      const ahead = c.facing === 'left' ? -1 : 1;
+      c.turn = Math.sign(dx) === -ahead ? c.turn + dx : 0;
+      if (Math.abs(c.turn) > 12) {
+        c.facing = c.turn < 0 ? 'left' : 'right';
+        c.turn = 0;
+      }
+      c.speed = c.speed * 0.75 + (Math.hypot(dx, dy) / dt) * 0.25;
+      if (calm()) return;
+      el.classList.add('is-walking');
+      el.classList.toggle('is-walk-left', c.facing === 'left');
+      el.classList.toggle('is-hurry', c.speed > (el.classList.contains('is-hurry') ? HURRY_UNDER : HURRY_OVER));
+      setLook(el, c.facing === 'left' ? -1 : 1, Math.max(-0.5, Math.min(0.5, dy / 12)));
+      clearTimeout(still);
+      still = window.setTimeout(() => {
+        el.classList.remove('is-walking', 'is-hurry');
+        if (carry.current) carry.current.speed = 0;
+      }, 180);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (carry.current && e.pointerId === carry.current.id) putDown();
+    };
+    const onBlur = () => putDown();
+    if (carrying) {
+      window.addEventListener('pointerdown', onDown, true);
+      window.addEventListener('pointermove', onCarry, true);
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('pointercancel', onUp, true);
+      window.addEventListener('blur', onBlur);
+    } else if (dragging.current || carry.current) {
+      // The card opened, or the binder went away, mid-drag: it stops walking where it is.
+      carry.current = null;
+      dragging.current = false;
+      delete el.dataset.carried;
+      el.classList.remove('is-walking', 'is-hurry');
     }
 
     // The menu's Actions: one thing, now. Asleep, it wakes for it first; asked to nap while out on a stroll, it
@@ -436,8 +570,14 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
     return () => {
       live = false;
       timers.forEach(clearTimeout);
+      clearTimeout(still);
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseout', onOut);
+      window.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('pointermove', onCarry, true);
+      window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onUp, true);
+      window.removeEventListener('blur', onBlur);
       offAct();
       el.classList.remove('is-waking', ...ACTING);
       if (busy.current) {
