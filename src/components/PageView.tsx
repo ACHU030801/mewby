@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Copy,
   FileText,
+  History,
   Link as LinkIcon,
   ListChecks,
   Loader2,
@@ -34,6 +35,9 @@ import { AskAiMenu } from '../editor/AskAi';
 import { CommentsMenu } from '../editor/Comments';
 import { aiAvailable, useAiAvailable } from '../editor/ai';
 import { ChatPanel } from './ChatPanel';
+import { HistoryPanel, VersionView } from './PageHistory';
+import type { PageVersion } from '../lib/history';
+import { sayWhen } from '../lib/when';
 import { binderChats } from '../lib/chats';
 import type { Source } from '../lib/context';
 import { DiagramMenu, type DiagramPlace } from './DiagramMenu';
@@ -146,9 +150,11 @@ const isPage = (value: unknown): value is FullNode =>
 /**
  * Saves edits a moment after they are made. The page can be open in the quick note too, so content saves carry the
  * version they were edited from. When the page changed there since, the server refuses the save with the newer
- * page; `onNewer` brings that into the editor and returns the combined content, which is saved instead.
+ * page; `onNewer` brings that into the editor and returns the combined content, which is saved instead. `clash`
+ * says both changed the same lines, where the edits here win: that save asks the server to keep what the page said
+ * there in its history (see server/history.ts), so the other window's words can be brought back.
  */
-function useAutosave(start: FullNode, onNewer: (base: JSONContent | null, newer: FullNode) => JSONContent | null) {
+function useAutosave(start: FullNode, onNewer: (base: JSONContent | null, newer: FullNode) => { content: JSONContent; clash: boolean } | null) {
   const id = start.id;
   const setSaveState = useStore((s) => s.setSaveState);
   const patchLocal = useStore((s) => s.patchLocal);
@@ -178,8 +184,9 @@ function useAutosave(start: FullNode, onNewer: (base: JSONContent | null, newer:
       setSaveState('saving');
       const content = body.content as JSONContent | undefined;
       try {
-        // A save as the page closes gets no chance to bring changes in, so it goes without the version and wins.
-        const saved = await api.update(id, content && !keepalive ? { ...body, baseVersion: version.current } : body, { keepalive });
+        // A save as the page closes gets no chance to bring changes in, so it is forced and wins; the server keeps
+        // what it replaced in the page's history when that was something this editor hadn't seen.
+        const saved = await api.update(id, content ? { ...body, baseVersion: version.current, ...(keepalive ? { force: true } : {}) } : body, { keepalive });
         attempts.current = 0;
         if (content) {
           version.current = saved.version;
@@ -199,7 +206,8 @@ function useAutosave(start: FullNode, onNewer: (base: JSONContent | null, newer:
           const merged = newer.current(base.current, theirs);
           version.current = theirs.version;
           base.current = theirs.content;
-          pending.current = { ...body, ...pending.current, ...(merged ? { content: merged } : {}) };
+          pending.current = { ...body, ...pending.current, ...(merged ? { content: merged.content } : {}) };
+          if (merged?.clash && !pending.current.keepBefore) pending.current.keepBefore = true;
           timer.current = window.setTimeout(() => flush(), 0);
           return;
         }
@@ -238,6 +246,14 @@ function useAutosave(start: FullNode, onNewer: (base: JSONContent | null, newer:
   }, [flush]);
 
   const busy = useCallback(() => inflight.current || Object.keys(pending.current).length > 0, []);
+  /** Resolves once nothing here waits to be saved, or after a few seconds of trying (the server may be away). */
+  const settle = useCallback(async () => {
+    const until = Date.now() + 4000;
+    while (busy() && Date.now() < until) {
+      if (!inflight.current) void flush();
+      await new Promise((done) => window.setTimeout(done, 60));
+    }
+  }, [busy, flush]);
   const contentPending = useCallback(() => pending.current.content !== undefined, []);
 
   /**
@@ -264,7 +280,7 @@ function useAutosave(start: FullNode, onNewer: (base: JSONContent | null, newer:
   }, []);
   const baseContent = useCallback(() => base.current, []);
 
-  return { schedule, flush, contentPending, fetchNewer, adopt, baseContent };
+  return { schedule, flush, settle, contentPending, fetchNewer, adopt, baseContent };
 }
 
 /* ---------------- editor ---------------- */
@@ -297,19 +313,19 @@ function PageEditor({ node, heading }: { node: FullNode; heading?: string }) {
   );
   // Set while changes made in the quick note are brought into the editor; they are saved already.
   const remote = useRef(false);
-  const applyRemote = (change: () => void) => {
+  const applyRemote = <T,>(change: () => T): T => {
     remote.current = true;
     try {
-      change();
+      return change();
     } finally {
       remote.current = false;
     }
   };
-  const { schedule, contentPending, fetchNewer, adopt, baseContent } = useAutosave(node, (base, newer) => {
+  const { schedule, settle, contentPending, fetchNewer, adopt, baseContent } = useAutosave(node, (base, newer) => {
     const e = editorRef.current;
     if (!e || e.isDestroyed) return null;
-    applyRemote(() => mergeIntoEditor(e, base, newer.content));
-    return e.getJSON();
+    const how = applyRemote(() => mergeIntoEditor(e, base, newer.content));
+    return { content: e.getJSON(), clash: how === 'conflict' };
   });
 
   const [title, setTitle] = useState(node.title);
@@ -324,6 +340,28 @@ function PageEditor({ node, heading }: { node: FullNode; heading?: string }) {
     setChatOpen(open);
     localStorage.setItem(CHAT_KEY, open ? '1' : '0');
   };
+
+  // Page history (PageHistory.tsx): its list takes the chat's place beside the page, and a version picked from it
+  // shows in the page's place. The page being written stays underneath, hidden, just as it was.
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [viewing, setViewing] = useState<PageVersion | null>(null);
+  const [restoring, setRestoring] = useState(false);
+  // In a narrow window the list lies over the page, so it is put away while a version is read.
+  const [listDown, setListDown] = useState(false);
+  const chromeRef = useRef<HTMLDivElement>(null);
+  const closeHistory = () => {
+    setHistoryOpen(false);
+    setViewing(null);
+    setListDown(false);
+    requestAnimationFrame(() => {
+      const e = editorRef.current;
+      if (document.activeElement === document.body && e && !e.isDestroyed) e.view.dom.focus({ preventScroll: true });
+    });
+  };
+  // The toolbar works on the page being written, which isn't showing while a version is.
+  useEffect(() => {
+    chromeRef.current?.querySelector('.toolbar')?.toggleAttribute('inert', !!viewing);
+  }, [viewing]);
 
   useEffect(() => setSaveState('idle'), [setSaveState]);
 
@@ -438,27 +476,86 @@ function PageEditor({ node, heading }: { node: FullNode; heading?: string }) {
     schedule({ fullWidth: next }, 0);
   };
 
+  /**
+   * Brings a version back: its content takes the page's place as one edit (so ⌘Z undoes it too), and its title
+   * comes with it. The save asks the server to keep the page as it was just now, so nothing is lost by restoring.
+   */
+  const restore = async (version: PageVersion) => {
+    const e = editorRef.current;
+    if (!e || e.isDestroyed || restoring) return;
+    setRestoring(true);
+    try {
+      // What was still on its way to the server gets there first, so the copy kept is the page as it was just now.
+      await settle();
+      if (e.isDestroyed) return;
+      const was = { content: e.getJSON(), title: titleRef.current };
+      e.commands.setContent(version.content ?? '', { emitUpdate: true });
+      schedule({ keepBefore: 'restore' }, 0);
+      if (version.title !== was.title) onTitle(version.title);
+      setViewing(null);
+      setListDown(false);
+      toast({
+        message: `Restored the page as it was ${sayWhen(version.at)}.`,
+        action: {
+          label: 'Undo',
+          run: () => {
+            if (e.isDestroyed) return;
+            e.commands.setContent(was.content, { emitUpdate: true });
+            if (titleRef.current !== was.title) onTitle(was.title);
+          },
+        },
+      });
+    } finally {
+      setRestoring(false);
+    }
+  };
+
   const color = colorOf(tree, node.id);
   const path = ancestors(tree, node.id);
   const children = childrenOf(tree, node.id);
 
   return (
-    <div className={`page-shell tab-${color}${fullWidth ? ' is-full' : ''}`} style={{ ['--tab' as string]: `var(--tab-${color})` }}>
-      <div className="chrome">
+    <div className={`page-shell tab-${color}${fullWidth ? ' is-full' : ''}${viewing ? ' is-past' : ''}`} style={{ ['--tab' as string]: `var(--tab-${color})` }}>
+      <div className="chrome" ref={chromeRef}>
         <div className="toolbar-row">
           {editor && <Toolbar editor={editor} />}
           <PageActions
             nodeId={node.id}
             fullWidth={fullWidth}
             onToggleWidth={toggleWidth}
-            chat={canChat ? { open: chatOpen, toggle: () => toggleChat(!chatOpen) } : null}
+            chat={
+              canChat
+                ? {
+                    open: chatOpen && !historyOpen,
+                    // The chat and the history share the place beside the page: opening one puts the other away.
+                    toggle: () => {
+                      if (historyOpen) closeHistory();
+                      toggleChat(historyOpen ? true : !chatOpen);
+                    },
+                  }
+                : null
+            }
+            history={{ open: historyOpen, toggle: () => (historyOpen ? closeHistory() : setHistoryOpen(true)) }}
           />
         </div>
       </div>
 
       <div className="page-body">
       <div className="desk-frame">
-      <div className="desk" ref={deskRef}>
+      {viewing && (
+        <VersionView
+          pageId={node.id}
+          version={viewing}
+          restoring={restoring}
+          onRestore={() => void restore(viewing)}
+          onBack={() => {
+            setViewing(null);
+            setListDown(false);
+          }}
+          onList={() => setListDown(false)}
+        />
+      )}
+      <div className="desk" ref={deskRef} hidden={!!viewing}>
         <div className="sheet-wrap">
           <article className="sheet">
             <header className="page-head">
@@ -501,7 +598,20 @@ function PageEditor({ node, heading }: { node: FullNode; heading?: string }) {
         {editor && <Outline editor={editor} desk={deskRef} />}
       </div>
       </div>
-        {editor && canChat && chatOpen && (
+        {historyOpen && (
+          <HistoryPanel
+            pageId={node.id}
+            title={title}
+            viewing={viewing}
+            onView={(version) => {
+              setViewing(version);
+              setListDown(!!version);
+            }}
+            onClose={closeHistory}
+            down={listDown}
+          />
+        )}
+        {editor && canChat && chatOpen && !historyOpen && (
           <ChatPanel
             key={node.id}
             editor={editor}
@@ -656,11 +766,13 @@ function PageActions({
   fullWidth,
   onToggleWidth,
   chat,
+  history,
 }: {
   nodeId: string;
   fullWidth: boolean;
   onToggleWidth: () => void;
   chat: { open: boolean; toggle: () => void } | null;
+  history: { open: boolean; toggle: () => void };
 }) {
   const starred = useStore((s) => !!s.tree.find((n) => n.id === nodeId)?.starred);
   const toggleStar = useStore((s) => s.toggleStar);
@@ -711,6 +823,15 @@ function PageActions({
           }}
         >
           Duplicate
+        </MenuItem>
+        <MenuItem
+          icon={<History size={16} />}
+          onSelect={() => {
+            more.close();
+            history.toggle();
+          }}
+        >
+          {history.open ? 'Close page history' : 'Page history'}
         </MenuItem>
         {aiAvailable() && (
           <MenuItem

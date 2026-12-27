@@ -1,0 +1,183 @@
+/* ============ Page history ============ */
+
+/* The page being written steps aside while a version shows in its place; it stays underneath as it was. */
+.desk[hidden] {
+  display: none;
+}
+/* The toolbar works on the page being written, so it rests while a version shows. */
+.page-shell.is-past .toolbar-row > .toolbar {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* The list: a column beside the page, where the chat sits. */
+.history-panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: clamp(280px, 24vw, 320px);
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--sheet);
+  animation: chat-in 240ms var(--ease-out);
+}
+.history-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 10px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.history-day {
+  margin: 16px 10px 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+.history-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  outline: none;
+  transition: background 120ms;
+}
+.history-row + .history-row {
+  margin-top: 2px;
+}
+.history-row:hover {
+  background: var(--hover);
+}
+.history-row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.history-row[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+.history-row-when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.history-row[aria-selected='true'] .history-row-when {
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.history-row-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.history-row[aria-selected='true'] .history-row-meta {
+  color: var(--accent-ink);
+}
+.history-empty {
+  margin: 14px 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.history-problem {
+  margin: 12px 10px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--danger);
+}
+.history-problem svg {
+  vertical-align: -2px;
+}
+.history-problem button {
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.history-problem button:hover {
+  text-decoration: underline;
+}
+.history-note {
+  flex: none;
+  margin: 0;
+  padding: 10px 20px 14px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
+/* A version in the page's place: a band under the toolbar says which, with the way back and the way to restore. */
+.version-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: var(--chrome-h);
+  padding: 8px 12px 8px 18px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.version-bar > svg {
+  flex: none;
+}
+.version-bar p {
+  flex: 1;
+  min-width: 12em;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.version-bar strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.version-bar .btn-quiet {
+  color: var(--accent-ink);
+}
+.version-bar .btn-quiet:hover {
+  background: color-mix(in oklab, var(--accent) 12%, white);
+  color: var(--accent-ink);
+}
+.version-bar .btn-primary:disabled {
+  cursor: progress;
+}
+.version-bar-list {
+  display: none;
+}
+/* Read, not written: its headings give no links, since they'd point at the page as it is now. */
+.version-desk .heading-link {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-panel {
+    animation: none;
+  }
+}
+/* No room beside the page: the list comes over it from the right, and is put away while a version is read. */
+@media (max-width: 900px) {
+  .history-panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 15;
+    width: min(320px, 100%);
+    box-shadow: var(--shadow-pop);
+  }
+  .history-panel.is-down {
+    display: none;
+  }
+  .version-bar-list {
+    display: inline-flex;
+  }
+}

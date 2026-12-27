@@ -78,6 +78,7 @@ import {
   syncSource,
   updateSource,
 } from './context.ts';
+import { getVersion, keepVersion, listVersions } from './history.ts';
 import { renewChipIds, type Chip } from '../src/lib/reminderDoc.ts';
 import { isRepeat } from '../src/lib/repeat.ts';
 
@@ -147,16 +148,40 @@ app.post('/api/nodes', (req, res) => {
 app.patch('/api/nodes/:id', (req, res) => {
   const existing = getNode(req.params.id);
   if (!existing) return bad(res, 'That page no longer exists.', 404);
-  const { title, icon, color, content, starred, fullWidth, baseVersion } = req.body ?? {};
+  const { title, icon, color, content, starred, fullWidth, baseVersion, force, keepBefore } = req.body ?? {};
   if (color != null && !COLORS.has(color)) return bad(res, 'Unknown folder colour.');
   // The page is open in more than one place (the binder and the quick note). A save made from an older copy is
-  // refused with the newer one, so the editor can bring those changes in before saving again.
-  if (content !== undefined && typeof baseVersion === 'string' && baseVersion !== existing.version) {
+  // refused with the newer one, so the editor can bring those changes in before saving again. `force` saves it
+  // anyway: a page closing with edits has no chance to bring anything in.
+  const seen = typeof baseVersion === 'string' && baseVersion === existing.version;
+  if (content !== undefined && typeof baseVersion === 'string' && !seen && force !== true) {
     return res.status(409).json({ error: 'This page changed somewhere else.', node: existing });
+  }
+  // What the page said until now is kept as a version when it's worth one (see history.ts): always when this save
+  // hasn't seen it, or asks (`keepBefore`: 'restore' as an earlier version comes back over it, true otherwise).
+  if (content !== undefined && existing.kind === 'page') {
+    try {
+      keepVersion(existing, content, { unseen: !seen, asked: keepBefore === 'restore' ? 'restore' : keepBefore === true ? 'unseen' : null });
+    } catch (err) {
+      // A save never fails over its history.
+      console.warn(`History of ${existing.id}: ${(err as Error).message}`);
+    }
   }
   const node = updateNode(req.params.id, { title, icon, color, content, starred, fullWidth });
   if (node?.kind === 'page' && (content !== undefined || title !== undefined)) readReminders(node.id);
   res.json(node);
+});
+
+// Page history: what a page said before (see history.ts). The list comes without the versions' content.
+app.get('/api/nodes/:id/versions', (req, res) => {
+  if (!getNode(req.params.id)) return bad(res, 'That page no longer exists.', 404);
+  res.json(listVersions(req.params.id));
+});
+
+app.get('/api/nodes/:id/versions/:version', (req, res) => {
+  const version = getVersion(req.params.id, req.params.version);
+  if (!version) return bad(res, 'That version is no longer kept.', 404);
+  res.json(version);
 });
 
 app.post('/api/nodes/:id/move', (req, res) => {

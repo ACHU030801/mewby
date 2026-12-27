@@ -6,6 +6,7 @@ import type { Repeat } from './repeat';
 import type { Declined, Habit, HabitPlan, HabitProfile, HabitSource } from './habits';
 import type { ChatSummary, ChatTurn, SavedChat } from './chats';
 import type { AwsProfile, ChatStep, ContextTools, FoundRepo, Source, SourceInput, SourcePatch } from './context';
+import type { PageVersion, VersionSummary } from './history';
 
 export type NodeKind = 'folder' | 'page' | 'canvas' | 'workbook';
 export type TabColor = 'tomato' | 'marigold' | 'jade' | 'cobalt' | 'plum' | 'slate';
@@ -152,12 +153,19 @@ export const api = {
       fullWidth: boolean;
       /** The version the content was edited from. A save from an older version is refused (409) with the newer page. */
       baseVersion: string;
+      /** Saves over a newer version rather than being refused: a page closing has no chance to bring it in. */
+      force: boolean;
+      /** Keeps what the page says now in its history, whatever the time: 'restore' as an earlier version comes back. */
+      keepBefore: true | 'restore';
     }>,
     opts: { keepalive?: boolean } = {},
   ) => request<FullNode>(`/api/nodes/${id}`, { method: 'PATCH', body: JSON.stringify(body), keepalive: opts.keepalive }),
   move: (id: string, parentId: string | null, position: number) =>
     request<FullNode>(`/api/nodes/${id}/move`, { method: 'POST', body: JSON.stringify({ parentId, position }) }),
   duplicate: (id: string) => request<FullNode>(`/api/nodes/${id}/duplicate`, { method: 'POST' }),
+  /** A page's earlier versions, the latest first, without what they say. */
+  versions: (id: string) => request<VersionSummary[]>(`/api/nodes/${id}/versions`),
+  pageVersion: (id: string, version: string) => request<PageVersion>(`/api/nodes/${id}/versions/${encodeURIComponent(version)}`),
   trash: (id: string) => request<{ trashed: string[] }>(`/api/nodes/${id}`, { method: 'DELETE' }),
   restore: (id: string) => request<{ ok: true }>(`/api/nodes/${id}/restore`, { method: 'POST' }),
   deleteForever: (id: string) => request<{ ok: true }>(`/api/nodes/${id}?permanent=1`, { method: 'DELETE' }),

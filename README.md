@@ -177,6 +177,23 @@ A workbook is a spreadsheet that lives in the binder beside your pages and canva
 - **Search:** sheet names and what you typed into cells (not formulas) show up in search.
 - **Rules:** a workbook sits in a folder or under a page and holds nothing itself. Star, rename, duplicate, move and trash it as you would a page. Workbooks open in the binder and in the quick note (see **Folder, page, canvas or workbook** above).
 
+## Page history
+
+Mewby keeps earlier versions of a page as you write, so a paragraph you cut last week, or words that another window saved over, can be read again and put back.
+
+- **Opening it:** the page's ⋯ menu, then **Page history**. A list of versions opens on the right of the page, in the chat's place (the chat steps aside until the list is closed). In a narrow window it comes over the page.
+- **What's kept:** a version is the page as it was just before a save. Mewby keeps one:
+  - when you come back to a page and start writing, and then every ten minutes while you write;
+  - before a big cut: a page of 40 words or more that loses over 40% of them at once;
+  - before a restore;
+  - before a save that hadn't seen what it replaced: a page closed while another window had changed it, both windows changing the same paragraph, or a page replaced from outside the binder.
+- **The list:** **The page now** first, then the versions under Today, Yesterday and earlier days, the latest first. Each shows its time and word count, with a note when it was kept for a reason ("Before a big cut", "Before a restore", "Before it was overwritten") and its title if the page was called something else then.
+- **Reading one:** click a version, or move through the list with the arrow keys. It shows in the page's place under a blue band that says when it is from, and can't be changed; you can select and copy from it. The page you're writing stays as it is underneath. **Back to the page**, **The page now** or Esc returns to it.
+- **Restoring:** **Restore this version** puts that version's words and title back. The page as it was just before is kept as a version too, and the message that follows has **Undo**.
+- **How long:** every version from the last day; for a week, the last of each hour; after that, the last of each day. A page keeps 300 at most, and the oldest go first.
+- **Where:** in `notes.db`, with the page, on this Mac. A page in Trash keeps its versions; deleting it for good deletes them too. A duplicated page starts with none.
+- **Not in this version:** canvases and workbooks; the list in the quick note (a page changed there still gets its versions, which the binder shows); and seeing what changed between two versions.
+
 ## Reminders
 
 Put a reminder on any line of a page or quick note, and Mewby nudges you about that line at the time you pick.
@@ -264,7 +281,7 @@ The Mewby plugin for Claude Code (`plugins/mewby`) lets Claude put documents int
 ## Your data
 
 On a Mac, the binder lives in `~/Library/Application Support/Mewby/Binder`. The Mac app, `npm start` and `npm run dev` all use the same binder:
-- `notes.db`: a SQLite file with all folders, pages, canvases, workbooks and the trash, your reminders, your habits (with what you told the Habits page about your day, what you turned down, and a log of each nudge and tick), your chats with Claude about each page (with the sources each one uses), your Context sources, and your settings (the companion you chose). A Context source's key or connection string is kept here too, on this Mac only, in plain text (not in the Keychain, yet), so use read-only credentials.
+- `notes.db`: a SQLite file with all folders, pages, canvases, workbooks and the trash, your reminders, your habits (with what you told the Habits page about your day, what you turned down, and a log of each nudge and tick), your chats with Claude about each page (with the sources each one uses), the earlier versions of your pages (see Page history above), your Context sources, and your settings (the companion you chose). A Context source's key or connection string is kept here too, on this Mac only, in plain text (not in the Keychain, yet), so use read-only credentials.
 - `notes-before-canvases.db`: a copy of `notes.db` from just before canvases were added to it (once, the first start with canvases). Delete it once you're happy everything is there.
 - `notes-before-workbooks.db`: the same kind of copy, from just before workbooks were added (once, the first start with workbooks).
 - `uploads/`: pasted and dropped images.
@@ -302,6 +319,7 @@ Earlier versions kept the binder in `./data` inside the project. The first start
 | Dictate (any language, written in English) | Click the mic in the toolbar, or type `/dictate`. Click it again to finish; Esc throws the recording away. See Dictation below |
 | Ask Claude | Type `/ask` or press ⌘J. With text selected, ⌘J offers writing help. `/summarize`, `/action items` and `/diagram` work on the whole note. See Ask Claude below |
 | Chat with Claude about the page | The speech-bubble button at the top right (in the quick note, in the note's header), or type `/chat` |
+| See or restore an earlier version of a page | The page's ⋯ menu, then **Page history**. See Page history above |
 
 Text pasted from another app (a dark-themed editor, a web page) comes in the page's own black, without its text or background colours; bold, links and lists stay. Give it a colour afterwards like any other text. Text copied from a Mewby page keeps its colours.
 
@@ -329,6 +347,7 @@ Pages save automatically. The indicator next to the star shows "Saving…", "Sav
 - `src/canvas/`: the drawing itself and its saving (`CanvasBoard.tsx`), shared by the binder's canvas view and the quick note's canvas tab (`floating/CanvasPane.tsx`)
 - `server/canvas.ts`: canvas text for search, and the one-time change that lets an older binder hold canvases and workbooks
 - Workbooks: `src/components/WorkbookView.tsx` (loaded only when a workbook opens), `src/workbook/` (`WorkbookBoard.tsx`: the toolbar, keys, clipboard and saving; `Grid.tsx`: the grid; `formula.ts`: reading and working out formulas; `ops.ts`: inserting, sorting, filling and pasting), `src/lib/workbook.ts` (the saved shape, addresses, reading typed values, CSV, merging two tabs' changes) and `server/workbook.ts` (workbook text for search)
+- Page history: `server/history.ts` (the table, when a version is kept and which are let go), `src/components/PageHistory.tsx` (the list and the version shown in the page's place), `src/lib/history.ts` (the days and the wording) and `src/styles/history.css`. A version is kept as a page is saved, in `PATCH /api/nodes/:id` (`server/index.ts`); the binder's side of saving and restoring is in `src/components/PageView.tsx`
 - Reminders: `server/reminders.ts` (the table, reading chips from saved pages and quick notes, what is due), `src/editor/extensions/Reminder.tsx` (the chip), `src/components/RemindersView.tsx` (the page and the rows), `RemindersPanel.tsx`, `ReminderDesk.tsx` (the companion and the box for a new one), `MiniCalendar.tsx` and `WhenPicker.tsx`, and in `src/lib/`: `repeat.ts` and `reminderDoc.ts` (shared with the server), `when.ts` (reading typed times, with [chrono](https://github.com/wanasit/chrono), MIT) and `reminders.ts` (the list each window keeps). The Mac app asks for what is due every 3 seconds and shows the notifications (`desktop/main.mjs`)
 - Habits: `server/habits.ts` (the tables, what is due, and the prompt for suggestions), `src/lib/habits.ts` (the schedules, their wording, and Mewby's own picks; shared with the server), `src/components/HabitsView.tsx` (the page), `HabitArt.tsx` (the drawings, animated by `src/styles/habit-art.css`) and `src/styles/habits.css`. The Mac app tells the server how long the Mac has been in use and nudges, and says when a nudge has waited long enough to make the companion cross (`desktop/main.mjs`); the bubble's nudge is in `floating/App.tsx`
 - `src/styles/`: `tokens.css` (design tokens), `app.css`, `editor.css`, `canvas.css`, `workbook.css`
