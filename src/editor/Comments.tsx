@@ -1,6 +1,6 @@
 import { posToDOMRect, type Editor } from '@tiptap/core';
-import { Check, MessageSquare, MessageSquarePlus, Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { ArrowUp, Check, Pencil, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import { Popover } from '../components/Popover';
 import { editorBus } from './bus';
 import { addComment, commentById, commentUi, COMMENT_LIMIT, newCommentId, removeComment, setCommentThread, showComment, type CommentEntry } from './extensions/Comment';
@@ -178,66 +178,25 @@ export function CommentsMenu({ editor }: { editor: Editor }) {
     close();
   };
 
-  const quote = mode === 'new' && ui.draft ? editor.state.doc.textBetween(ui.draft.from, ui.draft.to, ' ', ' ') : (comment?.quote ?? '');
-
   return (
     <Popover
       anchor={anchor}
       open={Boolean(mode) && !gone}
       onClose={close}
       autoFocus={mode === 'new'}
-      className="comment-pop"
+      className={`comment-pop${mode === 'new' ? ' is-new' : ''}`}
       label={mode === 'new' ? 'New comment' : 'Comment'}
       placement="bottom-start"
     >
       {mode === 'new' ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            post();
-          }}
-        >
-          <div className="comment-head">
-            <MessageSquarePlus size={15} strokeWidth={2} aria-hidden />
-            <span>Comment</span>
-          </div>
-          <p className="comment-quote">{quote}</p>
-          <textarea
-            data-autofocus
-            className="field comment-field"
-            aria-label="Your comment"
-            placeholder="Add a comment…"
-            rows={2}
-            maxLength={COMMENT_LIMIT}
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              grow(e.target);
-            }}
-            onKeyDown={enterSends(post)}
-          />
-          <div className="comment-actions">
-            <span className="comment-hint">↵ to comment · ⇧↵ new line</span>
-            <button type="button" className="btn btn-quiet btn-small" onClick={close}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary btn-small" disabled={!draft.trim()}>
-              Comment
-            </button>
-          </div>
-        </form>
+        <Compose value={draft} onChange={setDraft} onSend={post} placeholder="Add a comment…" label="Your comment" send="Comment" rows={2} autoFocus />
       ) : comment ? (
         <>
-          <div className="comment-head">
-            <MessageSquare size={15} strokeWidth={2} aria-hidden />
-            <span>{comment.thread.length === 1 ? 'Comment' : `${comment.thread.length} comments`}</span>
-            {editable && (
-              <button type="button" className="btn btn-quiet btn-small comment-resolve" onClick={resolve} data-tip="Done with it: takes the comment away (⌘Z brings it back)">
-                <Check size={14} strokeWidth={2.4} aria-hidden /> Resolve
-              </button>
-            )}
-          </div>
-          <p className="comment-quote">{quote}</p>
+          {editable && (
+            <button type="button" className="comment-resolve" aria-label="Resolve" data-tip="Resolve: done with it (⌘Z brings it back)" onClick={resolve}>
+              <Check size={15} strokeWidth={2.4} aria-hidden />
+            </button>
+          )}
           <ol className="comment-entries">
             {comment.thread.map((entry) => (
               <li key={entry.id} className="comment-entry">
@@ -256,80 +215,86 @@ export function CommentsMenu({ editor }: { editor: Editor }) {
                   )}
                 </div>
                 {editing?.id === entry.id ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      saveEdit();
-                    }}
-                  >
-                    <textarea
-                      ref={(el) => {
-                        if (el && document.activeElement !== el && !el.dataset.placed) {
-                          el.dataset.placed = '1';
-                          el.focus();
-                          el.setSelectionRange(el.value.length, el.value.length);
-                          grow(el);
-                        }
-                      }}
-                      className="field comment-field"
-                      aria-label="Edit your comment"
-                      rows={2}
-                      maxLength={COMMENT_LIMIT}
-                      value={editing.text}
-                      onChange={(e) => {
-                        setEditing({ id: entry.id, text: e.target.value });
-                        grow(e.target);
-                      }}
-                      onKeyDown={enterSends(saveEdit)}
-                    />
-                    <div className="comment-actions">
-                      <button type="button" className="btn btn-quiet btn-small" onClick={() => setEditing(null)}>
-                        Cancel
-                      </button>
-                      <button type="submit" className="btn btn-primary btn-small" disabled={!editing.text.trim()}>
-                        Save
-                      </button>
-                    </div>
-                  </form>
+                  <Compose
+                    value={editing.text}
+                    onChange={(text) => setEditing({ id: entry.id, text })}
+                    onSend={saveEdit}
+                    label="Edit your comment"
+                    send="Save"
+                    rows={2}
+                    autoFocus
+                  />
                 ) : (
                   <p className="comment-text">{entry.text}</p>
                 )}
               </li>
             ))}
           </ol>
-          {editable && (
-            <form
-              className="comment-reply"
-              onSubmit={(e) => {
-                e.preventDefault();
-                sendReply();
-              }}
-            >
-              <textarea
-                ref={replyRef}
-                className="field comment-field"
-                aria-label="Reply"
-                placeholder="Reply…"
-                rows={1}
-                maxLength={COMMENT_LIMIT}
-                value={reply}
-                onChange={(e) => {
-                  setReply(e.target.value);
-                  grow(e.target);
-                }}
-                onKeyDown={enterSends(sendReply)}
-              />
-              {reply.trim() && (
-                <div className="comment-actions">
-                  <button type="submit" className="btn btn-primary btn-small">
-                    Reply
-                  </button>
-                </div>
-              )}
-            </form>
-          )}
+          {editable && <Compose value={reply} onChange={setReply} onSend={sendReply} placeholder="Reply…" label="Reply" send="Reply" rows={1} inputRef={replyRef} />}
         </>
       ) : null}
     </Popover>
+  );
+}
+
+/** A soft field with a round send button inside it: Enter sends, Shift+Enter starts a new line. */
+function Compose({
+  value,
+  onChange,
+  onSend,
+  placeholder,
+  label,
+  send,
+  rows,
+  autoFocus,
+  inputRef,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+  onSend: () => void;
+  placeholder?: string;
+  label: string;
+  send: string;
+  rows: number;
+  autoFocus?: boolean;
+  inputRef?: RefObject<HTMLTextAreaElement | null>;
+}) {
+  return (
+    <form
+      className="comment-compose"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSend();
+      }}
+    >
+      <textarea
+        ref={(el) => {
+          if (inputRef) inputRef.current = el;
+          if (el && autoFocus && !el.dataset.placed) {
+            el.dataset.placed = '1';
+            requestAnimationFrame(() => {
+              el.focus({ preventScroll: true });
+              el.setSelectionRange(el.value.length, el.value.length);
+              grow(el);
+            });
+          }
+        }}
+        data-autofocus={autoFocus || undefined}
+        className="comment-input"
+        aria-label={label}
+        placeholder={placeholder}
+        rows={rows}
+        maxLength={COMMENT_LIMIT}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          grow(e.target);
+        }}
+        onKeyDown={enterSends(onSend)}
+      />
+      <button type="submit" className="comment-send" aria-label={send} data-tip={`${send} (↵)`} disabled={!value.trim()}>
+        {send === 'Save' ? <Check size={15} strokeWidth={2.6} aria-hidden /> : <ArrowUp size={15} strokeWidth={2.4} aria-hidden />}
+      </button>
+    </form>
   );
 }

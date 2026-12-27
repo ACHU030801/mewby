@@ -979,6 +979,106 @@
   cursor: col-resize;
 }
 
+/* ============ Tabs (Tabs.tsx) ============ */
+
+/* Named tabs over a hairline, the one showing in Ink with an Accent line under it; a faint + at the end adds one.
+   Only the tab showing is drawn; the bar scrolls sideways when there are more than fit. */
+.doc .tabs-block {
+  margin-top: 1em;
+}
+.tabs-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  user-select: none;
+}
+.tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+.tabs-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: color 120ms, background-color 120ms;
+}
+/* A click anywhere on a tab is the tab's (not the editor's). */
+.tabs-tab > * {
+  pointer-events: none;
+}
+.tabs-tab:hover {
+  background: var(--hover);
+  color: var(--ink-2);
+}
+.tabs-tab.is-active {
+  color: var(--ink);
+}
+.tabs-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.tabs-more {
+  margin-right: -4px;
+  color: var(--ink-faint);
+}
+.tabs-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 0 4px 2px;
+  border-radius: var(--r-sm);
+  color: var(--ink-faint);
+}
+.tabs-add:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.tabs-rename {
+  flex: none;
+  height: 30px;
+  margin: 0 4px 4px;
+  padding: 0 8px;
+  border: 1px solid var(--focus);
+  border-radius: var(--r-sm);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 20%, transparent);
+  background: var(--sheet);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+}
+.doc .tabs-panels {
+  padding-top: 10px;
+}
+.doc .tab-panel.is-hidden {
+  display: none;
+}
+.doc .tabs-block.ProseMirror-selectednode {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
 /* ============ Code blocks ============ */
 
 .doc .code-block {

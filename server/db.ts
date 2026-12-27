@@ -167,6 +167,7 @@ export function extractText(doc: unknown): string {
     if (!n || typeof n !== 'object') return;
     if (typeof n.text === 'string') parts.push(n.text);
     if (n.type === 'status' && n.attrs?.text) parts.push(n.attrs.text);
+    if (n.type === 'tab' && n.attrs?.title) parts.push(`${n.attrs.title} `);
     if (Array.isArray(n.content)) {
       n.content.forEach(walk);
       if (n.type !== 'text') parts.push(' ');

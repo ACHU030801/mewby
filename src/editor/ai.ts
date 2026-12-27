@@ -413,6 +413,12 @@ function toMarkdown(content: Fragment, read: boolean, atoms: JSONContent[] = [])
       });
       return out;
     }
+    // Reading the note, a tab is its title over what is in it (all of a page's tabs, not just the one showing).
+    if (read && name === 'tab') {
+      const out = [`${indent}**Tab: ${String(node.attrs.title ?? '')}**`];
+      node.forEach((child) => out.push('', ...block(child, indent)));
+      return out;
+    }
     // Reading the note, a box (a panel, an expand) is what is in it.
     if (read && !node.isAtom && node.childCount) {
       const out: string[] = [];

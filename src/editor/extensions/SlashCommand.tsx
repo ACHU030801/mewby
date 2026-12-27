@@ -35,6 +35,7 @@ import {
   Mic,
   MessageCircle,
   Workflow,
+  PanelsTopLeft,
 } from 'lucide-react';
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { editorBus, supports } from '../bus';
@@ -72,6 +73,7 @@ export const SLASH_ITEMS: SlashItem[] = [
 
   { id: 'table', title: 'Table', description: 'Insert a 3 × 3 table', group: 'Structure', icon: Table2, keywords: ['grid', 'rows', 'columns'], run: (e, r) => del(e, r).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   { id: 'expand', title: 'Expand', description: 'Hide content in a collapsible section', group: 'Structure', icon: ListCollapse, keywords: ['toggle', 'collapse', 'details', 'accordion'], run: (e, r) => del(e, r).setDetails().updateAttributes('details', { open: true }).run() },
+  { id: 'tabs', title: 'Tabs', description: 'Content in named tabs, one showing at a time', group: 'Structure', icon: PanelsTopLeft, keywords: ['tab', 'tabbed', 'tab bar', 'sections', 'switch', 'pages'], needs: 'tabs', run: (e, r) => del(e, r).insertTabs().run() },
   { id: 'code', title: 'Code snippet', description: 'Code with syntax highlighting', group: 'Structure', icon: Code2, hint: '```', keywords: ['codeblock', 'pre', 'snippet'], run: (e, r) => del(e, r).toggleCodeBlock().run() },
   { id: 'divider', title: 'Divider', description: 'Separate sections with a line', group: 'Structure', icon: Minus, hint: '---', keywords: ['rule', 'hr', 'line', 'separator'], run: (e, r) => del(e, r).setHorizontalRule().run() },
 

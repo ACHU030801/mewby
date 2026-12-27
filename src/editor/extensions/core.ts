@@ -30,6 +30,7 @@ import { PasteColors } from './PasteColors';
 import { DictationDraftExtension } from './DictationDraft';
 import { ListJoin } from './ListJoin';
 import { Comment } from './Comment';
+import { Tab, Tabs } from './Tabs';
 
 const lowlight = createLowlight(common);
 
@@ -126,6 +127,8 @@ export function coreExtensions({
     DetailsSummary,
     DetailsContent,
     Panel,
+    Tabs,
+    Tab,
     Status,
     Secret,
     DateNode,
