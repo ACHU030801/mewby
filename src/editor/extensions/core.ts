@@ -1,6 +1,7 @@
 import type { Extensions } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { Editor } from '@tiptap/core';
+import { NodeSelection } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
 import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
@@ -121,6 +122,26 @@ export function coreExtensions({
       },
       addNodeView() {
         return ReactNodeViewRenderer(CodeBlockView);
+      },
+      addKeyboardShortcuts() {
+        return {
+          ...this.parent?.(),
+          // ⇧⌥F, as in VS Code: formats the block the cursor is in, through its Format button, which shows how it went.
+          'Shift-Alt-f': ({ editor }) => {
+            const { selection } = editor.state;
+            const pos =
+              selection instanceof NodeSelection && selection.node.type.name === 'codeBlock'
+                ? selection.from
+                : selection.$from.parent.type.name === 'codeBlock'
+                  ? selection.$from.before()
+                  : null;
+            if (pos === null || !editor.isEditable) return false;
+            const dom = editor.view.nodeDOM(pos);
+            const button = dom instanceof HTMLElement ? dom.querySelector<HTMLButtonElement>('.code-format') : null;
+            button?.click();
+            return Boolean(button);
+          },
+        };
       },
     }).configure({ lowlight, defaultLanguage: 'plaintext' }),
     Details.configure({ persist: true, openWithoutDelay: true, HTMLAttributes: { class: 'expand' } }),
