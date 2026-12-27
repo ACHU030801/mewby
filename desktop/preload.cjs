@@ -22,12 +22,16 @@ contextBridge.exposeInMainWorld('tabsFloat', {
   openPage: (id) => ipcRenderer.invoke('float:page-open', String(id)),
   savePage: (id, patch) => ipcRenderer.invoke('float:page-save', String(id), patch ?? null),
   pageVersion: (id) => ipcRenderer.invoke('float:page-version', String(id)),
+  newPage: (parentId) => ipcRenderer.invoke('float:page-new', typeof parentId === 'string' ? parentId : null),
   openCanvas: (id) => ipcRenderer.invoke('float:canvas-open', String(id)),
   saveCanvas: (id, patch) => ipcRenderer.invoke('float:canvas-save', String(id), patch ?? null),
   newCanvas: (folderId, title) =>
     ipcRenderer.invoke('float:canvas-new', typeof folderId === 'string' ? folderId : null, typeof title === 'string' ? title : ''),
   canvasImage: (src) => ipcRenderer.invoke('float:canvas-image', String(src)),
-  setMode: (mode) => ipcRenderer.send('float:mode', mode === 'canvas' ? 'canvas' : 'note'),
+  openWorkbook: (id) => ipcRenderer.invoke('float:workbook-open', String(id)),
+  saveWorkbook: (id, patch) => ipcRenderer.invoke('float:workbook-save', String(id), patch ?? null),
+  newWorkbook: (folderId) => ipcRenderer.invoke('float:workbook-new', typeof folderId === 'string' ? folderId : null),
+  setMode: (mode) => ipcRenderer.send('float:mode', mode === 'canvas' || mode === 'workbook' ? mode : 'note'),
   sidebar: (width) => ipcRenderer.send('float:sidebar', Number(width) || 0),
   chooseTarget: (id) => ipcRenderer.send('float:target', String(id)),
   speech: () => ipcRenderer.invoke('float:speech'),
@@ -53,8 +57,8 @@ contextBridge.exposeInMainWorld('tabsFloat', {
   bubble: (size) => ipcRenderer.send('float:bubble', Number(size)),
   resize: (phase, size) =>
     ipcRenderer.send('float:resize', String(phase), size ? { width: Number(size.width), height: Number(size.height) } : null),
-  openBinder: (id, kind) => ipcRenderer.send('float:binder', typeof id === 'string' ? id : null, kind === 'canvas' ? 'canvas' : 'page'),
-  menu: (id, kind) => ipcRenderer.send('float:menu', typeof id === 'string' ? id : null, kind === 'canvas' ? 'canvas' : 'page'),
+  openBinder: (id, kind) => ipcRenderer.send('float:binder', typeof id === 'string' ? id : null, kind === 'canvas' || kind === 'workbook' ? kind : 'page'),
+  menu: (id, kind) => ipcRenderer.send('float:menu', typeof id === 'string' ? id : null, kind === 'canvas' || kind === 'workbook' ? kind : 'page'),
   // Reminders: the list for the chips, a change from a chip, and the chips in the notes being written.
   reminders: () => ipcRenderer.invoke('float:reminders-list'),
   remindersPulse: () => ipcRenderer.invoke('float:reminders-pulse'),

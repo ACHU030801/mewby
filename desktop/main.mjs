@@ -74,6 +74,8 @@ const MIN_CARD = { width: 320, height: 300 };
  * empty canvas's welcome hints have room.
  */
 const CANVAS_CARD = { width: 800, height: 720 };
+/** A workbook tab's card: wide enough for seven or eight columns and the toolbar, tall enough for about twenty rows. */
+const WORKBOOK_CARD = { width: 760, height: 640 };
 const GAP = 14;
 const MARGIN = 24;
 const TAB_STRIP = 30; // the divider tab's row along the top of the note, see floating.css
@@ -182,8 +184,8 @@ const ACTIONS = [
 let napping = false;
 
 // companion: which one lives in the bubble; companionDirty: chosen here but not yet saved to the binder.
-let state = { anchor: null, card: null, canvasCard: null, lastTargetId: null, targets: [], hidden: false, companion: 'cat', companionDirty: false };
-/** What the card's showing tab holds: a canvas has a size of its own, bigger than a note's. */
+let state = { anchor: null, card: null, canvasCard: null, workbookCard: null, lastTargetId: null, targets: [], hidden: false, companion: 'cat', companionDirty: false };
+/** What the card's showing tab holds: a canvas and a workbook each have a size of their own, bigger than a note's. */
 let cardMode = 'note';
 /** The card's sidebar, when open: the card grows by its width, and the size kept for the card never includes it. */
 let sidebar = 0;
@@ -242,11 +244,13 @@ function clampAnchor(point) {
 }
 
 /** The card's size by default, for what its showing tab holds. */
-const defaultCard = () => (cardMode === 'canvas' ? CANVAS_CARD : CARD);
+const defaultCard = () => (cardMode === 'canvas' ? CANVAS_CARD : cardMode === 'workbook' ? WORKBOOK_CARD : CARD);
+/** Where the size chosen for the card is kept, for what its showing tab holds. */
+const cardKey = () => (cardMode === 'canvas' ? 'canvasCard' : cardMode === 'workbook' ? 'workbookCard' : 'card');
 
-/** The size chosen for the card (a canvas's apart from a note's), or the default; numbers outside any sensible range are ignored. */
+/** The size chosen for the card (a canvas's and a workbook's apart from a note's), or the default; numbers outside any sensible range are ignored. */
 function savedCard() {
-  const c = cardMode === 'canvas' ? state.canvasCard : state.card;
+  const c = state[cardKey()];
   const ok = (n, min) => Number.isFinite(n) && n >= min && n <= 4000;
   return c && ok(c.width, MIN_CARD.width) && ok(c.height, MIN_CARD.height) ? c : defaultCard();
 }
@@ -506,7 +510,7 @@ function menuItems(held = null) {
       },
     },
     held
-      ? { label: held.kind === 'canvas' ? 'Open Canvas in Binder' : 'Open Page in Binder', click: () => openBinder(held.id, held.kind) }
+      ? { label: `Open ${held.kind === 'canvas' ? 'Canvas' : held.kind === 'workbook' ? 'Workbook' : 'Page'} in Binder`, click: () => openBinder(held.id, held.kind) }
       : { label: 'Open Binder', click: () => openBinder() },
     { label: reminderPulse.open ? `Reminders (${reminderPulse.open} overdue)` : 'Reminders', click: () => openBinderAt('/#/reminders') },
     {
@@ -534,10 +538,10 @@ function menuItems(held = null) {
       },
     },
     {
-      label: cardMode === 'canvas' ? 'Reset Canvas Size' : 'Reset Note Size',
+      label: cardMode === 'canvas' ? 'Reset Canvas Size' : cardMode === 'workbook' ? 'Reset Workbook Size' : 'Reset Note Size',
       enabled: savedCard() !== defaultCard(),
       click: () => {
-        state[cardMode === 'canvas' ? 'canvasCard' : 'card'] = null;
+        state[cardKey()] = null;
         saveState();
         if (!open) return;
         win.setBounds(boundsFor(true));
@@ -651,12 +655,12 @@ async function call(pathname, init = {}) {
 /**
  * Where a note can go, in binder order: folders, which get a new page, and pages, which get the note at their end.
  * Each comes with its depth, its folder's colour and the titles above it ("Projects / Launch"). Pages can hold
- * pages, so both nest. Canvases come too, to open in a tab; nothing is filed into one.
+ * pages, so both nest. Canvases and workbooks come too, to open in a tab; nothing is filed into one.
  */
 function targetsFrom(tree) {
   const byParent = new Map();
   for (const n of tree) {
-    if ((n.kind !== 'folder' && n.kind !== 'page' && n.kind !== 'canvas') || typeof n.id !== 'string') continue;
+    if ((n.kind !== 'folder' && n.kind !== 'page' && n.kind !== 'canvas' && n.kind !== 'workbook') || typeof n.id !== 'string') continue;
     const key = n.parentId ?? '';
     if (!byParent.has(key)) byParent.set(key, []);
     byParent.get(key).push(n);
@@ -669,7 +673,7 @@ function targetsFrom(tree) {
       seen.add(n.id);
       const folder = n.kind === 'folder';
       const color = folder && COLORS.has(n.color) ? n.color : inherited;
-      const title = String(n.title || (folder ? 'Untitled folder' : n.kind === 'canvas' ? 'Untitled canvas' : 'Untitled'));
+      const title = String(n.title || (folder ? 'Untitled folder' : n.kind === 'canvas' ? 'Untitled canvas' : n.kind === 'workbook' ? 'Untitled workbook' : 'Untitled'));
       out.push({
         kind: n.kind,
         id: n.id,
@@ -1128,6 +1132,22 @@ const openPage = (id) =>
     return { page: pageFor(res.body) };
   });
 
+/**
+ * A new, empty page in a folder or page, made in the binder straight away (the sidebar's New page inside). Quick
+ * notes, made if need be, takes it when none is given or that one has gone.
+ */
+const makePage = (parentId) =>
+  forPage(async () => {
+    const create = (parent) => call('/api/nodes', { method: 'POST', body: JSON.stringify({ kind: 'page', parentId: parent, title: '' }) });
+    const given = typeof parentId === 'string' && parentId !== QUICK_ID && PAGE_ID.test(parentId) ? parentId : null;
+    let res = await create(given ?? (await ensureQuickFolder()).id);
+    if (given && res.status === 404) res = await create((await ensureQuickFolder()).id);
+    if (!res.ok || res.body?.kind !== 'page') return { error: res.body?.error ?? `The page could not be made (${res.status}).` };
+    online = true;
+    void refreshStatus();
+    return { page: pageFor(res.body) };
+  });
+
 let statusTimer = null;
 /** The tab's list shows recent pages: refresh it a little after the open page is saved. */
 function refreshStatusSoon() {
@@ -1262,6 +1282,65 @@ async function canvasImage(src) {
     return { error: 'The picture could not be loaded.', offline: true };
   }
 }
+
+/* ---------------- a workbook open in the quick note ---------------- */
+
+// A workbook opens in the card like a canvas and saves as you type, through the binder's server. The card checks
+// its cells; here only its shape and size are, as the binder's own server does.
+const isWorkbook = (v) => !!v && typeof v === 'object' && v.type === 'workbook' && Array.isArray(v.sheets);
+const MAX_WORKBOOK = 15_000_000;
+
+const workbookFor = (node) => ({
+  id: String(node.id),
+  title: String(node.title ?? ''),
+  content: isWorkbook(node.content) ? node.content : null,
+  version: String(node.version ?? ''),
+});
+
+const workbookGone = (status) =>
+  status === 404 ? { error: 'This workbook no longer exists.', gone: true } : status === 410 ? { error: 'This workbook is in Trash.', gone: true } : null;
+
+const openWorkbook = (id) =>
+  forPage(async () => {
+    if (typeof id !== 'string' || !PAGE_ID.test(id)) return { error: 'That workbook can’t be opened.' };
+    const res = await call(`/api/nodes/${id}`);
+    if (workbookGone(res.status)) return workbookGone(res.status);
+    if (!res.ok || res.body?.kind !== 'workbook') return { error: res.body?.error ?? `The workbook could not be opened (${res.status}).` };
+    return { workbook: workbookFor(res.body) };
+  });
+
+const saveWorkbook = (id, patch) =>
+  forPage(async () => {
+    if (typeof id !== 'string' || !PAGE_ID.test(id) || !patch || typeof patch !== 'object') return { error: 'Not allowed.' };
+    const body = {};
+    if (typeof patch.title === 'string') body.title = patch.title.slice(0, 300);
+    if (patch.content !== undefined) {
+      if (!isWorkbook(patch.content) || JSON.stringify(patch.content).length > MAX_WORKBOOK) return { error: 'This workbook could not be read, so it wasn’t saved.' };
+      body.content = patch.content;
+      if (typeof patch.baseVersion === 'string') body.baseVersion = patch.baseVersion;
+    }
+    if (!Object.keys(body).length) return { error: 'Nothing to save.' };
+    const res = await call(`/api/nodes/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+    if (res.status === 409 && res.body?.node) return { conflict: workbookFor(res.body.node) };
+    if (workbookGone(res.status)) return workbookGone(res.status);
+    if (!res.ok) return { error: res.body?.error ?? `The workbook could not be saved (${res.status}).` };
+    online = true;
+    refreshStatusSoon();
+    return { saved: { version: String(res.body.version ?? ''), title: String(res.body.title ?? '') } };
+  });
+
+/** A new, empty workbook in a folder or page (Quick notes, made if need be, when none is given or it has gone). */
+const newWorkbook = (folderId) =>
+  forPage(async () => {
+    const create = (parentId) => call('/api/nodes', { method: 'POST', body: JSON.stringify({ kind: 'workbook', parentId, title: '' }) });
+    const given = typeof folderId === 'string' && folderId !== QUICK_ID && PAGE_ID.test(folderId) ? folderId : null;
+    let res = await create(given ?? (await ensureQuickFolder()).id);
+    if (given && res.status === 404) res = await create((await ensureQuickFolder()).id);
+    if (!res.ok || res.body?.kind !== 'workbook') return { error: res.body?.error ?? `The workbook could not be made (${res.status}).` };
+    online = true;
+    void refreshStatus();
+    return { workbook: workbookFor(res.body) };
+  });
 
 let flushing = false;
 let flushTimer = null;
@@ -1433,10 +1512,14 @@ ipcMain.handle('float:image', (event, image, options) => {
 ipcMain.handle('float:page-open', (event, id) => (fromWindow(event) ? openPage(id) : { error: 'Not allowed.' }));
 ipcMain.handle('float:page-save', (event, id, patch) => (fromWindow(event) ? savePage(id, patch) : { error: 'Not allowed.' }));
 ipcMain.handle('float:page-version', (event, id) => (fromWindow(event) ? pageVersion(id) : { error: 'Not allowed.' }));
+ipcMain.handle('float:page-new', (event, parentId) => (fromWindow(event) ? makePage(parentId) : { error: 'Not allowed.' }));
 ipcMain.handle('float:canvas-open', (event, id) => (fromWindow(event) ? openCanvas(id) : { error: 'Not allowed.' }));
 ipcMain.handle('float:canvas-save', (event, id, patch) => (fromWindow(event) ? saveCanvas(id, patch) : { error: 'Not allowed.' }));
 ipcMain.handle('float:canvas-new', (event, folderId, title) => (fromWindow(event) ? newCanvas(folderId, title) : { error: 'Not allowed.' }));
 ipcMain.handle('float:canvas-image', (event, src) => (fromWindow(event) ? canvasImage(src) : { error: 'Not allowed.' }));
+ipcMain.handle('float:workbook-open', (event, id) => (fromWindow(event) ? openWorkbook(id) : { error: 'Not allowed.' }));
+ipcMain.handle('float:workbook-save', (event, id, patch) => (fromWindow(event) ? saveWorkbook(id, patch) : { error: 'Not allowed.' }));
+ipcMain.handle('float:workbook-new', (event, folderId) => (fromWindow(event) ? newWorkbook(folderId) : { error: 'Not allowed.' }));
 
 // The folder or page picked on the tab is where the card starts next time.
 ipcMain.on('float:target', (event, id) => {
@@ -1538,7 +1621,7 @@ ipcMain.on('float:resize', (event, phase, size) => {
     resizing = false;
     const { max } = geometry;
     if (size && Number.isFinite(size.width) && Number.isFinite(size.height)) {
-      state[cardMode === 'canvas' ? 'canvasCard' : 'card'] = {
+      state[cardKey()] = {
         width: Math.round(Math.max(MIN_CARD.width, Math.min(size.width, max.width) - sidebar)),
         height: Math.round(Math.max(MIN_CARD.height, Math.min(size.height, max.height))),
       };
@@ -1575,10 +1658,10 @@ function watchForDrops() {
   }, 150);
 }
 
-// The showing tab changed between a note or page and a canvas: the card takes that kind's size.
+// The showing tab changed between a note or page, a canvas and a workbook: the card takes that kind's size.
 ipcMain.on('float:mode', (event, mode) => {
   if (!fromWindow(event)) return;
-  const next = mode === 'canvas' ? 'canvas' : 'note';
+  const next = mode === 'canvas' || mode === 'workbook' ? mode : 'note';
   if (next === cardMode) return;
   cardMode = next;
   if (!open || resizing) return;
@@ -1612,14 +1695,19 @@ ipcMain.on('float:bubble', (event, size) => {
   if (fromWindow(event) && Number.isFinite(size)) setBubble(size);
 });
 
-/** Opens the binder in the browser, at a page or canvas when given one. */
+/** What the card says it holds, as one of the kinds the binder opens. */
+function heldKind(kind) {
+  return kind === 'canvas' || kind === 'workbook' ? kind : 'page';
+}
+
+/** Opens the binder in the browser, at a page, canvas or workbook when given one. */
 function openBinder(id, kind = 'page') {
-  const at = typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? `/#/${kind === 'canvas' ? 'c' : 'p'}/${id}` : '/';
+  const at = typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? `/#/${kind === 'canvas' ? 'c' : kind === 'workbook' ? 'w' : 'p'}/${id}` : '/';
   shell.openExternal(SERVER + at);
 }
 
 ipcMain.on('float:binder', (event, id, kind) => {
-  if (fromWindow(event)) openBinder(id, kind === 'canvas' ? 'canvas' : 'page');
+  if (fromWindow(event)) openBinder(id, heldKind(kind));
 });
 
 /** Opens the binder in the browser at one of its own addresses, such as /#/reminders. */
@@ -2107,7 +2195,7 @@ if (ISOLATED) {
 
 ipcMain.on('float:menu', (event, id, kind) => {
   if (!fromWindow(event)) return;
-  const held = typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? { id, kind: kind === 'canvas' ? 'canvas' : 'page' } : null;
+  const held = typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? { id, kind: heldKind(kind) } : null;
   Menu.buildFromTemplate(menuItems(held)).popup({ window: win });
 });
 

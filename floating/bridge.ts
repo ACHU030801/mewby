@@ -10,12 +10,12 @@ import type { ChatHistory, ChatSummary, ChatTurn, SavedChat } from '../src/lib/c
 export type TabColor = 'tomato' | 'marigold' | 'jade' | 'cobalt' | 'plum' | 'slate';
 
 /**
- * What the card can hold: a new note for a folder (filed there as a new page when saved), or a page or canvas
- * itself, opened in the card and saved as you type or draw. Listed in binder order, Quick notes first; `depth` and
+ * What the card can hold: a new note for a folder (filed there as a new page when saved), or a page, canvas or
+ * workbook itself, opened in the card and saved as you type or draw. Listed in binder order, Quick notes first; `depth` and
  * `path` (the titles above it, "Projects / Launch") place it in the binder.
  */
 export interface FloatTarget {
-  kind: 'folder' | 'page' | 'canvas';
+  kind: 'folder' | 'page' | 'canvas' | 'workbook';
   id: string;
   title: string;
   /** The folder's colour; a page takes the colour of the folder it is in. */
@@ -109,6 +109,20 @@ export type CanvasSaveResult =
   | { conflict: CanvasData }
   | PageProblem;
 
+/** A workbook open in the card: its sheets and cells (null when never typed in). */
+export interface WorkbookData {
+  id: string;
+  title: string;
+  content: unknown;
+  version: string;
+}
+
+export type WorkbookSaveResult =
+  | { saved: { version: string; title: string } }
+  /** Changed somewhere else (the binder) since `baseVersion`: here it is now. Nothing was saved. */
+  | { conflict: WorkbookData }
+  | PageProblem;
+
 export type PageSaveResult =
   | { saved: { version: string; title: string } }
   /** The page changed somewhere else (the binder) since `baseVersion`: here it is now. Nothing was saved. */
@@ -195,6 +209,8 @@ export interface FloatBridge {
   savePage(id: string, patch: { content?: JSONContent; title?: string; baseVersion?: string }): Promise<PageSaveResult>;
   /** Whether the open page (or canvas) changed somewhere else: its version and title now. */
   pageVersion(id: string): Promise<{ version: string; title: string } | PageProblem>;
+  /** A new, empty page in the folder or page, made in the binder now (Quick notes when none is given). */
+  newPage(parentId: string | null): Promise<{ page: PageData } | PageProblem>;
   openCanvas(id: string): Promise<{ canvas: CanvasData } | PageProblem>;
   /** Saves the open canvas, as savePage does a page. */
   saveCanvas(id: string, patch: { content?: unknown; title?: string; baseVersion?: string }): Promise<CanvasSaveResult>;
@@ -202,8 +218,13 @@ export interface FloatBridge {
   newCanvas(folderId: string | null, title?: string): Promise<{ canvas: CanvasData } | PageProblem>;
   /** A picture on an open canvas, by the address the canvas keeps for it. */
   canvasImage(src: string): Promise<{ type: string; data: ArrayBuffer } | PageProblem>;
-  /** Tells the desktop app whether a canvas is showing, which has a card size of its own. */
-  setMode(mode: 'note' | 'canvas'): void;
+  openWorkbook(id: string): Promise<{ workbook: WorkbookData } | PageProblem>;
+  /** Saves the open workbook, as saveCanvas does a canvas. */
+  saveWorkbook(id: string, patch: { content?: unknown; title?: string; baseVersion?: string }): Promise<WorkbookSaveResult>;
+  /** A new, empty workbook in the folder or page (Quick notes when none is given). */
+  newWorkbook(folderId: string | null): Promise<{ workbook: WorkbookData } | PageProblem>;
+  /** Tells the desktop app whether a canvas or a workbook is showing, which each have a card size of their own. */
+  setMode(mode: 'note' | 'canvas' | 'workbook'): void;
   /** The card's sidebar opened (its width) or closed (0): the card grows or shrinks by that much. */
   sidebar(width: number): void;
   /** Remembers the folder or page picked on the tab, for the next time the card opens. */
@@ -230,10 +251,10 @@ export interface FloatBridge {
   resize(phase: 'start' | 'end', size?: CardSize): void;
   /** A new size for the bubble, from a pinch over it; the window answers with a layout. */
   bubble(size: number): void;
-  /** Opens the binder in the browser: at a page or canvas when given one. */
-  openBinder(id?: string, kind?: 'page' | 'canvas'): void;
-  /** The app menu, under the More button; given the page or canvas open in this tab, it offers to open it in the binder. */
-  menu(id?: string, kind?: 'page' | 'canvas'): void;
+  /** Opens the binder in the browser: at a page, canvas or workbook when given one. */
+  openBinder(id?: string, kind?: 'page' | 'canvas' | 'workbook'): void;
+  /** The app menu, under the More button; given the page, canvas or workbook open in this tab, it offers to open it in the binder. */
+  menu(id?: string, kind?: 'page' | 'canvas' | 'workbook'): void;
   /** Bring the keyboard to the window, for a box that wants typing while another app is in front. */
   takeFocus(): void;
   /** Every reminder, for the chips in the card. */
@@ -320,6 +341,8 @@ export function previewBridge(): FloatBridge {
   layout.max = room();
   // As in desktop/main.mjs, the card grows by the sidebar's width while it is open.
   let sideWidth = 0;
+  const WORKBOOK_CARD = { width: 760, height: 640 };
+  let modeCard = DEFAULT_CARD;
   const status: FloatStatus = {
     online: params.get('offline') !== '1',
     pending: Number(params.get('pending') ?? 0),
@@ -329,6 +352,7 @@ export function previewBridge(): FloatBridge {
       { kind: 'folder', id: 'f2', title: 'Projects', color: 'tomato', depth: 0, icon: null, path: '', updatedAt: 0 },
       { kind: 'page', id: 'p1', title: 'Launch plan', color: 'tomato', depth: 1, icon: null, path: 'Projects', updatedAt: 3 },
       { kind: 'page', id: 'p5', title: 'Timeline', color: 'tomato', depth: 2, icon: null, path: 'Projects / Launch plan', updatedAt: 0 },
+      { kind: 'workbook', id: 'w1', title: 'Budget', color: 'tomato', depth: 1, icon: null, path: 'Projects', updatedAt: 4 },
       { kind: 'folder', id: 'f3', title: 'Journal', color: 'jade', depth: 0, icon: null, path: '', updatedAt: 0 },
       { kind: 'page', id: 'p3', title: 'Weekly review', color: 'jade', depth: 1, icon: '🗓️', path: 'Journal', updatedAt: 1 },
       { kind: 'folder', id: 'f4', title: 'Ideas', color: 'plum', depth: 0, icon: null, path: '', updatedAt: 0 },
@@ -353,7 +377,32 @@ export function previewBridge(): FloatBridge {
       ]),
   );
   let saves = 0;
+  /**
+   * As the desktop app's list catches up once the binder has it: what was just made shows under what holds it (Quick
+   * notes when that isn't listed), and a new title shows on its row.
+   */
+  const listUnder = (parentId: string | null, kind: FloatTarget['kind'], id: string, title: string) => {
+    const list = status.targets;
+    const at = Math.max(0, list.findIndex((t) => t.id === parentId && (t.kind === 'folder' || t.kind === 'page')));
+    const parent = list[at];
+    let end = at + 1;
+    while (end < list.length && list[end].depth > parent.depth) end++;
+    const path = parent.path ? `${parent.path} / ${parent.title}` : parent.title;
+    const name = title || (kind === 'canvas' ? 'Untitled canvas' : kind === 'workbook' ? 'Untitled workbook' : 'Untitled');
+    const entry: FloatTarget = { kind, id, title: name, color: parent.color, depth: parent.depth + 1, icon: null, path, updatedAt: Date.now() };
+    status.targets = [...list.slice(0, end), entry, ...list.slice(end)];
+    listeners.status.forEach((cb) => cb({ ...status }));
+  };
+  const retitle = (id: string, title: string | undefined) => {
+    const was = status.targets.find((t) => t.id === id);
+    if (title === undefined || !was) return;
+    const name = title.trim() || (was.kind === 'canvas' ? 'Untitled canvas' : was.kind === 'workbook' ? 'Untitled workbook' : 'Untitled');
+    if (name === was.title) return;
+    status.targets = status.targets.map((t) => (t.id === id ? { ...t, title: name } : t));
+    listeners.status.forEach((cb) => cb({ ...status }));
+  };
   const canvases = new Map<string, CanvasData>();
+  const workbooks = new Map<string, WorkbookData>([['w1', { id: 'w1', title: 'Budget', content: null, version: 'w0' }]]);
   return {
     status: async () => status,
     layout: async () => layout,
@@ -367,11 +416,18 @@ export function previewBridge(): FloatBridge {
       if (patch.content && patch.baseVersion !== page.version) return { conflict: page };
       const next = { ...page, ...(patch.content ? { content: patch.content, version: `s${++saves}` } : {}), ...(patch.title !== undefined ? { title: patch.title } : {}) };
       pages.set(id, next);
+      retitle(id, patch.title);
       return { saved: { version: next.version, title: next.title } };
     },
     pageVersion: async (id) => {
-      const page = pages.get(id);
+      const page = pages.get(id) ?? workbooks.get(id);
       return page ? { version: page.version, title: page.title } : { error: 'This page no longer exists.', gone: true };
+    },
+    newPage: async (parentId) => {
+      const page: PageData = { id: `page-${pages.size + 1}`, title: '', icon: null, content: null, version: 'p0' };
+      pages.set(page.id, page);
+      listUnder(parentId, 'page', page.id, '');
+      return { page };
     },
     openCanvas: async (id) => {
       const canvas = canvases.get(id);
@@ -383,15 +439,44 @@ export function previewBridge(): FloatBridge {
       if (patch.content && patch.baseVersion !== canvas.version) return { conflict: canvas };
       const next = { ...canvas, ...(patch.content ? { content: patch.content, version: `c${++saves}` } : {}), ...(patch.title !== undefined ? { title: patch.title } : {}) };
       canvases.set(id, next);
+      retitle(id, patch.title);
       return { saved: { version: next.version, title: next.title, updatedAt: Date.now() } };
     },
-    newCanvas: async (_folderId, title) => {
+    newCanvas: async (folderId, title) => {
       const canvas = { id: `canvas-${canvases.size + 1}`, title: title ?? '', content: null, version: 'c0' };
       canvases.set(canvas.id, canvas);
+      listUnder(folderId, 'canvas', canvas.id, canvas.title);
       return { canvas };
     },
     canvasImage: async () => ({ error: 'Pictures on canvases show in the Mewby app, not in this preview.' }),
-    setMode: () => {},
+    openWorkbook: async (id) => {
+      const workbook = workbooks.get(id);
+      return workbook ? { workbook } : { error: 'This workbook no longer exists.', gone: true };
+    },
+    saveWorkbook: async (id, patch) => {
+      const workbook = workbooks.get(id);
+      if (!workbook) return { error: 'This workbook no longer exists.', gone: true };
+      if (patch.content && patch.baseVersion !== workbook.version) return { conflict: workbook };
+      const next = { ...workbook, ...(patch.content ? { content: patch.content, version: `w${++saves}` } : {}), ...(patch.title !== undefined ? { title: patch.title } : {}) };
+      workbooks.set(id, next);
+      retitle(id, patch.title);
+      return { saved: { version: next.version, title: next.title } };
+    },
+    newWorkbook: async (folderId) => {
+      const workbook = { id: `workbook-${workbooks.size + 1}`, title: '', content: null, version: 'w0' };
+      workbooks.set(workbook.id, workbook);
+      listUnder(folderId, 'workbook', workbook.id, '');
+      return { workbook };
+    },
+    setMode: (mode) => {
+      // As in desktop/main.mjs, a workbook tab's card is bigger than a note's. (A canvas's keeps the note's size here.)
+      const next = mode === 'workbook' ? WORKBOOK_CARD : DEFAULT_CARD;
+      if (next === modeCard) return;
+      modeCard = next;
+      const max = room();
+      layout = { ...layout, card: { width: Math.min(max.width, next.width + sideWidth), height: Math.min(max.height, next.height) } };
+      listeners.layout.forEach((cb) => cb(layout));
+    },
     sidebar: (width) => {
       const card = { ...layout.card, width: Math.min(room().width, layout.card.width - sideWidth + width) };
       sideWidth = width;

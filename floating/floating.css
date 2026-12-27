@@ -1567,6 +1567,31 @@ button.cs-caret:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A folder's or page's ⋯ (RowMenu), drawn as the binder's row action: there while the pointer or the keyboard is
+   on its row, or while its menu is open. */
+.cs-more {
+  display: none;
+  flex: none;
+  margin-right: 3px;
+}
+.cs-row:hover .cs-more,
+.cs-row:focus-within .cs-more,
+.cs-more.is-open {
+  display: grid;
+}
+.cs-row:has(.cs-more.is-open):not(.is-current) {
+  background: var(--hover);
+  color: var(--ink);
+}
+.cs-more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.cs-row.is-current .cs-more:hover,
+.cs-row.is-current .cs-more.is-open {
+  background: color-mix(in oklab, var(--accent) 14%, white);
+  color: var(--accent-ink);
+}
 /* A chat over the note covers the note, not the sidebar beside it. */
 .note-card.has-sidebar .chat-panel.is-card {
   left: 220px;
@@ -1868,6 +1893,31 @@ button.cs-caret:focus-visible {
   background-image: radial-gradient(var(--line-strong) 1px, transparent 1.4px);
   background-size: 22px 22px;
   background-position: 11px 11px;
+  opacity: 0.7;
+}
+/* A workbook tab: its name in the head as a canvas's is, and the binder's grid (workbook.css) filling the card
+   between the head and the footer, its toolbar and formula bar on top and its sheet tabs along the bottom. */
+.note-workbook {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.note-workbook-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* While the grid's code loads or the workbook opens: faint gridlines where the cells will be. */
+.note-workbook-wait {
+  flex: 1;
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 23px, var(--line) 23px 24px),
+    repeating-linear-gradient(to right, transparent 0 103px, var(--line) 103px 104px);
+  background-position: 48px 68px;
   opacity: 0.7;
 }
 

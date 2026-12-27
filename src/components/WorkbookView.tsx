@@ -6,7 +6,6 @@ import { ancestors, colorOf, useStore } from '../store';
 import WorkbookBoard, { WorkbookConflict, type WorkbookHandle, type WorkbookIO } from '../workbook/WorkbookBoard';
 import { SaveIndicator } from './PageView';
 import { MenuItem, MenuSeparator, Popover, useAnchoredToggle } from './Popover';
-import '../styles/workbook.css';
 
 export default function WorkbookView({ id }: { id: string }) {
   const [state, setState] = useState<{ status: 'loading' | 'ready' | 'trashed' | 'error'; node?: FullNode; error?: string }>({ status: 'loading' });

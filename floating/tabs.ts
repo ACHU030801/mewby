@@ -1,17 +1,18 @@
 import type { JSONContent } from '@tiptap/react';
 
 /*
- * The quick note's tabs, as in a browser: each is a note being written (filed into its folder on Save), or a page
- * or canvas from the binder, open to carry on writing or drawing in. They are kept on this Mac, so they are all
+ * The quick note's tabs, as in a browser: each is a note being written (filed into its folder on Save), or a page,
+ * canvas or workbook from the binder, open to carry on writing, drawing or adding up in. They are kept on this Mac, so they are all
  * still there next launch.
  */
 
 export type NoteTab = { id: string; kind: 'note'; folderId: string | null; title: string; content: JSONContent | null };
 export type PageTab = { id: string; kind: 'page'; pageId: string; title: string; icon: string | null };
 export type CanvasTab = { id: string; kind: 'canvas'; canvasId: string; title: string };
-export type Tab = NoteTab | PageTab | CanvasTab;
-/** A tab holding something in the binder, saved as it changes: a page or a canvas. */
-export const binderId = (t: Tab) => (t.kind === 'page' ? t.pageId : t.kind === 'canvas' ? t.canvasId : null);
+export type WorkbookTab = { id: string; kind: 'workbook'; workbookId: string; title: string };
+export type Tab = NoteTab | PageTab | CanvasTab | WorkbookTab;
+/** A tab holding something in the binder, saved as it changes: a page, a canvas or a workbook. */
+export const binderId = (t: Tab) => (t.kind === 'page' ? t.pageId : t.kind === 'canvas' ? t.canvasId : t.kind === 'workbook' ? t.workbookId : null);
 /** `migrated`: made from the single note of an earlier version, before tabs. */
 export type TabSet = { tabs: Tab[]; active: string; migrated?: boolean };
 
@@ -43,6 +44,10 @@ function cleanTab(raw: unknown): Tab | null {
   if (t.kind === 'canvas') {
     const canvasId = str(t.canvasId);
     return canvasId ? { id, kind: 'canvas', canvasId, title: str(t.title) } : null;
+  }
+  if (t.kind === 'workbook') {
+    const workbookId = str(t.workbookId);
+    return workbookId ? { id, kind: 'workbook', workbookId, title: str(t.title) } : null;
   }
   if (t.kind === 'note') return { id, kind: 'note', folderId: str(t.folderId) || null, title: str(t.title), content: isDoc(t.content) ? t.content : null };
   return null;

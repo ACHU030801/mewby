@@ -98,6 +98,8 @@ import {
   type Block,
 } from './ops';
 import { Grid, IDLE, selRange, textWidth, type EditState, type GridMetrics, type Hit, type Sel } from './Grid';
+// With the board, so the binder's workbook view and the quick note's workbook tab both have it.
+import '../styles/workbook.css';
 
 /* ---------------- reaching the stored workbook ---------------- */
 
@@ -1263,6 +1265,8 @@ function WorkbookBoard({ id, start, io, onSaveState, onError, onNotice, guardUnl
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') e.currentTarget.blur();
                   if (e.key === 'Escape') {
+                    // Taken here: in the quick note an Esc no one takes closes the card.
+                    e.preventDefault();
                     e.currentTarget.value = s.name;
                     e.currentTarget.blur();
                   }

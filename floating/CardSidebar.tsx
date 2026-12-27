@@ -1,7 +1,11 @@
-import { ChevronRight, FileText, Shapes } from 'lucide-react';
+import { ChevronRight, FilePlus2, FileText, MoreHorizontal, Shapes, Sheet } from 'lucide-react';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { TabGlyph } from '../src/components/Icons';
+import { MenuItem, Popover, useAnchoredToggle } from '../src/components/Popover';
 import type { FloatTarget } from './bridge';
+
+/** What a folder's or page's menu makes inside it. */
+export type NewKind = 'page' | 'canvas' | 'workbook';
 
 /** The sidebar's width, which the card grows by while it's open (desktop/main.mjs); floating.css draws it at this. */
 export const SIDEBAR_WIDTH = 220;
@@ -10,19 +14,24 @@ export const SIDEBAR_WIDTH = 220;
 let remembered = new Set<string>();
 
 /**
- * The card's sidebar: the binder's folders, pages and canvases, in binder order (Quick notes first, as on the tab).
- * A page or canvas opens in a tab, or brings its tab forward; a folder, or a page holding pages, folds open and shut.
- * What the tab showing holds is marked, and whatever holds it is opened, so it's in view.
+ * The card's sidebar: the binder's folders, pages, canvases and workbooks, in binder order (Quick notes first, as on
+ * the tab). A page, canvas or workbook opens in a tab, or brings its tab forward; a folder, or a page holding pages,
+ * folds open and shut.
+ * What the tab showing holds is marked, and whatever holds it is opened, so it's in view. A folder's or page's ⋯
+ * menu makes a new page, canvas or workbook inside it, as the binder's sidebar does.
  */
 export function CardSidebar({
   targets,
   currentId,
   onOpen,
+  onNew,
 }: {
   targets: FloatTarget[];
-  /** The page or canvas in the tab showing, or the folder its note goes to. */
+  /** The page, canvas or workbook in the tab showing, or the folder its note goes to. */
   currentId: string | null;
   onOpen: (t: FloatTarget) => void;
+  /** Makes a new page, canvas or workbook inside `parent`, a folder or page, and opens it in a tab. */
+  onNew: (kind: NewKind, parent: FloatTarget) => void;
 }) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => withPathTo(remembered, targets, currentId));
 
@@ -98,6 +107,8 @@ export function CardSidebar({
                     <TabGlyph open={open} />
                   ) : t.kind === 'canvas' ? (
                     <Shapes size={15} strokeWidth={1.9} className="cs-glyph" aria-hidden />
+                  ) : t.kind === 'workbook' ? (
+                    <Sheet size={15} strokeWidth={1.9} className="cs-glyph" aria-hidden />
                   ) : t.icon ? (
                     <span className="cs-emoji" aria-hidden>
                       {t.icon}
@@ -107,12 +118,49 @@ export function CardSidebar({
                   )}
                   <span className="cs-title">{t.title}</span>
                 </button>
+                {(folder || t.kind === 'page') && <RowMenu t={t} onNew={onNew} />}
               </li>
             );
           })}
         </ul>
       )}
     </nav>
+  );
+}
+
+/** A folder's or page's ⋯ button, there while the pointer or the keyboard is on its row, and the menu it opens. */
+function RowMenu({ t, onNew }: { t: FloatTarget; onNew: (kind: NewKind, parent: FloatTarget) => void }) {
+  const menu = useAnchoredToggle();
+  const make = (kind: NewKind) => () => {
+    menu.close();
+    onNew(kind, t);
+  };
+  return (
+    <>
+      <button
+        ref={menu.ref}
+        type="button"
+        className={`row-action cs-more${menu.open ? ' is-open' : ''}`}
+        aria-label={`New inside ${t.title}`}
+        aria-haspopup="menu"
+        aria-expanded={menu.open}
+        title="New page, canvas or workbook inside"
+        onClick={menu.toggle}
+      >
+        <MoreHorizontal size={16} aria-hidden />
+      </button>
+      <Popover anchor={menu.anchor} open={menu.open} onClose={menu.close} menu className="menu" placement="right-start" label={`New inside ${t.title}`}>
+        <MenuItem icon={<FilePlus2 size={16} />} onSelect={make('page')}>
+          New page inside
+        </MenuItem>
+        <MenuItem icon={<Shapes size={16} />} onSelect={make('canvas')}>
+          New canvas inside
+        </MenuItem>
+        <MenuItem icon={<Sheet size={16} />} onSelect={make('workbook')}>
+          New workbook inside
+        </MenuItem>
+      </Popover>
+    </>
   );
 }
 

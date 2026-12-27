@@ -1,6 +1,6 @@
 import { EditorContent, Extension, useEditor, type Editor, type JSONContent } from '@tiptap/react';
 import { EditorState, Selection } from '@tiptap/pm/state';
-import { AlertCircle, BellRing, BookOpen, Check, ChevronDown, CloudOff, FileText, Loader2, MessageCircle, Mic, MoreHorizontal, PanelLeft, Plus, Search, Shapes, X } from 'lucide-react';
+import { AlertCircle, BellRing, BookOpen, Check, ChevronDown, CloudOff, FileText, Loader2, MessageCircle, Mic, MoreHorizontal, PanelLeft, Plus, Search, Shapes, Sheet, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ChatPanel } from '../src/components/ChatPanel';
@@ -43,17 +43,20 @@ import { Cat, type CatMood } from './Cat';
 import { MewbyChat } from './MewbyChat';
 import { quickPages, setPages } from './pages';
 import { PageSession, type PageHooks, type PageSync } from './pageSession';
-import { binderId, firstLine, noteHasContent, noteTab, readTabs, tabId, writeTabs, type CanvasTab, type NoteTab, type PageTab, type Tab, type TabSet } from './tabs';
+import { binderId, firstLine, noteHasContent, noteTab, readTabs, tabId, writeTabs, type CanvasTab, type NoteTab, type PageTab, type Tab, type TabSet, type WorkbookTab } from './tabs';
 import { canvasTookKey, type CanvasPaneHandle, type CanvasSync } from './canvasHost';
+import type { WorkbookPaneHandle } from './WorkbookPane';
 
 // The drawing code is big, so it loads the first time a canvas tab shows.
 const CanvasPane = lazy(() => import('./CanvasPane'));
+// So does the grid and its formulas, the first time a workbook tab shows.
+const WorkbookPane = lazy(() => import('./WorkbookPane'));
 
 const MOD = /Mac/.test(navigator.userAgent) ? '⌘' : 'Ctrl ';
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type Flash = { kind: 'saved' | 'queued' | 'error' | 'info' | 'closed'; text: string; pageId?: string; undo?: () => void };
+type Flash = { kind: 'saved' | 'queued' | 'error' | 'info' | 'closed' | 'notice'; text: string; pageId?: string; undo?: () => void };
 
 /** What a tab keeps while another is showing: its place in the editor and, for a page, its saving. */
 type TabRuntime = {
@@ -315,6 +318,8 @@ export function App() {
   const [typing, setTyping] = useState(false);
   const tabRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  /** The tab of a page only just made (makeTab): once it opens, the keyboard goes to its title, not its text. */
+  const titleFirst = useRef<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const saveRef = useRef<() => void>(() => {});
   const drag = useRef<{ x: number; y: number; moved: boolean; frame: number } | null>(null);
@@ -764,6 +769,7 @@ export function App() {
       if (el.closest('.bubble')) return 'the bubble';
       if (el.closest('.chat-panel')) return 'the chat';
       if (el.closest('.note-canvas')) return 'the canvas';
+      if (el.closest('.note-workbook')) return 'the workbook';
       if (el.closest('.popover, .menu, [role=menu], [role=dialog], [role=listbox]')) return 'a menu';
       return `<${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? ` ${el.className.split(' ')[0]}` : ''}>`;
     };
@@ -818,7 +824,8 @@ export function App() {
   const folderOf = (t: NoteTab) => targets.find((x) => x.kind === 'folder' && x.id === t.folderId) ?? firstFolder;
   const pageTarget = (t: PageTab) => targets.find((x) => x.kind === 'page' && x.id === t.pageId) ?? null;
   const canvasTarget = (t: CanvasTab) => targets.find((x) => x.kind === 'canvas' && x.id === t.canvasId) ?? null;
-  const heldTarget = (t: PageTab | CanvasTab) => (t.kind === 'page' ? pageTarget(t) : canvasTarget(t));
+  const workbookTarget = (t: WorkbookTab) => targets.find((x) => x.kind === 'workbook' && x.id === t.workbookId) ?? null;
+  const heldTarget = (t: PageTab | CanvasTab | WorkbookTab) => (t.kind === 'page' ? pageTarget(t) : t.kind === 'canvas' ? canvasTarget(t) : workbookTarget(t));
   const colorOf = (t: Tab) => (t.kind === 'note' ? folderOf(t)?.color : heldTarget(t)?.color) ?? 'marigold';
   const toPage = activeTab.kind === 'page';
   /** A canvas shows in the card instead of the text: no title field, toolbar or chat, and a bigger card. */
@@ -826,13 +833,19 @@ export function App() {
   const canvasRef = useRef<CanvasPaneHandle>(null);
   const [canvasSync, setCanvasSync] = useState<CanvasSync | null>(null);
   useEffect(() => setCanvasSync(null), [activeTab.id]);
-  // The desktop app gives a canvas its own card size, bigger than a note's.
-  useEffect(() => bridge.setMode(onCanvas ? 'canvas' : 'note'), [onCanvas]);
+  /** A workbook shows in the card as a canvas does, with a card size of its own. */
+  const onSheet = activeTab.kind === 'workbook';
+  const workbookRef = useRef<WorkbookPaneHandle>(null);
+  const [sheetSync, setSheetSync] = useState<CanvasSync | null>(null);
+  useEffect(() => setSheetSync(null), [activeTab.id]);
+  // The desktop app gives a canvas and a workbook each their own card size, bigger than a note's.
+  useEffect(() => bridge.setMode(onCanvas ? 'canvas' : onSheet ? 'workbook' : 'note'), [onCanvas, onSheet]);
   useEffect(() => bridge.sidebar(sidebarOpen ? SIDEBAR_WIDTH : 0), [sidebarOpen]);
-  /** What the binder button and the More menu open: the page or canvas showing, else the binder itself. */
-  const heldId = activeTab.kind === 'canvas' ? activeTab.canvasId : (openPage?.id ?? undefined);
-  const heldKind = activeTab.kind === 'canvas' ? 'canvas' : 'page';
-  const binderLabel = activeTab.kind === 'canvas' ? 'Open this canvas in the binder' : openPage ? 'Open this page in the binder' : 'Open the binder';
+  /** What the binder button and the More menu open: the page, canvas or workbook showing, else the binder itself. */
+  const heldId = activeTab.kind === 'canvas' ? activeTab.canvasId : activeTab.kind === 'workbook' ? activeTab.workbookId : (openPage?.id ?? undefined);
+  const heldKind = activeTab.kind === 'canvas' || activeTab.kind === 'workbook' ? activeTab.kind : 'page';
+  const binderLabel =
+    activeTab.kind === 'canvas' || activeTab.kind === 'workbook' ? `Open this ${activeTab.kind} in the binder` : openPage ? 'Open this page in the binder' : 'Open the binder';
   /** Where the note showing is filed on Save. */
   const folder = activeTab.kind === 'note' ? folderOf(activeTab) : null;
   /** The folder or page the showing tab stands for, which the menu marks. */
@@ -851,7 +864,7 @@ export function App() {
   const canChat = useAiAvailable();
   const [chatShown, setChatShown] = useState<ReadonlySet<string>>(() => new Set());
   const [chatFor, setChatFor] = useState<string | null>(null);
-  const chatting = canChat && !onCanvas && chatShown.has(activeTab.id);
+  const chatting = canChat && !onCanvas && !onSheet && chatShown.has(activeTab.id);
   const chatNoun = activeTab.kind === 'page' ? 'page' : 'note';
   const showChat = (id: string, on: boolean) => {
     setChatFor(id);
@@ -1086,14 +1099,18 @@ export function App() {
     setOpenPage({ id: tab.pageId, icon: res.page.icon, ready: true });
     restoreCard(r.state, res.page.title);
     editor.setEditable(true, false);
-    if (layoutRef.current.open) editor.commands.focus('end');
+    const made = titleFirst.current === tab.id;
+    if (made) titleFirst.current = null;
+    if (!layoutRef.current.open) return;
+    if (made) titleRef.current?.focus();
+    else editor.commands.focus('end');
   };
 
   /** Keeps the tab being left as it is: its editor state, and for a note, its text on disk. */
   const leave = (id: string | null) => {
     const tab = tabsRef.current.find((t) => t.id === id);
-    // A canvas keeps itself: it saves as it goes, and once more as it leaves the card.
-    if (!tab || !editor || tab.kind === 'canvas') return;
+    // A canvas or a workbook keeps itself: it saves as it goes, and once more as it leaves the card.
+    if (!tab || !editor || tab.kind === 'canvas' || tab.kind === 'workbook') return;
     const r = rt(tab.id);
     if (tab.kind === 'page' && !r.ready) return;
     r.state = editor.state;
@@ -1112,8 +1129,8 @@ export function App() {
     const r = rt(tab.id);
     const focus = focusOnShow.current && layoutRef.current.open;
     focusOnShow.current = true;
-    if (tab.kind === 'canvas') {
-      // The text steps aside (empty, and not editable) while the canvas draws in its place.
+    if (tab.kind === 'canvas' || tab.kind === 'workbook') {
+      // The text steps aside (empty, and not editable) while the canvas or the workbook shows in its place.
       sessionRef.current = null;
       setOpenPage(null);
       setPageSync(null);
@@ -1188,6 +1205,10 @@ export function App() {
       if (t.kind === 'canvas') {
         const c = t.id === activeRef.current ? null : status.targets.find((x) => x.kind === 'canvas' && x.id === t.canvasId);
         return c && c.title !== t.title ? { ...t, title: c.title } : t;
+      }
+      if (t.kind === 'workbook') {
+        const w = t.id === activeRef.current ? null : status.targets.find((x) => x.kind === 'workbook' && x.id === t.workbookId);
+        return w && w.title !== t.title ? { ...t, title: w.title } : t;
       }
       if (t.kind !== 'page' || runtime.get(t.id)?.ready) return t;
       const p = status.targets.find((x) => x.kind === 'page' && x.id === t.pageId);
@@ -1294,26 +1315,36 @@ export function App() {
     activate(tab.id);
   };
 
-  const makingCanvas = useRef(false);
-  /** A new canvas, made in the binder straight away (in the folder a new note would go to), in a tab at the end. */
-  const newCanvasTab = async () => {
+  const making = useRef(false);
+  /**
+   * A new page, canvas or workbook, made in the binder straight away and opened in a tab at the end: inside `parent`
+   * (a folder or page, from the sidebar's menu), else in the folder a new note would go to. A new page's title gets
+   * the keyboard.
+   */
+  const makeTab = async (kind: 'page' | 'canvas' | 'workbook', parent: string | null = noteFolder()) => {
     setAddOpen(false);
     setMenuOpen(false);
-    if (makingCanvas.current) return;
-    makingCanvas.current = true;
+    if (making.current) return;
+    making.current = true;
     try {
-      const res = await bridge.newCanvas(noteFolder());
+      const res = kind === 'page' ? await bridge.newPage(parent) : kind === 'canvas' ? await bridge.newCanvas(parent) : await bridge.newWorkbook(parent);
       if ('error' in res) {
-        setFlash({ kind: 'error', text: res.offline ? 'A new canvas is made in the binder, so it needs Mewby running.' : res.error });
+        setFlash({ kind: 'error', text: res.offline ? `A new ${kind} is made in the binder, so it needs Mewby running.` : res.error });
         return;
       }
-      const tab: CanvasTab = { id: tabId(), kind: 'canvas', canvasId: res.canvas.id, title: res.canvas.title };
+      const tab: Tab =
+        'page' in res
+          ? { id: tabId(), kind: 'page', pageId: res.page.id, title: res.page.title, icon: res.page.icon }
+          : 'canvas' in res
+            ? { id: tabId(), kind: 'canvas', canvasId: res.canvas.id, title: res.canvas.title }
+            : { id: tabId(), kind: 'workbook', workbookId: res.workbook.id, title: res.workbook.title };
+      if (tab.kind === 'page') titleFirst.current = tab.id;
       setTabs([...tabsRef.current, tab]);
       rising.current = tab.id;
       setFlash(null);
       activate(tab.id);
     } finally {
-      makingCanvas.current = false;
+      making.current = false;
     }
   };
 
@@ -1329,11 +1360,16 @@ export function App() {
   };
 
   /**
-   * Picking on the tab menu. A page or canvas opens in a tab of its own, or comes forward if it already has one. A
-   * folder is where the note showing goes; with a page or canvas showing, it starts a note in a new tab.
+   * Picking on the tab menu. A page, canvas or workbook opens in a tab of its own, or comes forward if it already has
+   * one. A folder is where the note showing goes; with a page, canvas or workbook showing, it starts a note in a new tab.
    */
   const pickTarget = (t: FloatTarget) => {
     setMenuOpen(false);
+    if (t.kind === 'workbook') {
+      const open = tabsRef.current.find((x) => x.kind === 'workbook' && x.workbookId === t.id);
+      if (open) return activate(open.id);
+      return placeTab({ id: tabId(), kind: 'workbook', workbookId: t.id, title: t.title });
+    }
     if (t.kind === 'canvas') {
       const open = tabsRef.current.find((x) => x.kind === 'canvas' && x.canvasId === t.id);
       if (open) return activate(open.id);
@@ -1365,25 +1401,25 @@ export function App() {
     placeTab(noteTab(t.id));
   };
 
-  /** A page or canvas a link goes to, in a tab here: a canvas only just made, not listed yet, opens all the same. */
-  const openLinked = (kind: 'page' | 'canvas', id: string, title = '') => {
+  /** A page, canvas or workbook a link goes to, in a tab here: a canvas only just made, not listed yet, opens all the same. */
+  const openLinked = (kind: 'page' | 'canvas' | 'workbook', id: string, title = '') => {
     const t = targets.find((x) => x.kind === kind && x.id === id);
     if (t) return pickTarget(t);
-    if (kind === 'page') return bridge.openBinder(id, 'page');
+    if (kind === 'page' || kind === 'workbook') return bridge.openBinder(id, kind);
     const open = tabsRef.current.find((x) => x.kind === 'canvas' && x.canvasId === id);
     if (open) return activate(open.id);
     placeTab({ id: tabId(), kind: 'canvas', canvasId: id, title });
   };
   const openLinkedRef = useRef(openLinked);
   openLinkedRef.current = openLinked;
-  // A link to a page or canvas in the binder (a diagram's, say) opens it here. The link's button sets the address,
+  // A link to a page, canvas or workbook in the binder (a diagram's, say) opens it here. The link's button sets the address,
   // as it does in the binder; the address is cleared again, so the same link can be followed twice.
   useEffect(() => {
     const onHash = () => {
-      const m = location.hash.match(/^#\/([pc])\/([\w-]{1,64})(?:\/|$)/);
+      const m = location.hash.match(/^#\/([pcw])\/([\w-]{1,64})(?:\/|$)/);
       if (!m) return;
       location.hash = '';
-      openLinkedRef.current(m[1] === 'c' ? 'canvas' : 'page', m[2]);
+      openLinkedRef.current(m[1] === 'c' ? 'canvas' : m[1] === 'w' ? 'workbook' : 'page', m[2]);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -1473,6 +1509,7 @@ export function App() {
     const live = t.id === activeTab.id && t.id === shownTab.current;
     if (t.kind === 'page') return (live ? title : t.title || (pageTarget(t)?.title ?? '')).trim() || 'Untitled';
     if (t.kind === 'canvas') return t.title.trim() || 'Untitled canvas';
+    if (t.kind === 'workbook') return t.title.trim() || 'Untitled workbook';
     return (live ? title : t.title).trim() || (live ? activeLine : firstLine(t.content)) || folderOf(t)?.title || 'Quick notes';
   };
   const iconOf = (t: Tab) => (t.kind === 'page' ? ((t.id === activeTab.id ? openPage?.icon : null) ?? pageTarget(t)?.icon ?? t.icon) : null);
@@ -1484,7 +1521,7 @@ export function App() {
       bridge.onQuitting(async () => {
         try {
           writeTabs(snapshotRef.current());
-          await Promise.all([...runtime.values()].map((r) => r.session?.settle()).concat(canvasRef.current?.flush()));
+          await Promise.all([...runtime.values()].map((r) => r.session?.settle()).concat(canvasRef.current?.flush(), workbookRef.current?.flush()));
         } finally {
           bridge.readyToQuit();
         }
@@ -1532,9 +1569,10 @@ export function App() {
   const catMood: CatMood = happy ? 'happy' : cross ? 'angry' : nudging ? 'happy' : status && !status.online ? 'sleepy' : 'idle';
 
   const save = useCallback(async () => {
-    // A page or canvas in the card saves as you go; ⌘↵ just saves it now.
+    // A page, canvas or workbook in the card saves as you go; ⌘↵ just saves it now.
     if (sessionRef.current) return void sessionRef.current.flush();
     if (activeTab.kind === 'canvas') return void canvasRef.current?.flush();
+    if (activeTab.kind === 'workbook') return void workbookRef.current?.flush();
     if (!editor || !folder || saving || activeTab.kind !== 'note') return;
     const noteId = activeTab.id;
     const content = editor.getJSON();
@@ -1762,7 +1800,7 @@ export function App() {
               const on = t.id === activeTab.id;
               const label = labelOf(t);
               const icon = iconOf(t);
-              const where = t.kind === 'page' ? 'page' : t.kind === 'canvas' ? 'canvas' : `note for ${folderOf(t)?.title ?? 'Quick notes'}`;
+              const where = t.kind === 'page' || t.kind === 'canvas' || t.kind === 'workbook' ? t.kind : `note for ${folderOf(t)?.title ?? 'Quick notes'}`;
               // A single blank note has nothing to close.
               const lone = tabs.length === 1 && on && t.kind === 'note' && empty && !title.trim();
               return (
@@ -1805,6 +1843,7 @@ export function App() {
                         <FileText size={13} strokeWidth={2.2} className="note-tab-page" aria-hidden />
                       ))}
                     {t.kind === 'canvas' && <Shapes size={13} strokeWidth={2.2} className="note-tab-page" aria-hidden />}
+                    {t.kind === 'workbook' && <Sheet size={13} strokeWidth={2.2} className="note-tab-page" aria-hidden />}
                     <span className="note-tab-label">{label}</span>
                     {on && <ChevronDown size={14} strokeWidth={2.4} className="note-tab-chevron" aria-hidden />}
                   </button>
@@ -1828,10 +1867,10 @@ export function App() {
             ref={addRef}
             type="button"
             className="note-tab-add"
-            aria-label="New note or canvas"
+            aria-label="New note, canvas or workbook"
             aria-haspopup="menu"
             aria-expanded={addOpen}
-            title={addOpen ? undefined : `New note (${MOD}T) or canvas`}
+            title={addOpen ? undefined : `New note (${MOD}T), canvas or workbook`}
             onClick={() => {
               setMenuOpen(false);
               setAddOpen((o) => !o);
@@ -1847,7 +1886,8 @@ export function App() {
               setAddOpen(false);
               newNoteTab();
             }}
-            onCanvas={() => void newCanvasTab()}
+            onCanvas={() => void makeTab('canvas')}
+            onWorkbook={() => void makeTab('workbook')}
             onClose={(refocus) => {
               setAddOpen(false);
               if (refocus) addRef.current?.focus();
@@ -1859,7 +1899,7 @@ export function App() {
             targets={targets}
             selectedId={target?.id ?? null}
             openPageIds={new Set(tabs.flatMap((t) => binderId(t) ?? []))}
-            folderDoes={toPage || onCanvas ? 'New note' : undefined}
+            folderDoes={toPage || onCanvas || onSheet ? 'New note' : undefined}
             left={menuX}
             onPick={pickTarget}
             onClose={(refocus) => {
@@ -1886,7 +1926,7 @@ export function App() {
           onDrop={(e) => {
             // Inside the text the editor places the image where it was dropped; anywhere else on the card, it
             // goes at the end of the note.
-            if (e.defaultPrevented || onCanvas) return;
+            if (e.defaultPrevented || onCanvas || onSheet) return;
             const files = imageFiles(e.dataTransfer.files);
             if (!files.length) return;
             e.preventDefault();
@@ -1894,7 +1934,9 @@ export function App() {
             addImages(files);
           }}
         >
-          {sidebarOpen && <CardSidebar targets={targets} currentId={target?.id ?? null} onOpen={pickTarget} />}
+          {sidebarOpen && (
+            <CardSidebar targets={targets} currentId={target?.id ?? null} onOpen={pickTarget} onNew={(kind, parent) => void makeTab(kind, parent.id)} />
+          )}
           <div className="note-head" inert={chatting || mewbyOpen} {...headDrag}>
             <button
               type="button"
@@ -1907,30 +1949,30 @@ export function App() {
             >
               <PanelLeft size={16} strokeWidth={1.9} />
             </button>
-            {activeTab.kind === 'canvas' ? (
+            {activeTab.kind === 'canvas' || activeTab.kind === 'workbook' ? (
               <input
                 className="note-canvas-title"
                 value={activeTab.title}
-                placeholder="Untitled canvas"
-                aria-label="Canvas title"
+                placeholder={onSheet ? 'Untitled workbook' : 'Untitled canvas'}
+                aria-label={onSheet ? 'Workbook title' : 'Canvas title'}
                 maxLength={200}
                 spellCheck={false}
-                // Renamed once the canvas is open, so the name saved is never one from before it loaded.
-                readOnly={!canvasSync || canvasSync.kind === 'opening' || canvasSync.kind === 'waiting'}
+                // Renamed once the canvas (or workbook) is open, so the name saved is never one from before it loaded.
+                readOnly={!(onSheet ? sheetSync : canvasSync) || ['opening', 'waiting'].includes((onSheet ? sheetSync : canvasSync)!.kind)}
                 onChange={(e) => {
                   updateTab(activeTab.id, { title: e.target.value });
-                  canvasRef.current?.rename(e.target.value);
+                  (onSheet ? workbookRef : canvasRef).current?.rename(e.target.value);
                 }}
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter') return;
                   e.preventDefault();
-                  canvasRef.current?.focus();
+                  (onSheet ? workbookRef : canvasRef).current?.focus();
                 }}
               />
             ) : (
               <div className="note-tools">{editor && <Toolbar editor={editor} />}</div>
             )}
-            {canChat && !onCanvas && (
+            {canChat && !onCanvas && !onSheet && (
               <button type="button" className="note-icon-btn note-chat-btn" aria-label={`Chat with Claude about this ${chatNoun}`} title={`Chat with Claude about this ${chatNoun}`} onClick={openChat}>
                 <MessageCircle size={16} strokeWidth={1.9} />
               </button>
@@ -1947,7 +1989,7 @@ export function App() {
           <input
             ref={titleRef}
             className="note-title"
-            hidden={onCanvas}
+            hidden={onCanvas || onSheet}
             inert={chatting || mewbyOpen}
             value={title}
             placeholder="Title"
@@ -1989,10 +2031,31 @@ export function App() {
             </div>
           )}
 
+          {activeTab.kind === 'workbook' && (
+            <div className="note-workbook">
+              <Suspense fallback={<div className="note-workbook-wait" aria-busy="true" aria-label="Loading workbook" />}>
+                <WorkbookPane
+                  key={activeTab.id}
+                  ref={workbookRef}
+                  workbookId={activeTab.workbookId}
+                  open={layout.open}
+                  onTitle={(next) => updateTab(activeTab.id, { title: next })}
+                  onSync={setSheetSync}
+                  onGone={(message) => {
+                    removeTab(activeTab.id);
+                    setFlash({ kind: 'error', text: message });
+                  }}
+                  onError={(message) => setFlash({ kind: 'error', text: message })}
+                  onNotice={(message) => setFlash({ kind: 'notice', text: message })}
+                />
+              </Suspense>
+            </div>
+          )}
+
           <div
             className="note-body"
             ref={bodyRef}
-            hidden={onCanvas}
+            hidden={onCanvas || onSheet}
             inert={chatting || mewbyOpen}
             onMouseDown={(e) => {
               // On a wide card the text keeps its measure; a click in the space beside it still writes. Only that
@@ -2055,14 +2118,16 @@ export function App() {
               pending={pending}
               page={
                 onCanvas
-                  ? { title: tabTitle, sync: canvasSync, offline: canvasSync?.kind === 'waiting', drawing: true }
+                  ? { title: tabTitle, sync: canvasSync, offline: canvasSync?.kind === 'waiting', drawing: true, keepOpen: 'canvas' }
+                  : onSheet
+                    ? { title: tabTitle, sync: sheetSync, offline: sheetSync?.kind === 'waiting', keepOpen: 'workbook' }
                   : openPage
                     ? { title: tabTitle, sync: pageSync, offline: !!openPage.offline }
                     : null
               }
               folder={folder?.title ?? null}
             />
-            {toPage || onCanvas ? (
+            {toPage || onCanvas || onSheet ? (
               <button type="button" className="new-note-btn" title={`New note in a new tab (${MOD}T)`} onClick={newNoteTab}>
                 New note
               </button>
@@ -2157,8 +2222,11 @@ function StatusLine({
   flash: Flash | null;
   status: FloatStatus | null;
   pending: number;
-  /** A page or canvas showing in the card, and how its saving is going (`offline`: it couldn't be fetched yet). */
-  page: { title: string; sync: PageSync | CanvasSync | null; offline: boolean; drawing?: boolean } | null;
+  /**
+   * A page, canvas or workbook showing in the card, and how its saving is going (`offline`: it couldn't be fetched
+   * yet). `keepOpen`: what keeps its changes only while the card is open, if Mewby stops.
+   */
+  page: { title: string; sync: PageSync | CanvasSync | null; offline: boolean; drawing?: boolean; keepOpen?: 'canvas' | 'workbook' } | null;
   /** Where the note showing is filed. */
   folder: string | null;
 }) {
@@ -2216,7 +2284,7 @@ function StatusLine({
         <CloudOff size={14} aria-hidden /> <span>{f.text}</span>
       </p>
     );
-  if (f?.kind === 'closed')
+  if (f?.kind === 'closed' || f?.kind === 'notice')
     return (
       <p className="status" role="status">
         <span>{f.text}</span>
@@ -2245,7 +2313,7 @@ function StatusLine({
       return (
         <p className="status is-offline" role="status">
           <CloudOff size={14} aria-hidden />{' '}
-          <span>{page.drawing ? 'Mewby isn’t running. Keep this canvas open and it saves when Mewby is back.' : 'Mewby isn’t running. Your changes wait here until it is.'}</span>
+          <span>{page.keepOpen ? `Mewby isn’t running. Keep this ${page.keepOpen} open and it saves when Mewby is back.` : 'Mewby isn’t running. Your changes wait here until it is.'}</span>
         </p>
       );
     if (sync?.kind === 'error')
@@ -2284,8 +2352,20 @@ function StatusLine({
 
 /* ---------------- the + menu ---------------- */
 
-/** Under the + button: a new note (as ⌘T makes), or a new canvas. Arrow keys move, Esc or a click elsewhere closes. */
-function AddMenu({ anchor, onNote, onCanvas, onClose }: { anchor: HTMLElement | null; onNote: () => void; onCanvas: () => void; onClose: (refocus: boolean) => void }) {
+/** Under the + button: a new note (as ⌘T makes), a new canvas or a new workbook. Arrow keys move, Esc or a click elsewhere closes. */
+function AddMenu({
+  anchor,
+  onNote,
+  onCanvas,
+  onWorkbook,
+  onClose,
+}: {
+  anchor: HTMLElement | null;
+  onNote: () => void;
+  onCanvas: () => void;
+  onWorkbook: () => void;
+  onClose: (refocus: boolean) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   useLayoutEffect(() => {
@@ -2325,6 +2405,10 @@ function AddMenu({ anchor, onNote, onCanvas, onClose }: { anchor: HTMLElement | 
         <Shapes size={16} strokeWidth={1.9} aria-hidden />
         <span>New canvas</span>
       </button>
+      <button type="button" role="menuitem" className="add-menu-item" onClick={onWorkbook}>
+        <Sheet size={16} strokeWidth={1.9} aria-hidden />
+        <span>New workbook</span>
+      </button>
     </div>
   );
 }
@@ -2355,12 +2439,12 @@ function menuSections(targets: FloatTarget[], query: string, selectedId: string 
     .filter((t) => t.kind !== 'folder')
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, RECENT_PAGES);
-  // The page or canvas chosen last stays in view even once others have changed since.
+  // The page, canvas or workbook chosen last stays in view even once others have changed since.
   const chosen = targets.find((t) => t.kind !== 'folder' && t.id === selectedId);
   if (chosen && !pages.includes(chosen)) pages = [chosen, ...pages.slice(0, RECENT_PAGES - 1)];
   return [
     { label: 'Folders', does: folderDoes, items: folders, nested: true },
-    { label: pages.some((t) => t.kind === 'canvas') ? 'Recent' : 'Recent pages', does: 'Opens in a tab', items: pages, nested: false },
+    { label: pages.some((t) => t.kind === 'canvas' || t.kind === 'workbook') ? 'Recent' : 'Recent pages', does: 'Opens in a tab', items: pages, nested: false },
   ].filter((section) => section.items.length > 0);
 }
 
@@ -2375,7 +2459,7 @@ function TargetMenu({
 }: {
   targets: FloatTarget[];
   selectedId: string | null;
-  /** Pages and canvases open in a tab already: picking one brings its tab forward. */
+  /** Pages, canvases and workbooks open in a tab already: picking one brings its tab forward. */
   openPageIds: Set<string>;
   folderDoes?: string;
   left: number;
@@ -2426,8 +2510,8 @@ function TargetMenu({
           aria-controls="target-list"
           aria-autocomplete="list"
           aria-activedescendant={items.length ? `target-opt-${active}` : undefined}
-          aria-label="Find a folder, page or canvas"
-          placeholder="Find a folder, page or canvas"
+          aria-label="Find a folder, page, canvas or workbook"
+          placeholder="Find in the binder"
           spellCheck={false}
           value={query}
           onChange={(e) => {
@@ -2486,6 +2570,8 @@ function TargetMenu({
                     <TabGlyph />
                   ) : t.kind === 'canvas' ? (
                     <Shapes size={16} strokeWidth={1.9} className="target-page" aria-hidden />
+                  ) : t.kind === 'workbook' ? (
+                    <Sheet size={16} strokeWidth={1.9} className="target-page" aria-hidden />
                   ) : t.icon ? (
                     <span className="target-emoji" aria-hidden>
                       {t.icon}
