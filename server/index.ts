@@ -92,6 +92,9 @@ app.use(express.json({ limit: '20mb' }));
 
 const COLORS = new Set(['tomato', 'marigold', 'jade', 'cobalt', 'plum', 'slate']);
 
+/** A canvas and a workbook are leaves: nothing can be filed inside them. */
+const holdsNothing = (kind: string) => kind === 'canvas' || kind === 'workbook';
+
 function bad(res: Response, message: string, status = 400) {
   res.status(status).json({ error: message });
 }
@@ -131,10 +134,10 @@ app.get('/api/nodes/:id/version', (req, res) => {
 
 app.post('/api/nodes', (req, res) => {
   const { kind, parentId, title, icon, color, content, position } = req.body ?? {};
-  if (kind !== 'folder' && kind !== 'page' && kind !== 'canvas') return bad(res, 'kind must be "folder", "page" or "canvas".');
+  if (kind !== 'folder' && kind !== 'page' && kind !== 'canvas' && kind !== 'workbook') return bad(res, 'kind must be "folder", "page", "canvas" or "workbook".');
   const parent = parentId ? getNode(parentId) : null;
   if (parentId && (!parent || parent.deletedAt)) return bad(res, 'The parent folder no longer exists.', 404);
-  if (parent?.kind === 'canvas') return bad(res, 'A canvas can’t hold pages or folders.');
+  if (parent && holdsNothing(parent.kind)) return bad(res, `A ${parent.kind} can’t hold pages or folders.`);
   if (color != null && !COLORS.has(color)) return bad(res, 'Unknown folder colour.');
   const node = createNode({ kind, parentId, title, icon, color, content, position });
   if (node.kind === 'page' && content) readReminders(node.id);
@@ -159,7 +162,8 @@ app.patch('/api/nodes/:id', (req, res) => {
 app.post('/api/nodes/:id/move', (req, res) => {
   const { parentId = null, position } = req.body ?? {};
   if (typeof position !== 'number') return bad(res, 'position must be a number.');
-  if (parentId && getNode(parentId)?.kind === 'canvas') return bad(res, 'A canvas can’t hold pages or folders.');
+  const parentKind = parentId ? getNode(parentId)?.kind : undefined;
+  if (parentKind && holdsNothing(parentKind)) return bad(res, `A ${parentKind} can’t hold pages or folders.`);
   try {
     res.json(moveNode(req.params.id, parentId, position));
   } catch (err) {

@@ -1,4 +1,4 @@
-import { CornerDownLeft, FilePlus2, Search, Shapes } from 'lucide-react';
+import { CornerDownLeft, FilePlus2, Search, Shapes, Sheet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, type SearchHit, type TreeNode } from '../lib/api';
@@ -9,7 +9,7 @@ import { DocGlyph, isDoc } from './NodeGlyph';
 
 type Result =
   | { kind: 'node'; node: Pick<TreeNode, 'id' | 'kind' | 'title' | 'icon' | 'updatedAt'>; snippet?: string }
-  | { kind: 'create'; title: string; as: 'page' | 'canvas' };
+  | { kind: 'create'; title: string; as: 'page' | 'canvas' | 'workbook' };
 
 function Highlight({ text, query }: { text: string; query: string }) {
   const q = query.trim();
@@ -83,7 +83,7 @@ export function SearchPalette() {
       return [...seen, ...rest].slice(0, 8).map((node) => ({ kind: 'node' as const, node }));
     }
     const list: Result[] = (hits ?? []).map((h) => ({ kind: 'node' as const, node: { ...h }, snippet: h.snippet }));
-    list.push({ kind: 'create', title: q, as: 'page' }, { kind: 'create', title: q, as: 'canvas' });
+    list.push({ kind: 'create', title: q, as: 'page' }, { kind: 'create', title: q, as: 'canvas' }, { kind: 'create', title: q, as: 'workbook' });
     return list;
   }, [query, hits, tree, recent]);
 
@@ -108,7 +108,7 @@ export function SearchPalette() {
             ref={inputRef}
             autoFocus
             value={query}
-            placeholder="Search pages, canvases and folders"
+            placeholder="Search pages, canvases, workbooks and folders"
             aria-label="Search"
             aria-controls="palette-results"
             onChange={(e) => setQuery(e.target.value)}
@@ -146,7 +146,7 @@ export function SearchPalette() {
                   onClick={() => choose(r)}
                 >
                   <span className="palette-glyph is-create">
-                    {r.as === 'canvas' ? <Shapes size={17} /> : <FilePlus2 size={17} />}
+                    {r.as === 'canvas' ? <Shapes size={17} /> : r.as === 'workbook' ? <Sheet size={17} /> : <FilePlus2 size={17} />}
                   </span>
                   <span className="palette-main">
                     <span className="palette-title">

@@ -1,6 +1,6 @@
 # Mewby: personal notes
 
-Mewby is a notes app that runs on your own machine. A folder tree sits on the left and a rich page editor on the right. Each folder has its own colour, and every page shows the folder it lives in, in that colour. Beside pages, a folder can hold canvases: whiteboards for flowcharts, architecture diagrams and sketches.
+Mewby is a notes app that runs on your own machine. A folder tree sits on the left and a rich page editor on the right. Each folder has its own colour, and every page shows the folder it lives in, in that colour. Beside pages, a folder can hold canvases (whiteboards for flowcharts, architecture diagrams and sketches) and workbooks (spreadsheets with formulas).
 
 ## The Mac app
 
@@ -157,6 +157,24 @@ A canvas is a whiteboard that lives in the binder beside your pages, for flowcha
 - **Fonts:** the canvas fonts come with the binder and the quick note, so canvases work offline. Chinese text uses a large font Excalidraw downloads from its CDN the first time it's needed.
 
 ## Reminders
+## Workbooks
+
+A workbook is a spreadsheet that lives in the binder beside your pages and canvases, for budgets, lists, trackers and anything you'd add up.
+
+- **Making one:** **New workbook** in the sidebar (it goes in the folder you're in), a folder's ⋯ menu (**New workbook inside**), the **Workbook** button on a folder's page, **New workbook** on Home, or search for a name and pick **Create workbook**.
+- **Typing:** click a cell and type; Enter goes down, Tab goes right, and Shift goes back the other way. Double-click a cell, or press F2 or Enter, to change what's in it, or type in the bar above the grid. Esc throws the change away. Numbers, dates (`2026-12-27`, or `27/12/2026` in your region's order), times, percentages (`15%`) and amounts with a currency sign (`$1,200`, `₹12,34,567`) are understood as you type them, and start with an apostrophe (`'0042`) to keep something as text.
+- **Formulas:** start with `=`, like `=SUM(B2:B10)` or `=B2*1.18`. While you type one, click or drag over cells (or move with the arrows) to put their address in, each reference gets its own colour in the grid, and the box under the cell suggests functions and shows what each one takes. There are about 100: sums and averages, `SUMIF`/`COUNTIFS` and friends, `IF`, `IFS`, `IFERROR`, `VLOOKUP`, `XLOOKUP`, `INDEX`/`MATCH`, text (`LEFT`, `CONCAT`, `TEXTJOIN`, `TEXT`…), dates (`TODAY`, `EDATE`, `EOMONTH`…) and rounding. Another sheet is `Sheet2!A1` (or `'My sheet'!A1`). A loop shows `#CYCLE!`, and pointing at an error says what went wrong.
+- **Formatting:** the toolbar has currency, percent, fewer or more decimals, the **123** menu (number, date, time, text and more), bold, italic, underline, strikethrough, text colour, fill colour and alignment. A formula that adds up prices shows as a price too.
+- **Rows, columns and sheets:** right-click a cell or a row or column heading to insert, delete or clear, sort, fit a column to its contents or freeze the rows above. Drag a column heading's edge to resize it, or double-click the edge to fit. Formulas follow the cells they point at when rows, columns or sheets move. Sheets are the tabs along the bottom: **+** adds one, double-click renames it, and its menu duplicates, moves or deletes it.
+- **Moving around:** arrows move (⌘ jumps to the edge of the data, Shift selects), the box at the left of the formula bar takes an address (`Q40`, `A1:C20`) to jump to, and the bar at the foot shows the sum, average and count of what's selected.
+- **Copy and paste:** ⌘C and ⌘V keep formulas and formatting within Mewby, and ⌘X moves cells. Tables pasted from Excel, Numbers, Google Sheets or a web page come in as cells; what you copy goes out as a table other apps understand. ⇧⌘V pastes values only.
+- **Filling:** drag the small square at the corner of the selection to carry on a series (1, 2, 3 or Item 1, Item 2) or copy a formula along, and ⌘D or ⌘R fills down or right. ⌘Enter puts what you typed in every selected cell. ⌘; puts in today's date.
+- **Undo:** ⌘Z and ⇧⌘Z (or ⌘Y), up to 200 steps.
+- **Importing and exporting:** the ⋯ menu has **Import CSV as a new sheet…** (CSV or TSV, up to 15 MB) and **Download this sheet as CSV**, which Excel opens with its accents intact.
+- **Saving:** a workbook saves itself like a page, with the same Saving…/Saved indicator. Open in two tabs, changes to different cells from both are kept. It reopens on the sheet you had open.
+- **Search:** sheet names and what you typed into cells (not formulas) show up in search.
+- **Rules:** a workbook sits in a folder or under a page and holds nothing itself. Star, rename, duplicate, move and trash it as you would a page. Workbooks open in the binder only, not in the quick note (yet).
+
 
 Put a reminder on any line of a page or quick note, and Mewby nudges you about that line at the time you pick.
 
@@ -243,9 +261,10 @@ The Mewby plugin for Claude Code (`plugins/mewby`) lets Claude put documents int
 ## Your data
 
 On a Mac, the binder lives in `~/Library/Application Support/Mewby/Binder`. The Mac app, `npm start` and `npm run dev` all use the same binder:
-- `notes.db`: a SQLite file with all folders, pages, canvases and the trash, your reminders, your habits (with what you told the Habits page about your day, what you turned down, and a log of each nudge and tick), your chats with Claude about each page (with the sources each one uses), your Context sources, and your settings (the companion you chose). A Context source's key or connection string is kept here too, on this Mac only, in plain text (not in the Keychain, yet), so use read-only credentials.
+- `notes.db`: a SQLite file with all folders, pages, canvases, workbooks and the trash, your reminders, your habits (with what you told the Habits page about your day, what you turned down, and a log of each nudge and tick), your chats with Claude about each page (with the sources each one uses), your Context sources, and your settings (the companion you chose). A Context source's key or connection string is kept here too, on this Mac only, in plain text (not in the Keychain, yet), so use read-only credentials.
 - `notes-before-canvases.db`: a copy of `notes.db` from just before canvases were added to it (once, the first start with canvases). Delete it once you're happy everything is there.
 - `uploads/`: pasted and dropped images.
+- `notes-before-workbooks.db`: the same kind of copy, from just before workbooks were added (once, the first start with workbooks).
 - `context/repos/`: the repositories Mewby cloned for Context. Removing a source deletes its copy.
 
 Mewby used to be called Tabs. The first time Mewby starts, it moves `~/Library/Application Support/Tabs` to `~/Library/Application Support/Mewby` in one piece, so your notes, the quick note's tabs and the dictation models all come along. `npm run app:install` also moves the old Tabs app to the Trash.
@@ -276,6 +295,7 @@ Earlier versions kept the binder in `./data` inside the project. The first start
 | Move pages and folders | Drag them in the sidebar |
 | New canvas (whiteboard) | **New canvas** in the sidebar; see Canvases above |
 | Images | Paste or drop them into a page; drag a corner to resize |
+| New workbook (spreadsheet) | **New workbook** in the sidebar; see Workbooks above |
 | Dictate (any language, written in English) | Click the mic in the toolbar, or type `/dictate`. Click it again to finish; Esc throws the recording away. See Dictation below |
 | Ask Claude | Type `/ask` or press ⌘J. With text selected, ⌘J offers writing help. `/summarize`, `/action items` and `/diagram` work on the whole note. See Ask Claude below |
 | Chat with Claude about the page | The speech-bubble button at the top right (in the quick note, in the note's header), or type `/chat` |
@@ -304,10 +324,11 @@ Pages save automatically. The indicator next to the star shows "Saving…", "Sav
 - `src/editor/`: TipTap setup, toolbar, floating menus, and custom blocks (panels, tabs, status, date, page mentions, slash menu)
 - `src/components/`: sidebar tree, page view, canvas view (`CanvasView.tsx`, loaded only when a canvas opens, with its starter diagrams in `canvasTemplates.ts`), home/folder/trash views, search palette
 - `src/canvas/`: the drawing itself and its saving (`CanvasBoard.tsx`), shared by the binder's canvas view and the quick note's canvas tab (`floating/CanvasPane.tsx`)
-- `server/canvas.ts`: canvas text for search, and the one-time change that lets an older binder hold canvases
+- `server/canvas.ts`: canvas text for search, and the one-time change that lets an older binder hold canvases and workbooks
+- Workbooks: `src/components/WorkbookView.tsx` (loaded only when a workbook opens), `src/workbook/` (`WorkbookBoard.tsx`: the toolbar, keys, clipboard and saving; `Grid.tsx`: the grid; `formula.ts`: reading and working out formulas; `ops.ts`: inserting, sorting, filling and pasting), `src/lib/workbook.ts` (the saved shape, addresses, reading typed values, CSV, merging two tabs' changes) and `server/workbook.ts` (workbook text for search)
 - Reminders: `server/reminders.ts` (the table, reading chips from saved pages and quick notes, what is due), `src/editor/extensions/Reminder.tsx` (the chip), `src/components/RemindersView.tsx` (the page and the rows), `RemindersPanel.tsx`, `ReminderDesk.tsx` (the companion and the box for a new one), `MiniCalendar.tsx` and `WhenPicker.tsx`, and in `src/lib/`: `repeat.ts` and `reminderDoc.ts` (shared with the server), `when.ts` (reading typed times, with [chrono](https://github.com/wanasit/chrono), MIT) and `reminders.ts` (the list each window keeps). The Mac app asks for what is due every 3 seconds and shows the notifications (`desktop/main.mjs`)
 - Habits: `server/habits.ts` (the tables, what is due, and the prompt for suggestions), `src/lib/habits.ts` (the schedules, their wording, and Mewby's own picks; shared with the server), `src/components/HabitsView.tsx` (the page), `HabitArt.tsx` (the drawings, animated by `src/styles/habit-art.css`) and `src/styles/habits.css`. The Mac app tells the server how long the Mac has been in use and nudges, and says when a nudge has waited long enough to make the companion cross (`desktop/main.mjs`); the bubble's nudge is in `floating/App.tsx`
-- `src/styles/`: `tokens.css` (design tokens), `app.css`, `editor.css`, `canvas.css`
+- `src/styles/`: `tokens.css` (design tokens), `app.css`, `editor.css`, `canvas.css`, `workbook.css`
 - `floating/`: the floating note window (React), and the companions shared with the binder's sidebar (`avatars.tsx`, animated by `src/styles/avatars.css`); `desktop/`: the Electron app that floats it over every app and, as Mewby.app, runs the binder's server (`desktop/server`, bundled by `vite.server.config.ts`)
 - `build/`: the app icon sources and generator (`make-icons.mjs`), the packaging script (`package-app.mjs`), and `excalidrawFonts.ts`, which builds the canvas fonts into the binder and the quick note
 - `DESIGN.md`: the visual system; read it before changing the look

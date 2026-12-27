@@ -1,0 +1,559 @@
+/* Workbook: a spreadsheet in the binder (WorkbookView.tsx around the board in src/workbook). The binder's own chrome
+   holds the title, the folder path and the page actions; under it sit the formatting toolbar, the formula bar, the
+   grid and the sheet tabs. The grid is the binder's white with Line gridlines; selection is Accent Blue. */
+
+.wb-shell {
+  --wb-head: color-mix(in oklab, var(--hover) 62%, white);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.wb-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--chrome-h);
+  padding: 0 12px 0 16px;
+  min-width: 0;
+}
+.wb-crumbs {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+}
+.wb-crumbs .crumb {
+  white-space: nowrap;
+}
+.wb-title-icon {
+  flex: none;
+  margin-left: 2px;
+  color: var(--ink-faint);
+}
+.wb-title {
+  flex: 0 1 360px;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 600 15px/1 var(--font-ui);
+  text-overflow: ellipsis;
+  transition: background 120ms, border-color 120ms, box-shadow 120ms;
+}
+.wb-title:hover {
+  background: var(--hover);
+}
+.wb-title:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--sheet);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.wb-title::placeholder {
+  color: var(--ink-faint);
+}
+.wb-bar .page-actions {
+  margin-left: auto;
+}
+
+.wb-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------------- toolbar and formula bar ---------------- */
+
+.wb-toolbar {
+  flex: none;
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wb-toolbar::-webkit-scrollbar {
+  display: none;
+}
+.wb-fmt-btn,
+.wb-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  width: auto;
+  padding: 0 4px 0 7px;
+}
+.wb-fmt-btn {
+  font: 650 12.5px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+}
+.wb-fmt-btn svg,
+.wb-menu-btn svg:last-child {
+  color: var(--ink-faint);
+}
+.wb-fmt-menu {
+  min-width: 300px;
+}
+
+.wb-formula {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  border-bottom: 1px solid var(--line);
+}
+.wb-namebox {
+  flex: none;
+  width: 104px;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 13px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.wb-namebox:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--ink);
+}
+.wb-fx {
+  flex: none;
+  padding: 0 12px;
+  color: var(--ink-faint);
+  font: italic 650 13px/1 var(--font-ui);
+  user-select: none;
+}
+.wb-bar-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 13.5px/1 var(--font-ui);
+}
+.wb-bar-input:focus {
+  outline: none;
+}
+.wb-formula:focus-within .wb-fx {
+  color: var(--accent);
+}
+
+/* ---------------- the grid ---------------- */
+
+.wb-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--sheet);
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wb-sizer {
+  position: relative;
+}
+.wb-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--sheet);
+}
+.wb-top.has-freeze {
+  box-shadow: 0 2px 0 var(--line-strong);
+}
+.wb-top-left {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  width: 48px;
+}
+.wb-corner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 24px;
+  background: var(--wb-head);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  box-sizing: border-box;
+}
+.wb-colhead,
+.wb-rowhead {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  background: var(--wb-head);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-muted);
+  font: 500 12px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.wb-colhead {
+  top: 0;
+  height: 24px;
+}
+.wb-rowhead {
+  left: 0;
+  width: 48px;
+  height: 24px;
+  font-size: 11.5px;
+}
+.wb-colhead.is-on,
+.wb-rowhead.is-on {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+.wb-colhead.is-whole,
+.wb-rowhead.is-whole {
+  background: #d6e2fa;
+}
+.wb-left {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 48px;
+}
+.wb-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  z-index: 1;
+  width: 9px;
+  height: 100%;
+  cursor: col-resize;
+}
+.wb-resizer::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.wb-resizer:hover::after,
+.wb-resizer:active::after {
+  opacity: 1;
+}
+
+.wb-band {
+  position: absolute;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 23px, var(--line) 23px 24px);
+}
+.wb-vline {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  background: var(--line);
+}
+.wb-cell {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: 0 6px;
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 13px/23px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.wb-cell.is-right {
+  text-align: right;
+}
+.wb-cell.is-center {
+  text-align: center;
+}
+.wb-cell.is-overflow {
+  background: var(--sheet);
+}
+.wb-cell.is-bold,
+.wb-field.is-bold {
+  font-weight: 650;
+}
+.wb-cell.is-italic,
+.wb-field.is-italic {
+  font-style: italic;
+}
+.wb-cell.is-underline {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wb-cell.is-strike {
+  text-decoration: line-through;
+}
+.wb-cell.is-underline.is-strike {
+  text-decoration: underline line-through;
+}
+.wb-cell.is-error {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wb-sel-tint,
+.wb-sel-range,
+.wb-sel-active,
+.wb-ref,
+.wb-marquee,
+.wb-fill-preview {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.wb-sel-tint {
+  z-index: 2;
+  background: color-mix(in oklab, var(--accent) 9%, transparent);
+}
+.wb-sel-range {
+  z-index: 2;
+  border: 1px solid var(--accent);
+}
+.wb-sel-active {
+  z-index: 3;
+  border: 2px solid var(--accent);
+}
+.wb-ref {
+  z-index: 2;
+  border: 2px solid;
+}
+.wb-marquee {
+  z-index: 3;
+  border: 2px dashed var(--accent);
+}
+.wb-fill-preview {
+  z-index: 3;
+  border: 1px dashed var(--ink-muted);
+}
+.wb-fill-handle {
+  position: absolute;
+  z-index: 4;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet);
+  background: var(--accent);
+  cursor: crosshair;
+}
+
+/* The one field that takes typing for every cell: unseen until you type, then a white box over the cell. */
+.wb-field {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font: 400 13px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+}
+.wb-field.is-editing {
+  opacity: 1;
+  background: var(--sheet);
+  color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow-float);
+  pointer-events: auto;
+}
+
+.wb-more-rows {
+  position: absolute;
+  left: 60px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--sheet);
+  color: var(--ink-2);
+  font: 600 13px/1 var(--font-ui);
+  white-space: nowrap;
+  transition: background 120ms;
+}
+.wb-more-rows:hover {
+  background: var(--hover);
+}
+
+/* ---------------- sheet tabs ---------------- */
+
+.wb-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+  background: var(--sheet);
+}
+.wb-add-sheet {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  transition: background 120ms, color 120ms;
+}
+.wb-add-sheet:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.wb-tab-list {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wb-tab-list::-webkit-scrollbar {
+  display: none;
+}
+.wb-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  color: var(--ink-muted);
+  font: 500 13px/1 var(--font-ui);
+  white-space: nowrap;
+  transition: background 120ms, color 120ms;
+}
+.wb-tab:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.wb-tab.is-current {
+  padding-right: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+.wb-tab-caret {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-xs);
+}
+.wb-tab-caret:hover {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.wb-tab-rename {
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  color: var(--ink);
+  font: 600 13px/1 var(--font-ui);
+}
+.wb-tab-rename:focus {
+  outline: none;
+}
+.wb-status {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  margin-left: auto;
+  padding: 0 8px 0 16px;
+  color: var(--ink-muted);
+  font: 400 12.5px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wb-status b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------------- function hints ---------------- */
+
+.wb-suggest {
+  min-width: 300px;
+  max-width: 440px;
+  padding: 4px;
+}
+.wb-suggest ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wb-suggest li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.wb-suggest li.is-active,
+.wb-suggest li:hover {
+  background: var(--hover);
+}
+.wb-suggest-name {
+  flex: none;
+  color: var(--ink);
+  font: 600 12.5px/1.3 var(--font-mono);
+}
+.wb-suggest-desc {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wb-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+}
+.wb-hint code {
+  color: var(--ink);
+  font: 600 12.5px/1.4 var(--font-mono);
+}
+.wb-hint span {
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 900px) {
+  .wb-crumbs {
+    display: none;
+  }
+  .wb-status {
+    display: none;
+  }
+}

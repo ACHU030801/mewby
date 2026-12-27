@@ -17,8 +17,9 @@ import { provideBinderDictation } from './editor/binderDictation';
 import { provideAi } from './editor/ai';
 import { api } from './lib/api';
 
-// The drawing code is big, so it loads the first time a canvas opens.
+// The drawing code is big, so it loads the first time a canvas opens; the grid and its formulas, a workbook.
 const CanvasView = lazy(() => import('./components/CanvasView'));
+const WorkbookView = lazy(() => import('./components/WorkbookView'));
 
 const LAST_KEY = 'tabs.last';
 
@@ -113,7 +114,7 @@ export default function App() {
   }, [treeStatus, tree]);
 
   useEffect(() => {
-    if (route.name === 'page' || route.name === 'canvas' || route.name === 'folder') localStorage.setItem(LAST_KEY, route.id);
+    if (route.name === 'page' || route.name === 'canvas' || route.name === 'workbook' || route.name === 'folder') localStorage.setItem(LAST_KEY, route.id);
     else if (route.name === 'home') localStorage.removeItem(LAST_KEY);
   }, [route]);
 
@@ -154,14 +155,19 @@ export default function App() {
     };
   }, [typing, setTyping]);
 
-  // A page link to a canvas (or the other way round) opens the node as what it is.
+  // A page link to a canvas or a workbook (or the other way round) opens the node as what it is.
   const kindOf = (id: string) => tree.find((n) => n.id === id)?.kind;
+  const doc = route.name === 'page' || route.name === 'canvas' || route.name === 'workbook' ? (kindOf(route.id) ?? route.name) : null;
   const view =
-    (route.name === 'page' || route.name === 'canvas') && (kindOf(route.id) ?? (route.name === 'canvas' ? 'canvas' : 'page')) === 'canvas' ? (
+    (route.name === 'page' || route.name === 'canvas' || route.name === 'workbook') && doc === 'canvas' ? (
       <Suspense fallback={<div className="canvas-shell is-loading" aria-busy="true" aria-label="Loading canvas" />}>
         <CanvasView key={route.id} id={route.id} />
       </Suspense>
-    ) : route.name === 'page' || route.name === 'canvas' ? (
+    ) : (route.name === 'page' || route.name === 'canvas' || route.name === 'workbook') && doc === 'workbook' ? (
+      <Suspense fallback={<div className="wb-shell is-loading" aria-busy="true" aria-label="Loading workbook" />}>
+        <WorkbookView key={route.id} id={route.id} />
+      </Suspense>
+    ) : route.name === 'page' || route.name === 'canvas' || route.name === 'workbook' ? (
       <PageView key={route.id} id={route.id} heading={route.name === 'page' ? route.heading : undefined} />
     ) : route.name === 'folder' ? (
       <FolderView id={route.id} />

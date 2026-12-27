@@ -1,7 +1,7 @@
 // Talks to the binder's own HTTP API (server/index.ts), the same one the binder page and the Mewby app use.
 // Nothing here touches the database directly, so an import is saved, searched and counted like any page.
 
-export type NodeKind = 'folder' | 'page' | 'canvas';
+export type NodeKind = 'folder' | 'page' | 'canvas' | 'workbook';
 
 export interface TreeNode {
   id: string;
@@ -56,7 +56,7 @@ export class Binder {
 
   /** Where a node opens in the binder. */
   link(node: Pick<TreeNode, 'id' | 'kind'>): string {
-    const route = node.kind === 'folder' ? 'f' : node.kind === 'canvas' ? 'c' : 'p';
+    const route = node.kind === 'folder' ? 'f' : node.kind === 'canvas' ? 'c' : node.kind === 'workbook' ? 'w' : 'p';
     return `${this.base}/#/${route}/${node.id}`;
   }
 

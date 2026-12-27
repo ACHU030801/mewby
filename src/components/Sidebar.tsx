@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
   Shapes,
+  Sheet,
   Sprout,
   Star,
   Trash2,
@@ -23,7 +24,7 @@ import { isOverdue, useNow, useReminders } from '../lib/reminders';
 import { TAB_COLORS, ancestors, childrenOf, tabFor, useStore } from '../store';
 import { CompanionPicker } from './CompanionPicker';
 import { TabGlyph } from './Icons';
-import { DocGlyph } from './NodeGlyph';
+import { DocGlyph, holdsNothing, untitled } from './NodeGlyph';
 import { MenuItem, MenuLabel, MenuSeparator, Popover, useAnchoredToggle } from './Popover';
 import { MOD } from '../editor/Toolbar';
 
@@ -41,7 +42,7 @@ export function Sidebar() {
   const createNode = useStore((s) => s.createNode);
   const moveNode = useStore((s) => s.moveNode);
   const route = useRoute();
-  const activeId = route.name === 'page' || route.name === 'canvas' || route.name === 'folder' ? route.id : null;
+  const activeId = route.name === 'page' || route.name === 'canvas' || route.name === 'workbook' || route.name === 'folder' ? route.id : null;
   const [rootDrop, setRootDrop] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -138,6 +139,11 @@ export function Sidebar() {
           <button type="button" className="sb-link" onClick={() => createNode('canvas', contextFolder?.id ?? null)}>
             <Shapes size={17} />
             <span>New canvas</span>
+            {contextFolder && <span className="sb-link-meta">in {contextFolder.title || 'Untitled'}</span>}
+          </button>
+          <button type="button" className="sb-link" onClick={() => createNode('workbook', contextFolder?.id ?? null)}>
+            <Sheet size={17} />
+            <span>New workbook</span>
             {contextFolder && <span className="sb-link-meta">in {contextFolder.title || 'Untitled'}</span>}
           </button>
         </nav>
@@ -302,7 +308,7 @@ function FlatSection({ id, title, nodes, activeId }: { id: string; title: string
                   <span className="row-glyph">
                     {n.kind === 'folder' ? <TabGlyph /> : <DocGlyph node={n} />}
                   </span>
-                  <span className="row-label">{n.title || (n.kind === 'canvas' ? 'Untitled canvas' : 'Untitled')}</span>
+                  <span className="row-label">{n.title || untitled(n.kind)}</span>
                 </a>
               </li>
             );
@@ -349,7 +355,7 @@ function TreeItem({
     if (ancestors(tree, node.id).some((a) => a.id === dragging!.id)) return null;
     const rect = e.currentTarget.getBoundingClientRect();
     const y = (e.clientY - rect.top) / rect.height;
-    // Folders hold anything; a page holds pages and canvases; a canvas holds nothing.
+    // Folders hold anything; a page holds pages, canvases and workbooks; a canvas or a workbook holds nothing.
     const canNest = node.kind === 'folder' || (node.kind === 'page' && dragging.kind !== 'folder');
     if (y < 0.28) return 'before';
     if (y > 0.72) return expanded && hasKids && canNest ? 'inside' : 'after';
@@ -446,13 +452,13 @@ function TreeItem({
             <span className="row-glyph">
               {node.kind === 'folder' ? <TabGlyph open={expanded} /> : <DocGlyph node={node} />}
             </span>
-            <span className="row-label">{node.title || (node.kind === 'folder' ? 'Untitled folder' : node.kind === 'canvas' ? 'Untitled canvas' : 'Untitled')}</span>
+            <span className="row-label">{node.title || untitled(node.kind)}</span>
           </a>
         )}
         {!renaming && (
           <span className="row-actions">
             <ItemMenu node={node} />
-            {node.kind !== 'canvas' && (
+            {!holdsNothing(node) && (
               <button
                 type="button"
                 className="row-action"
@@ -537,13 +543,16 @@ function ItemMenu({ node }: { node: TreeNode }) {
         <MoreHorizontal size={16} />
       </button>
       <Popover anchor={menu.anchor} open={menu.open} onClose={menu.close} menu className="menu" placement="right-start" label="Item actions">
-        {node.kind !== 'canvas' && (
+        {!holdsNothing(node) && (
           <>
             <MenuItem icon={<FilePlus2 size={16} />} onSelect={act(() => createNode('page', node.id))}>
               New page inside
             </MenuItem>
             <MenuItem icon={<Shapes size={16} />} onSelect={act(() => createNode('canvas', node.id))}>
               New canvas inside
+            </MenuItem>
+            <MenuItem icon={<Sheet size={16} />} onSelect={act(() => createNode('workbook', node.id))}>
+              New workbook inside
             </MenuItem>
           </>
         )}
@@ -552,7 +561,7 @@ function ItemMenu({ node }: { node: TreeNode }) {
             New folder inside
           </MenuItem>
         )}
-        {node.kind !== 'canvas' && <MenuSeparator />}
+        {!holdsNothing(node) && <MenuSeparator />}
         <MenuItem icon={<Pencil size={16} />} hint="F2" onSelect={act(() => setRenaming(node.id))}>
           Rename
         </MenuItem>

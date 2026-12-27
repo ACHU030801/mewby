@@ -13,7 +13,7 @@ const server = new McpServer(
   { name: 'mewby', title: 'Mewby', version: VERSION },
   {
     instructions: [
-      "Mewby is the person's local notes app: a binder of folders, pages (rich text) and canvases (Excalidraw drawings), running on this Mac.",
+      "Mewby is the person's local notes app: a binder of folders, pages (rich text), canvases (Excalidraw drawings) and workbooks (spreadsheets), running on this Mac.",
       'To import documents: files and folders on disk go through import_files, which reads them itself (Markdown, HTML, Word .docx, .doc, .rtf, .odt, text, .excalidraw), so their contents never need to pass through you.',
       'Anything else (a Confluence or Google Docs page, a web page, a PDF you read, text from the conversation) goes through import_text: write it as Markdown, keeping every heading, list, table, link and image.',
       'list_binder shows the folders, to choose where documents go. The tools return links to the new pages: give them to the person.',
@@ -40,7 +40,7 @@ server.registerTool(
   {
     title: 'List the Mewby binder',
     description:
-      "Lists the folders, pages and canvases in the person's Mewby binder, with folder ids, so you can choose where to import documents and see what is already there.",
+      "Lists the folders, pages, canvases and workbooks in the person's Mewby binder, with folder ids, so you can choose where to import documents and see what is already there.",
     inputSchema: {
       folder: z.string().optional().describe('Only what is inside this folder: a path such as "Projects" or a folder id. Leave it out for the whole binder.'),
       foldersOnly: z.boolean().default(false).describe('List folders only, without their pages.'),
@@ -66,18 +66,18 @@ server.registerTool(
         rootId = match!.id;
       }
       const lines: string[] = [];
-      const counts = { folder: 0, page: 0, canvas: 0 };
+      const counts = { folder: 0, page: 0, canvas: 0, workbook: 0 };
       const walk = (parentId: string | null, depth: number) => {
         for (const n of tree.filter((t) => t.parentId === parentId).sort((a, b) => a.position - b.position)) {
           counts[n.kind]++;
           if (n.kind === 'folder') lines.push(`${'  '.repeat(depth)}${n.title || 'Untitled'}/  (folder ${n.id})`);
-          else if (!foldersOnly) lines.push(`${'  '.repeat(depth)}${n.title || 'Untitled'}${n.kind === 'canvas' ? '  (canvas)' : ''}`);
+          else if (!foldersOnly) lines.push(`${'  '.repeat(depth)}${n.title || 'Untitled'}${n.kind === 'canvas' || n.kind === 'workbook' ? `  (${n.kind})` : ''}`);
           if (n.kind === 'folder') walk(n.id, depth + 1);
           if (lines.length > 600) return;
         }
       };
       walk(rootId, 0);
-      const head = `Mewby at ${binder.base}: ${counts.folder} folders, ${counts.page} pages, ${counts.canvas} canvases${rootId ? ` in "${spec}"` : ''}.`;
+      const head = `Mewby at ${binder.base}: ${counts.folder} folders, ${counts.page} pages, ${counts.canvas} canvases, ${counts.workbook} workbooks${rootId ? ` in "${spec}"` : ''}.`;
       const more = lines.length > 600 ? '\n… (cut short; list one folder for the rest)' : '';
       return { content: [{ type: 'text', text: [head, ...lines.slice(0, 600)].join('\n') + more }] };
     } catch (err) {

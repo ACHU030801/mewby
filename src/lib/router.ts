@@ -8,6 +8,7 @@ export type Route =
    */
   | { name: 'page'; id: string; heading?: string }
   | { name: 'canvas'; id: string }
+  | { name: 'workbook'; id: string }
   | { name: 'folder'; id: string }
   | { name: 'reminders' }
   | { name: 'habits' }
@@ -18,6 +19,7 @@ export function parseRoute(hash: string): Route {
   const [, kind, id, heading] = hash.replace(/^#/, '').split('/');
   if (kind === 'p' && id) return heading ? { name: 'page', id, heading: decodeURIComponent(heading) } : { name: 'page', id };
   if (kind === 'c' && id) return { name: 'canvas', id };
+  if (kind === 'w' && id) return { name: 'workbook', id };
   if (kind === 'f' && id) return { name: 'folder', id };
   if (kind === 'trash') return { name: 'trash' };
   if (kind === 'reminders') return { name: 'reminders' };
@@ -32,6 +34,8 @@ export function hrefFor(route: Route): string {
       return route.heading ? `#/p/${route.id}/${encodeURIComponent(route.heading)}` : `#/p/${route.id}`;
     case 'canvas':
       return `#/c/${route.id}`;
+    case 'workbook':
+      return `#/w/${route.id}`;
     case 'folder':
       return `#/f/${route.id}`;
     case 'trash':
@@ -54,13 +58,13 @@ export function navigate(route: Route, replace = false) {
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
-type Openable = { id: string; kind: 'folder' | 'page' | 'canvas' };
+type Openable = { id: string; kind: 'folder' | 'page' | 'canvas' | 'workbook' };
 
-/** Where a folder, page or canvas opens. */
+/** Where a folder, page, canvas or workbook opens. */
 export const routeFor = (node: Openable): Route =>
-  node.kind === 'folder' ? { name: 'folder', id: node.id } : node.kind === 'canvas' ? { name: 'canvas', id: node.id } : { name: 'page', id: node.id };
+  node.kind === 'folder' || node.kind === 'canvas' || node.kind === 'workbook' ? { name: node.kind, id: node.id } : { name: 'page', id: node.id };
 
-/** The link to a folder, page or canvas. */
+/** The link to a folder, page, canvas or workbook. */
 export const hrefOf = (node: Openable) => hrefFor(routeFor(node));
 
 export const openNode = (node: Openable) => navigate(routeFor(node));

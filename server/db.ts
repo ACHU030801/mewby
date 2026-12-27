@@ -1,12 +1,13 @@
 import { DatabaseSync } from 'node:sqlite';
 import { cpSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { appFolder } from './appFolder.ts';
-import { allowCanvases, canvasText, isCanvasScene } from './canvas.ts';
+import { allowKinds, canvasText, isCanvasScene } from './canvas.ts';
+import { isWorkbook, workbookText } from './workbook.ts';
 import { dirname, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { seedFolders } from './seed.ts';
 
-export type NodeKind = 'folder' | 'page' | 'canvas';
+export type NodeKind = 'folder' | 'page' | 'canvas' | 'workbook';
 
 export interface TreeNode {
   id: string;
@@ -91,7 +92,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS nodes (
     id          TEXT PRIMARY KEY,
     parent_id   TEXT REFERENCES nodes(id) ON DELETE CASCADE,
-    kind        TEXT NOT NULL CHECK (kind IN ('folder','page','canvas')),
+    kind        TEXT NOT NULL CHECK (kind IN ('folder','page','canvas','workbook')),
     title       TEXT NOT NULL DEFAULT '',
     icon        TEXT,
     color       TEXT,
@@ -115,11 +116,11 @@ db.exec(`
   -- Kept for a short while by an earlier version, which added quick notes to the end of pages.
   DROP TABLE IF EXISTS appends;
 `);
-// Binders from before canvases allow only folders and pages; this widens them once, after a backup copy.
+// Binders from before canvases or workbooks allow fewer kinds; this widens them once, after a backup copy.
 try {
-  allowCanvases(db, join(DATA_DIR, 'notes-before-canvases.db'));
+  allowKinds(db, join(DATA_DIR, 'notes-before-workbooks.db'));
 } catch (err) {
-  // The binder still opens; only new canvases are refused until the next start manages it.
+  // The binder still opens; only the new kinds are refused until the next start manages it.
   console.warn((err as Error).message);
 }
 
@@ -159,9 +160,10 @@ function toFull(row: Row): FullNode {
   };
 }
 
-/** Walks a TipTap JSON document and returns its readable text; for a canvas, the words drawn on it. */
+/** Walks a TipTap JSON document and returns its readable text; for a canvas, the words drawn on it; for a workbook, its cells. */
 export function extractText(doc: unknown): string {
   if (isCanvasScene(doc)) return canvasText(doc);
+  if (isWorkbook(doc)) return workbookText(doc);
   const parts: string[] = [];
   const walk = (n: any) => {
     if (!n || typeof n !== 'object') return;

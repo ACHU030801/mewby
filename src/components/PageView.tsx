@@ -13,6 +13,7 @@ import {
   Minimize2,
   MoreHorizontal,
   Shapes,
+  Sheet,
   Smile,
   Star,
   TextQuote,
@@ -486,7 +487,7 @@ function PageEditor({ node, heading }: { node: FullNode; heading?: string }) {
                   {children.map((c) => (
                     <li key={c.id}>
                       <a href={hrefOf(c)} onClick={(e) => (e.preventDefault(), openNode(c))}>
-                        <span className="child-icon">{c.icon ?? (c.kind === 'canvas' ? <Shapes size={16} strokeWidth={1.75} /> : <FileText size={16} strokeWidth={1.75} />)}</span>
+                        <span className="child-icon">{c.icon ?? (c.kind === 'canvas' ? <Shapes size={16} strokeWidth={1.75} /> : c.kind === 'workbook' ? <Sheet size={16} strokeWidth={1.75} /> : <FileText size={16} strokeWidth={1.75} />)}</span>
                         <span className="child-title">{c.title || 'Untitled'}</span>
                         <span className="child-meta">{relativeTime(c.updatedAt)}</span>
                       </a>

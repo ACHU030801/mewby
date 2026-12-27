@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import CanvasBoard, { CanvasConflict, type CanvasBoardHandle, type CanvasIO } from '../canvas/CanvasBoard';
 import { handedOver, received } from '../canvas/diagram';
 import { ApiError, api, type FullNode } from '../lib/api';
-import { navigate } from '../lib/router';
+import { navigate, routeFor } from '../lib/router';
 import { ancestors, colorOf, useStore } from '../store';
 import { SaveIndicator } from './PageView';
 import { MenuItem, MenuSeparator, Popover, useAnchoredToggle } from './Popover';
@@ -20,7 +20,7 @@ export default function CanvasView({ id }: { id: string }) {
       .get(id)
       .then((node) => {
         // An old link to a page that isn't a canvas: open it as what it is.
-        if (node.kind !== 'canvas') return navigate(node.kind === 'folder' ? { name: 'folder', id } : { name: 'page', id }, true);
+        if (node.kind !== 'canvas') return navigate(routeFor(node), true);
         setState({ status: 'ready', node });
         pushRecent(id);
       })

@@ -1,12 +1,13 @@
 import type { JSONContent } from '@tiptap/react';
 import type { CanvasScene } from './canvas';
+import type { Workbook } from './workbook';
 import type { Reminder, ReminderPatch } from './reminders';
 import type { Repeat } from './repeat';
 import type { Declined, Habit, HabitPlan, HabitProfile, HabitSource } from './habits';
 import type { ChatSummary, ChatTurn, SavedChat } from './chats';
 import type { AwsProfile, ChatStep, ContextTools, FoundRepo, Source, SourceInput, SourcePatch } from './context';
 
-export type NodeKind = 'folder' | 'page' | 'canvas';
+export type NodeKind = 'folder' | 'page' | 'canvas' | 'workbook';
 export type TabColor = 'tomato' | 'marigold' | 'jade' | 'cobalt' | 'plum' | 'slate';
 
 export interface TreeNode {
@@ -24,7 +25,7 @@ export interface TreeNode {
 }
 
 export interface FullNode extends TreeNode {
-  /** A page's document; a canvas's content is its scene (see isCanvasScene). */
+  /** A page's document; a canvas's content is its scene (see isCanvasScene), a workbook's its sheets (see isWorkbook). */
   content: JSONContent | null;
   fullWidth: boolean;
   wordCount: number;
@@ -137,7 +138,7 @@ export const api = {
     title?: string;
     icon?: string | null;
     color?: TabColor | null;
-    content?: JSONContent | CanvasScene;
+    content?: JSONContent | CanvasScene | Workbook;
     position?: number;
   }) => request<FullNode>('/api/nodes', { method: 'POST', body: JSON.stringify(body) }),
   update: (
@@ -146,7 +147,7 @@ export const api = {
       title: string;
       icon: string | null;
       color: TabColor | null;
-      content: JSONContent | CanvasScene;
+      content: JSONContent | CanvasScene | Workbook;
       starred: boolean;
       fullWidth: boolean;
       /** The version the content was edited from. A save from an older version is refused (409) with the newer page. */
