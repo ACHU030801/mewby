@@ -111,6 +111,23 @@ button:disabled {
 .bubble:active .cat {
   transform: scale(0.95);
 }
+/* The companion in 3D (Companion3D.tsx): a canvas over the art box, with room around it for its jumps, twirl, Zs,
+   notes and sparkles (ROOM, 12 of the 64 units on every side, so 11/7 of the bubble), centred where the art box is.
+   The pointer goes through it to the bubble and the svg under it, which keep the companion's hover and its life. A
+   soft light rim keeps it visible on a dark desktop, like the flat drawings' glow. */
+.cat-3d {
+  position: absolute;
+  left: calc(var(--bubble, 56px) * -2 / 7);
+  top: calc(var(--bubble, 56px) * -5 / 14);
+  width: calc(var(--bubble, 56px) * 11 / 7);
+  height: calc(var(--bubble, 56px) * 11 / 7);
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px rgb(238 241 255 / 0.45)) drop-shadow(0 1px 1px rgb(18 23 41 / 0.3)) drop-shadow(0 8px 10px rgb(18 23 41 / 0.32));
+  transition: transform 140ms var(--ease-out);
+}
+.bubble:active .cat-3d {
+  transform: scale(0.95);
+}
 .cat .av-fur {
   transition: fill 180ms;
 }
@@ -160,790 +177,6 @@ button:disabled {
   }
 }
 
-/* ---------- the whole panda's life (Cat.tsx) ----------
-   It sits, stands up and strolls a little way along the screen and back (desktop/main.mjs moves the window; the
-   legs and the waddle are here), naps after a long quiet spell, grins now and then, jumps for a filed note or a habit
-   done, and gets cross at a habit left waiting. Its faces show under reduced motion too; what moves doesn't. */
-.cat.av-sitting-panda {
-  /* Which way it walks: 1 to the right, -1 to the left. */
-  --pd-dir: 1;
-}
-.cat.av-sitting-panda.is-walk-left {
-  --pd-dir: -1;
-}
-.cat.av-sitting-panda .av-torso {
-  transform-origin: 32px 60px;
-  transition: transform 260ms var(--ease-out);
-}
-/* Each leg swings from its hip, under the body. */
-.cat.av-sitting-panda .av-step-left {
-  transform-origin: 25.4px 47px;
-}
-.cat.av-sitting-panda .av-step-right {
-  transform-origin: 38.6px 47px;
-}
-.cat.av-sitting-panda :is(.av-seat, .av-stance) {
-  transition: opacity 140ms;
-}
-.cat.av-sitting-panda .av-arm-left {
-  transform-origin: 23px 32px;
-}
-.cat.av-sitting-panda .av-head {
-  transform-origin: 32px 33px;
-  transition: transform 700ms var(--ease-out);
-}
-.cat.av-sitting-panda.is-standing .av-torso {
-  transform: translateY(-8.5px);
-}
-.cat.av-sitting-panda.is-standing .av-seat {
-  opacity: 0;
-}
-.cat.av-sitting-panda.is-standing .av-stance {
-  opacity: 1;
-}
-/* A grin now and then, with the happy eyes; and on waking, a yawn. */
-.cat.av-sitting-panda:is(.is-smile, .is-dance) .av-eyes {
-  opacity: 0;
-}
-.cat.av-sitting-panda:is(.is-smile, .is-dance) .av-happy {
-  opacity: 1;
-}
-.cat.av-sitting-panda:is(.is-smile, .is-waking, .is-dance) .av-grin {
-  opacity: 1;
-}
-.cat.av-sitting-panda:is(.is-smile, .is-waking, .is-dance) .av-smile {
-  opacity: 0;
-}
-.cat.av-sitting-panda:is(.is-smile, .is-happy, .is-dance) .av-blush ellipse {
-  opacity: 0.9;
-}
-/* Asleep, or yawning awake: eyes shut, ears down, and Zs rising. At its spot it naps like a baby panda: it lies down
-   on its tummy (pd-nap comes in over the sitting body, pd-up, which then goes), its head settling onto its paws with a
-   cheek tipped down, hugging its bamboo (pd-nap-front), a back foot up behind, its cheeks rosy and a bubble at its
-   nose. Waking, it sits up: the sitting body comes back under the lying one before that goes. Asleep on its feet (the
-   binder gone while it was out strolling, so it walks home asleep) its head just nods. */
-.cat.av-sitting-panda:is(.is-asleep, .is-waking) :is(.av-eyes, .av-happy) {
-  opacity: 0;
-}
-.cat.av-sitting-panda:is(.is-asleep, .is-waking) .av-shut {
-  opacity: 1;
-}
-.cat.av-sitting-panda.is-asleep {
-  --perk: -0.6;
-}
-.cat.av-sitting-panda.is-asleep .av-zzz {
-  opacity: 1;
-}
-.cat.av-sitting-panda.is-asleep .av-head {
-  transform: rotate(7deg) translateY(1.2px);
-}
-.cat.av-sitting-panda :is(.pd-up, .pd-nap, .pd-nap-front, .pd-bubble) {
-  transition: opacity 200ms;
-}
-.cat.av-sitting-panda :is(.pd-nap, .pd-nap-front) {
-  transition-delay: 140ms;
-}
-.cat.av-sitting-panda.is-asleep:not(.is-standing) .pd-up {
-  opacity: 0;
-  transition-delay: 140ms;
-}
-.cat.av-sitting-panda.is-asleep:not(.is-standing) :is(.pd-nap, .pd-nap-front, .pd-bubble) {
-  opacity: 1;
-  transition-delay: 0s;
-}
-.cat.av-sitting-panda.is-asleep:not(.is-standing) .av-head {
-  transform: translate(-8px, 20px) rotate(-11deg) scale(0.9);
-  transition-duration: 1100ms;
-}
-.cat.av-sitting-panda.is-asleep:not(.is-standing) .av-zzz {
-  transform: translate(-10px, 14px);
-}
-.cat.av-sitting-panda.is-asleep:not(.is-standing) .av-blush ellipse {
-  opacity: 0.85;
-}
-.cat.av-sitting-panda.is-asleep:not(.is-standing) .pd-shadow {
-  transform: scale(1.6, 1);
-}
-/* Cross, as in a picture the user gave: the bamboo put away and arms folded over its chest; heavy brows slanting
-   down to the nose over white glaring eyes, creases between them, a small frown and big pink cheeks. */
-.cat.av-sitting-panda :is(.pd-arms, .pd-crossed, .pd-patches, .pd-glare, .av-eyes) {
-  transition: opacity 160ms;
-}
-.cat.av-sitting-panda.is-angry :is(.pd-arms, .pd-patches, .av-eyes, .av-smile, .av-grin) {
-  opacity: 0;
-}
-.cat.av-sitting-panda.is-angry :is(.pd-crossed, .pd-glare, .av-frown) {
-  opacity: 1;
-}
-.cat.av-sitting-panda .av-blush ellipse {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity 200ms, transform 200ms;
-}
-.cat.av-sitting-panda.is-angry .av-blush ellipse {
-  opacity: 1;
-  transform: scale(1.3);
-}
-/* Its breath, its leaves, each leaf about where it grows, and the shadow under it. */
-.cat.av-sitting-panda .av-breath {
-  transform-origin: 32px 60px;
-}
-.cat.av-sitting-panda .pd-leaflet:nth-child(1) {
-  transform-origin: 51.4px 30.4px;
-}
-.cat.av-sitting-panda .pd-leaflet:nth-child(2) {
-  transform-origin: 51.8px 31.2px;
-}
-.cat.av-sitting-panda .pd-leaflet:nth-child(3) {
-  transform-origin: 50.2px 36.4px;
-}
-.cat.av-sitting-panda .pd-shadow {
-  transform-origin: 32px 61.6px;
-  transition: transform 700ms var(--ease-out);
-}
-/* The nose bubble grows from its nostril; the dreaming foot turns at the heel. */
-.cat.av-sitting-panda .pd-bubble {
-  transform-origin: 34.2px 28.2px;
-}
-.cat.av-sitting-panda .pd-dream {
-  transform-origin: 48px 57px;
-}
-/* A paw raised, to wave, to cheer or to dance, shows its pink palm. */
-.cat.av-sitting-panda:is(.is-wave, .is-happy, .is-dance) .pd-palm {
-  opacity: 1;
-}
-/* Dancing (the menu's Happy Dance): happy eyes, a grin, rosy cheeks and ears up; the bamboo swings from its shoulder. */
-.cat.av-sitting-panda.is-dance {
-  --perk: 0.6;
-}
-.cat.av-sitting-panda .pd-arm-right {
-  transform-origin: 41px 32px;
-}
-/* Waving hello, it grins. */
-.cat.av-sitting-panda.is-wave .av-grin {
-  opacity: 1;
-}
-.cat.av-sitting-panda.is-wave .av-smile {
-  opacity: 0;
-}
-/* Curious: the head tilts to one side (--pd-tilt, set by Cat.tsx) and the ears prick up. */
-.cat.av-sitting-panda.is-tilt {
-  --perk: 0.8;
-}
-.cat.av-sitting-panda.is-tilt .av-head {
-  transform: rotate(calc(var(--pd-tilt, -1) * 9deg));
-}
-/* Humming a tune: eyes closed happily, rosy, swaying, with notes rising. */
-.cat.av-sitting-panda.is-hum .av-eyes {
-  opacity: 0;
-}
-.cat.av-sitting-panda.is-hum .av-happy {
-  opacity: 1;
-}
-.cat.av-sitting-panda:is(.is-wave, .is-hum) .av-blush ellipse {
-  opacity: 0.85;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Never stock-still: it breathes, a breeze stirs the bamboo, and each leaf flutters on its own. */
-  .cat.av-sitting-panda:not(.is-asleep, .is-angry, .is-walking) .av-breath {
-    animation: pd-idle 4.8s ease-in-out infinite;
-  }
-  .cat.av-sitting-panda:not(.is-walking, .is-happy, .is-twitch-left, .is-twitch-right) .av-leaf {
-    animation: pd-breeze 7s ease-in-out infinite;
-  }
-  .cat.av-sitting-panda .pd-leaflet {
-    animation: pd-flutter 3.6s ease-in-out infinite;
-  }
-  .cat.av-sitting-panda .pd-leaflet:nth-child(2) {
-    animation-duration: 4.4s;
-    animation-delay: -1.3s;
-  }
-  .cat.av-sitting-panda .pd-leaflet:nth-child(3) {
-    animation-duration: 5.2s;
-    animation-delay: -2.6s;
-  }
-  /* The shadow shrinks and fades as it leaves the ground. */
-  .cat.av-sitting-panda.is-happy .pd-shadow {
-    animation: pd-shadow 780ms var(--ease-out);
-  }
-  .cat.av-sitting-panda.is-hop .pd-shadow {
-    animation: pd-shadow-hop 520ms var(--ease-out);
-  }
-  /* A wave hello, the paw swinging beside its head. */
-  .cat.av-sitting-panda.is-wave .av-arm-left {
-    animation: pd-wave 1.9s var(--ease-out) both;
-  }
-  /* Humming: swaying side to side, two notes rising. */
-  .cat.av-sitting-panda.is-hum .av-torso {
-    animation: pd-hum 2.8s ease-in-out;
-  }
-  .cat.av-sitting-panda.is-hum .pd-notes {
-    opacity: 1;
-  }
-  .cat.av-sitting-panda.is-hum .pd-notes > g {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pd-note 1.4s ease-out 2 both;
-  }
-  .cat.av-sitting-panda.is-hum .pd-notes > g:nth-child(2) {
-    animation-delay: 0.7s;
-    animation-iteration-count: 1;
-  }
-  /* A happy dance: up on its feet, it bounces to a beat (every 0.4 seconds) for 2.4 seconds, swaying side to side
-     with its head bobbing against the sway, kicking a foot out on each beat, one paw up and waving, the bamboo swung
-     about and notes popping up; then a twirl, a ta-da, and it sits down again. */
-  .cat.av-sitting-panda.is-dance .av-seat {
-    opacity: 0;
-  }
-  .cat.av-sitting-panda.is-dance .av-stance {
-    opacity: 1;
-  }
-  .cat.av-sitting-panda.is-dance .av-torso {
-    animation: pd-dance 3.2s linear both;
-  }
-  .cat.av-sitting-panda.is-dance .av-head {
-    animation: pd-dance-head 3.2s ease-in-out both;
-  }
-  .cat.av-sitting-panda.is-dance .av-step-left {
-    animation: pd-kick-left 3.2s ease-out both;
-  }
-  .cat.av-sitting-panda.is-dance .av-step-right {
-    animation: pd-kick-right 3.2s ease-out both;
-  }
-  .cat.av-sitting-panda.is-dance .av-arm-left {
-    animation: pd-dance-paw 3.2s ease-in-out both;
-  }
-  .cat.av-sitting-panda.is-dance .pd-arm-right {
-    animation: pd-dance-stalk 3.2s ease-in-out both;
-  }
-  .cat.av-sitting-panda.is-dance .av-body {
-    animation: pd-twirl 3.2s ease-in-out both;
-  }
-  .cat.av-sitting-panda.is-dance .pd-notes {
-    opacity: 1;
-    transform: translate(-1px, 7px);
-  }
-  .cat.av-sitting-panda.is-dance .pd-notes > g {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pd-note 0.8s ease-out 4 both;
-  }
-  .cat.av-sitting-panda.is-dance .pd-notes > g:nth-child(2) {
-    animation-delay: 0.4s;
-    animation-iteration-count: 3;
-  }
-  /* Cross: a stamp of the foot, twice, with a shudder, then a huff (a breath in, the folded arms rising, and out),
-     every few seconds. */
-  .cat.av-sitting-panda.is-angry:not(.is-walking) .av-breath {
-    animation: pd-huff 3.2s ease-in-out infinite;
-  }
-  .cat.av-sitting-panda.is-angry .av-stomp {
-    transform-origin: 25px 51px;
-    animation: pd-stomp 3.2s ease-in infinite;
-  }
-  .cat.av-sitting-panda.is-angry .av-torso {
-    animation: pd-shake 3.2s linear infinite;
-  }
-  /* Asleep: slow breaths and Zs, one after another. Waking: a stretch. */
-  .cat.av-sitting-panda.is-asleep .av-torso {
-    animation: pd-breathe 3.6s ease-in-out infinite;
-  }
-  .cat.av-sitting-panda.is-asleep .av-zzz path {
-    animation: pd-z 3.6s ease-out infinite both;
-  }
-  .cat.av-sitting-panda.is-asleep .av-zzz path:nth-child(2) {
-    animation-delay: 1.2s;
-  }
-  .cat.av-sitting-panda.is-asleep .av-zzz path:nth-child(3) {
-    animation-delay: 2.4s;
-  }
-  /* Napping: the bubble at its nose swells as it breathes out and shrinks as it breathes in, and every third breath
-     it swells too far and pops; now and then the back foot twitches in a dream. */
-  .cat.av-sitting-panda.is-asleep:not(.is-standing) .pd-bubble {
-    animation: pd-bubble 10.8s ease-in-out infinite;
-  }
-  .cat.av-sitting-panda.is-asleep:not(.is-standing) .pd-dream {
-    animation: pd-dream 9s ease-in-out infinite;
-  }
-  .cat.av-sitting-panda.is-waking .av-arm-left {
-    animation: pd-stretch 1100ms var(--ease-out);
-  }
-  /* A jump, paw in the air and legs tucked, for a note filed or a habit done; a little hop now and then. */
-  .cat.av-sitting-panda.is-happy .av-body {
-    animation: pd-jump 780ms var(--ease-out);
-  }
-  .cat.av-sitting-panda.is-happy .av-arm-left {
-    animation: pd-cheer 780ms var(--ease-out);
-  }
-  .cat.av-sitting-panda.is-happy .av-seat {
-    transform-origin: 32px 52px;
-    animation: pd-tuck 780ms var(--ease-out);
-  }
-  .cat.av-sitting-panda.is-hop .av-body {
-    animation: cat-hop 520ms var(--ease-out);
-  }
-  /* Walking: a stride, each leg swinging through in the air to land ahead (the way it's going) and pushing back
-     along the ground while the other swings, half a step apart; the body rising over each passing leg, leaning into
-     the walk and rocking onto the leg it stands on; the free arm swinging against its leg; the leaves bouncing.
-     Quicker when it hurries home. Last, so a walk home outranks a mood's motion. */
-  .cat.av-sitting-panda.is-walking .av-torso {
-    animation: pd-gait 600ms linear infinite;
-  }
-  .cat.av-sitting-panda.is-walking .av-step-left {
-    animation: pd-stride 600ms linear infinite;
-  }
-  .cat.av-sitting-panda.is-walking .av-step-right {
-    animation: pd-stride 600ms linear -300ms infinite;
-  }
-  .cat.av-sitting-panda.is-walking .av-arm-left {
-    animation: pd-arm 600ms ease-in-out infinite;
-  }
-  .cat.av-sitting-panda.is-walking .av-leaf {
-    animation: av-leaf 1120ms ease-in-out infinite;
-  }
-  .cat.av-sitting-panda.is-walking.is-hurry :is(.av-torso, .av-step-left, .av-arm-left) {
-    animation-duration: 340ms;
-  }
-  .cat.av-sitting-panda.is-walking.is-hurry .av-step-right {
-    animation-duration: 340ms;
-    animation-delay: -170ms;
-  }
-}
-/* One stride of a leg: behind and pushing off (0%), lifted and swinging through (25%), ahead with the foot down
-   (50%), then back along the ground under the body (to 100%). Rotating about the hip, a positive angle puts the foot
-   to the left, so --pd-dir turns "ahead" the way it walks. */
-@keyframes pd-stride {
-  0%,
-  100% {
-    transform: rotate(calc(var(--pd-dir) * 17deg));
-    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
-  }
-  25% {
-    transform: translateY(-3px) rotate(calc(var(--pd-dir) * -2deg));
-    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
-  }
-  50% {
-    transform: rotate(calc(var(--pd-dir) * -17deg));
-    animation-timing-function: linear;
-  }
-}
-/* The body over the legs: lowest as each foot lands, highest as the other passes under it, leaning a little into
-   the walk and rocking onto the standing leg. */
-@keyframes pd-gait {
-  0%,
-  50%,
-  100% {
-    transform: translateY(-7.9px) rotate(calc(var(--pd-dir) * 2deg));
-    animation-timing-function: ease-out;
-  }
-  25% {
-    transform: translateY(-9.6px) rotate(calc(var(--pd-dir) * 2deg + 2.5deg));
-    animation-timing-function: ease-in;
-  }
-  75% {
-    transform: translateY(-9.6px) rotate(calc(var(--pd-dir) * 2deg - 2.5deg));
-    animation-timing-function: ease-in;
-  }
-}
-@keyframes pd-arm {
-  0%,
-  100% {
-    transform: rotate(calc(var(--pd-dir) * -11deg));
-  }
-  50% {
-    transform: rotate(calc(var(--pd-dir) * 11deg));
-  }
-}
-@keyframes pd-jump {
-  16% {
-    transform: scale(1.06, 0.9);
-  }
-  46% {
-    transform: translateY(-10px) scale(0.97, 1.04);
-  }
-  62% {
-    transform: translateY(-10px);
-  }
-  86% {
-    transform: translateY(0) scale(1.05, 0.93);
-  }
-}
-@keyframes pd-cheer {
-  30%,
-  72% {
-    transform: rotate(115deg);
-  }
-}
-@keyframes pd-tuck {
-  40%,
-  64% {
-    transform: translateY(-1.5px) scaleY(0.85);
-  }
-}
-@keyframes pd-stretch {
-  35%,
-  65% {
-    transform: rotate(120deg);
-  }
-}
-@keyframes pd-breathe {
-  50% {
-    transform: scale(1.02, 1.035);
-  }
-}
-@keyframes pd-z {
-  0% {
-    opacity: 0;
-    transform: translate(0, 1.5px);
-  }
-  20%,
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(2px, -3.5px);
-  }
-}
-/* Three breaths, in time with pd-breathe (in to its middle, out to its end), starting with none: a bubble grows as
-   it breathes out, shrinks as it breathes in, grows again, shrinks, then swells too far and pops. */
-@keyframes pd-bubble {
-  0%,
-  16.7% {
-    transform: scale(0.1);
-    opacity: 0;
-  }
-  17.5% {
-    transform: scale(0.12);
-    opacity: 1;
-  }
-  33.3% {
-    transform: scale(0.8);
-  }
-  50% {
-    transform: scale(0.3);
-  }
-  66.7% {
-    transform: scale(0.95);
-  }
-  83.3% {
-    transform: scale(0.35);
-  }
-  98% {
-    transform: scale(1.35);
-    opacity: 1;
-    animation-timing-function: linear;
-  }
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-@keyframes pd-dream {
-  0%,
-  84%,
-  100% {
-    transform: none;
-  }
-  87%,
-  93% {
-    transform: rotate(-10deg);
-  }
-  90% {
-    transform: rotate(3deg);
-  }
-}
-@keyframes pd-huff {
-  0%,
-  34%,
-  100% {
-    transform: none;
-  }
-  56% {
-    transform: scale(1.02, 1.04);
-    animation-timing-function: ease-in;
-  }
-  66% {
-    transform: none;
-  }
-}
-@keyframes pd-stomp {
-  0%,
-  11%,
-  22%,
-  100% {
-    transform: none;
-  }
-  6%,
-  17% {
-    transform: translateY(-3.4px) rotate(-14deg);
-  }
-}
-@keyframes pd-shake {
-  0%,
-  10.5%,
-  13.5%,
-  21.5%,
-  24.5%,
-  100% {
-    transform: none;
-  }
-  11.5%,
-  22.5% {
-    transform: translateX(-0.7px);
-  }
-  12.5%,
-  23.5% {
-    transform: translateX(0.7px);
-  }
-}
-@keyframes pd-idle {
-  50% {
-    transform: scale(1.01, 1.022);
-  }
-}
-@keyframes pd-breeze {
-  30% {
-    transform: rotate(-3.5deg);
-  }
-  65% {
-    transform: rotate(2deg);
-  }
-}
-@keyframes pd-flutter {
-  50% {
-    transform: rotate(-6deg);
-  }
-}
-@keyframes pd-shadow {
-  16% {
-    transform: scale(1.06, 1);
-  }
-  46%,
-  62% {
-    transform: scale(0.72);
-    opacity: 0.55;
-  }
-  86% {
-    transform: scale(1.05, 1);
-  }
-}
-@keyframes pd-shadow-hop {
-  35% {
-    transform: scale(0.82);
-    opacity: 0.7;
-  }
-}
-/* Up beside its head, the paw swings back and forth three times, then comes down. */
-@keyframes pd-wave {
-  0%,
-  100% {
-    transform: none;
-  }
-  16% {
-    transform: rotate(112deg);
-  }
-  28%,
-  52% {
-    transform: rotate(96deg);
-  }
-  40%,
-  64% {
-    transform: rotate(114deg);
-  }
-  80% {
-    transform: rotate(106deg);
-  }
-}
-@keyframes pd-hum {
-  12.5%,
-  62.5% {
-    transform: rotate(-4deg);
-  }
-  37.5%,
-  87.5% {
-    transform: rotate(4deg);
-  }
-}
-/* The dance, in beats of 12.5% (0.4 seconds): up onto its feet; down on each beat leaning one way then the other,
-   up between; up on its toes for the twirl; ta-da; and down to sit. */
-@keyframes pd-dance {
-  0% {
-    transform: none;
-    animation-timing-function: ease-out;
-  }
-  8% {
-    transform: translateY(-8.5px);
-  }
-  12.5%,
-  37.5%,
-  62.5% {
-    transform: translateY(-7px) rotate(-6deg);
-    animation-timing-function: ease-out;
-  }
-  25%,
-  50%,
-  75% {
-    transform: translateY(-7px) rotate(6deg);
-    animation-timing-function: ease-out;
-  }
-  18.75%,
-  31.25%,
-  43.75%,
-  56.25%,
-  68.75% {
-    transform: translateY(-9.8px);
-    animation-timing-function: ease-in;
-  }
-  82% {
-    transform: translateY(-11px);
-  }
-  90% {
-    transform: translateY(-8.5px);
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes pd-dance-head {
-  0%,
-  8%,
-  18.75%,
-  31.25%,
-  43.75%,
-  56.25%,
-  68.75%,
-  80%,
-  100% {
-    transform: none;
-  }
-  12.5%,
-  37.5%,
-  62.5% {
-    transform: rotate(8deg);
-  }
-  25%,
-  50%,
-  75% {
-    transform: rotate(-8deg);
-  }
-}
-/* Leaning one way puts its weight on that foot, so the other kicks out. */
-@keyframes pd-kick-left {
-  0%,
-  18.75%,
-  31.25%,
-  43.75%,
-  56.25%,
-  68.75%,
-  81.25%,
-  100% {
-    transform: none;
-  }
-  25%,
-  50%,
-  75% {
-    transform: translateY(-2.5px) rotate(16deg);
-  }
-}
-@keyframes pd-kick-right {
-  0%,
-  8%,
-  18.75%,
-  31.25%,
-  43.75%,
-  56.25%,
-  68.75%,
-  100% {
-    transform: none;
-  }
-  12.5%,
-  37.5%,
-  62.5% {
-    transform: translateY(-2.5px) rotate(-16deg);
-  }
-}
-@keyframes pd-dance-paw {
-  0%,
-  100% {
-    transform: none;
-  }
-  8% {
-    transform: rotate(120deg);
-  }
-  12.5%,
-  25%,
-  37.5%,
-  50%,
-  62.5%,
-  75% {
-    transform: rotate(138deg);
-  }
-  18.75%,
-  31.25%,
-  43.75%,
-  56.25%,
-  68.75% {
-    transform: rotate(112deg);
-  }
-  82%,
-  92% {
-    transform: rotate(150deg);
-  }
-}
-@keyframes pd-dance-stalk {
-  0%,
-  100% {
-    transform: none;
-  }
-  12.5%,
-  37.5%,
-  62.5% {
-    transform: rotate(-18deg);
-  }
-  25%,
-  50%,
-  75% {
-    transform: rotate(-1deg);
-  }
-  90% {
-    transform: rotate(-10deg);
-  }
-}
-/* A twirl: narrowing to turn away, round to its other side, and back. */
-@keyframes pd-twirl {
-  0%,
-  76%,
-  92%,
-  100% {
-    transform: none;
-  }
-  80% {
-    transform: scaleX(0.08);
-  }
-  84% {
-    transform: scaleX(-1);
-  }
-  88% {
-    transform: scaleX(0.08);
-  }
-}
-@keyframes pd-note {
-  0% {
-    opacity: 0;
-    transform: translate(0, 1.5px) scale(0.8);
-  }
-  20%,
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(1.5px, -4px) rotate(10deg);
-  }
-}
 
 .bubble-badge {
   position: absolute;
@@ -1018,9 +251,9 @@ button:disabled {
   pointer-events: none;
   animation: bubble-prop 620ms cubic-bezier(0.34, 1.5, 0.5, 1) 160ms both;
 }
-/* The whole panda's face fills the top of the bubble (and frowns, when a habit waits), so it holds the drawing up
-   beside its left paw instead. */
-.bubble:has(.cat.av-sitting-panda) .bubble-prop {
+/* A lively companion stands whole in the bubble, its face at the top (frowning, when a habit waits), so it holds the
+   drawing up beside its left hand instead. */
+.bubble:has(.cat.is-lively) .bubble-prop {
   left: calc(var(--bubble, 56px) * -0.28);
   top: calc(var(--bubble, 56px) * 0.32);
 }
@@ -1592,6 +825,123 @@ button.cs-caret:focus-visible {
   background: color-mix(in oklab, var(--accent) 14%, white);
   color: var(--accent-ink);
 }
+/* Renaming in place (F2 or the menu's Rename): the binder's rename field, in the row. */
+.cs-main.is-editing {
+  padding-right: 4px;
+}
+.cs-rename {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--focus);
+  border-radius: var(--r-xs);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 18%, transparent);
+}
+/* Dragging a row, as in the binder: a line in the folder's colour where it would go beside one, a wash where it
+   would go inside one, and a strip at the end for the top level. */
+.cs-row {
+  position: relative;
+}
+.cs-row.is-dragged {
+  opacity: 0.45;
+}
+.card-sidebar.is-dragging .cs-more {
+  display: none;
+}
+.cs-row.drop-inside {
+  background: color-mix(in oklab, var(--tab) 14%, white);
+  box-shadow: inset 0 0 0 1.5px var(--tab);
+}
+.cs-row.drop-before::before,
+.cs-row.drop-after::after {
+  content: '';
+  position: absolute;
+  left: calc(20px + var(--depth, 0) * 14px);
+  right: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tab);
+  pointer-events: none;
+}
+.cs-row.drop-before::before {
+  top: -1px;
+}
+.cs-row.drop-after::after {
+  bottom: -1px;
+}
+.cs-root-drop {
+  margin: 8px 4px 0;
+  padding: 9px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+.cs-root-drop.is-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+/* Move to…: the menu's popover, with a heading, a box to find a place by name and the places, nested as in the
+   sidebar, scrolling inside the card. */
+.cs-move {
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  max-height: min(360px, var(--popover-avail-h, 360px));
+}
+.cs-move-head {
+  margin: 2px 8px 6px;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-move-find {
+  flex: none;
+  height: 32px;
+  margin: 0 2px 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+.cs-move-find:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 18%, transparent);
+}
+.cs-move-list {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.cs-move-item {
+  padding-left: calc(var(--depth, 0) * 12px);
+}
+.cs-move-item .menu-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-move-none {
+  margin: 6px 10px 8px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
 /* A chat over the note covers the note, not the sidebar beside it. */
 .note-card.has-sidebar .chat-panel.is-card {
   left: 220px;
@@ -1657,6 +1007,24 @@ button.cs-caret:focus-visible {
 }
 .note-body > div {
   height: 100%;
+}
+/* A new note takes its title first. Until it has one the text is shut, and its first line says so, where the
+   usual hint would be (the editor shows none while it can't be written in). */
+.note-locked {
+  height: 0;
+  margin: 0;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--ink-faint);
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.note-tools {
+  transition: opacity 160ms ease;
+}
+.note-tools[inert] {
+  opacity: 0.4;
 }
 .note-body .ProseMirror:focus,
 .note-body .ProseMirror:focus-visible {
@@ -1726,6 +1094,71 @@ button.cs-caret:focus-visible {
   margin: 7px 20px 11px;
 }
 
+/* ---------- a chat docked beside the note ---------- */
+
+/* The same chat along the card's left or right edge (ChatLayout.tsx), with the note in view beside it. The card
+   has grown by the chat's width, which the card gives up as padding on that side; a hairline parts chat and note,
+   as one parts the sidebar from the note. The width must match CHAT_DOCK_WIDTH. */
+.note-card {
+  --chat-dock: 340px;
+}
+.note-card.chat-left {
+  padding-left: var(--chat-dock);
+}
+.note-card.has-sidebar.chat-left {
+  padding-left: calc(220px + var(--chat-dock));
+}
+.note-card.chat-right {
+  padding-right: var(--chat-dock);
+}
+.chat-panel.is-card.is-docked {
+  width: var(--chat-dock);
+  animation-name: chat-dock-in;
+}
+@keyframes chat-dock-in {
+  from {
+    opacity: 0;
+  }
+}
+.chat-panel.is-card.is-dock-left {
+  right: auto;
+  border-right: 1px solid var(--line);
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+/* Between the sidebar and the note: square on both sides. */
+.note-card.has-sidebar .chat-panel.is-card.is-dock-left {
+  border-radius: 0;
+}
+.chat-panel.is-card.is-dock-right,
+.note-card.has-sidebar .chat-panel.is-card.is-dock-right {
+  left: auto;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+/* No way-back arrow leads the header (the note is in view; a × ends it), so its first thing keeps off the edge. */
+.chat-panel.is-card.is-docked .chat-head {
+  padding-left: 16px;
+}
+.chat-panel.is-card.is-docked.mewby-chat .chat-head {
+  padding-left: 12px;
+}
+
+/* The header's layout menu: the three places a chat can sit, the chosen one checked. */
+.chat-layout-menu {
+  min-width: 188px;
+}
+.chat-layout-check {
+  flex: none;
+  color: var(--accent);
+}
+.chat-layout-note {
+  max-width: 212px;
+  margin: 4px 10px 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
 /* ---------- a chat with Mewby, the companion ---------- */
 
 /* Fills the card as the chat about a note does. Its face (mood and all, as in the bubble) and how it feels head it;
@@ -1755,6 +1188,64 @@ button.cs-caret:focus-visible {
   font-weight: 650;
   line-height: 1.25;
   color: var(--ink);
+}
+/* Its name renames it: a quiet button, its pencil showing on hover or focus; the field takes the name's exact place. */
+.mewby-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin: -1px -5px;
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  font: inherit;
+  color: inherit;
+  transition: background 120ms;
+}
+.mewby-name-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mewby-name svg {
+  flex: none;
+  color: var(--ink-faint);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.mewby-name:hover {
+  background: var(--hover);
+}
+.mewby-name:hover svg,
+.mewby-name:focus-visible svg {
+  opacity: 1;
+}
+.mewby-name-field {
+  display: block;
+  width: min(100%, 220px);
+  height: 21px;
+  margin: -1px -5px -1px;
+  padding: 0 5px;
+  border: 1px solid var(--focus);
+  border-radius: var(--r-xs);
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 18%, transparent);
+}
+.mewby-name-field::placeholder {
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mewby-name,
+  .mewby-name svg {
+    transition: none;
+  }
 }
 .mewby-mood {
   margin: 1px 0 0;
@@ -1984,43 +1475,8 @@ button.cs-caret:focus-visible {
   text-decoration-thickness: 2px;
 }
 
-.save-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 8px 0 14px;
-  border-radius: var(--r-md);
-  background: var(--board);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgb(18 23 41 / 0.2);
-  transition:
-    background 140ms,
-    opacity 140ms;
-}
-.save-btn:hover:not(:disabled) {
-  background: var(--board-raised);
-}
-.save-btn:disabled {
-  background: var(--pressed);
-  color: var(--ink-faint);
-  box-shadow: none;
-}
-.save-btn kbd {
-  padding: 1px 6px;
-  border-radius: var(--r-xs);
-  background: rgb(255 255 255 / 0.14);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-}
-.save-btn:disabled kbd {
-  background: rgb(18 23 41 / 0.06);
-}
-/* With a page open in the card there is nothing to save by hand; this goes back to writing a new note. */
+/* A note saves itself once it has a title, and a page or canvas as it changes: nothing to save by hand. This goes
+   back to writing a new note. */
 .new-note-btn {
   flex: none;
   height: 36px;

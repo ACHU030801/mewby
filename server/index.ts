@@ -378,10 +378,30 @@ const fromThisMac = (req: Request) => {
   return LOCAL.test(req.get('host') ?? '');
 };
 
-// Preferences the binder and the quick note share. Each has a pattern its value must match; for now there is one,
-// the companion in the sidebar and the bubble (an id from floating/avatars.tsx; a window that doesn't know an id
-// shows Mewby). Only this Mac's own pages and the app may change them.
-const SETTINGS: Record<string, RegExp> = { companion: /^[a-z][a-z-]{0,23}$/ };
+// Preferences the binder and the quick note share, each with a test its value must pass: the companion in the sidebar
+// and the bubble (an id from floating/avatars.tsx; a window that doesn't know an id shows Mewby), and the names
+// given to companions, as JSON from id to name (one without a name goes by its own). Only this Mac's own pages and
+// the app may change them.
+const COMPANION_ID = /^[a-z][a-z-]{0,23}$/;
+/** A companion's name: 1 to 24 characters on one line, nothing that reads as markup (it goes to Claude in the chat). */
+const COMPANION_NAME = /^[^\u0000-\u001f\u007f<>]{1,24}$/u;
+const SETTINGS: Record<string, (value: string) => boolean> = {
+  companion: (value) => COMPANION_ID.test(value),
+  names: (value) => {
+    let names: unknown;
+    try {
+      names = JSON.parse(value);
+    } catch {
+      return false;
+    }
+    if (!names || typeof names !== 'object' || Array.isArray(names)) return false;
+    const entries = Object.entries(names);
+    return (
+      entries.length <= 60 &&
+      entries.every(([id, name]) => COMPANION_ID.test(id) && typeof name === 'string' && name === name.trim() && COMPANION_NAME.test(name))
+    );
+  },
+};
 
 app.get('/api/settings', (_req, res) => {
   res.json(getSettings());
@@ -393,7 +413,7 @@ app.put('/api/settings', (req, res) => {
   if (!changes.length) return bad(res, 'Nothing to change.');
   for (const [key, value] of changes) {
     if (!Object.hasOwn(SETTINGS, key)) return bad(res, `There is no setting called “${key}”.`);
-    if (typeof value !== 'string' || !SETTINGS[key].test(value)) return bad(res, `That isn’t a value “${key}” can take.`);
+    if (typeof value !== 'string' || !SETTINGS[key](value)) return bad(res, `That isn’t a value “${key}” can take.`);
   }
   for (const [key, value] of changes) setSetting(key, value as string);
   res.json(getSettings());

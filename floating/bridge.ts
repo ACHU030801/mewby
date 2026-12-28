@@ -6,6 +6,7 @@ import type { Reminder, ReminderPatch } from '../src/lib/reminders';
 import type { Chip, Correction } from '../src/lib/reminderDoc';
 import type { Habit, HabitKind } from '../src/lib/habits';
 import type { ChatHistory, ChatSummary, ChatTurn, SavedChat } from '../src/lib/chats';
+import { DEFAULT_COMPANION_NAME, cleanName } from '../src/lib/companionNames';
 
 export type TabColor = 'tomato' | 'marigold' | 'jade' | 'cobalt' | 'plum' | 'slate';
 
@@ -61,10 +62,12 @@ export interface FloatLayout {
   max: CardSize;
   /** The companion in the bubble (an id from floating/avatars.tsx), shared with the binder's sidebar. */
   companion?: string;
+  /** What it's called: the name given to it (in the binder's picker, the bubble's menu or the chat), or Mewby. */
+  companionName?: string;
   /** The bubble's size, and the see-through margin around the window's contents, which grows with it. */
   bubble?: number;
   margin?: number;
-  /** Whether a lively companion may stroll away from its spot (the menu's Whole Panda Strolls About). */
+  /** Whether a lively companion may stroll away from its spot (the menu's Strolls About). */
   stroll?: boolean;
 }
 
@@ -76,10 +79,15 @@ export const MIN_BUBBLE = 40;
 export const MAX_BUBBLE = 128;
 
 export interface NoteInput {
-  /** What was typed as the title, else the note's first line. */
+  /** What was typed as the title. */
   title: string;
   content: unknown;
   target: TargetRef;
+  /**
+   * When Mewby isn't running, answer `offline` rather than keeping the note to file later: the note in the card
+   * stays where it is and tries again itself.
+   */
+  noQueue?: boolean;
 }
 
 /** A page open in the card. Its images are shown from the binder as tabs-image://binder/<name>. */
@@ -91,6 +99,9 @@ export interface PageData {
   /** The version of the content this copy is; saves send it back, see savePage. */
   version: string;
 }
+
+/** Where a folder, page, canvas or workbook is moved to. */
+export type MoveTo = { into: string | null } | { before: string } | { after: string };
 
 /** Why a page couldn't be reached: `gone` when it was deleted or put in Trash, `offline` when Mewby isn't running. */
 export type PageProblem = { error: string; gone?: boolean; offline?: boolean };
@@ -173,6 +184,8 @@ export type MewbyFacts = {
   now: number;
   /** What it looks like: the companion's name in the menu. */
   companion: string;
+  /** What it's called: the name given to it, or Mewby. */
+  name: string;
   napping: boolean;
   /** The habit nudge waiting on you, and whether it has waited long enough to make it cross. */
   nudge: { title: string; at: number; cross: boolean } | null;
@@ -193,6 +206,7 @@ export type ChatProblem = { error: string; gone?: boolean };
 export type SaveResult =
   | { status: 'saved'; pageId: string; target: TargetRef; fellBack: boolean }
   | { status: 'queued'; pending: number; target: TargetRef }
+  | { status: 'offline' }
   | { status: 'error'; message: string };
 
 export interface FloatBridge {
@@ -211,6 +225,14 @@ export interface FloatBridge {
   pageVersion(id: string): Promise<{ version: string; title: string } | PageProblem>;
   /** A new, empty page in the folder or page, made in the binder now (Quick notes when none is given). */
   newPage(parentId: string | null): Promise<{ page: PageData } | PageProblem>;
+  /** Renames a folder, page, canvas or workbook in the binder. */
+  renameNode(id: string, title: string): Promise<{ ok: true } | PageProblem>;
+  /** Moves one: into a folder or page (last in it; null is the top level), or beside another one. */
+  moveNode(id: string, to: MoveTo): Promise<{ ok: true } | PageProblem>;
+  /** Moves one to the binder's Trash, with all it holds; `ids` is everything that went. */
+  trashNode(id: string): Promise<{ ids: string[] } | PageProblem>;
+  /** Brings one back out of Trash. */
+  restoreNode(id: string): Promise<{ ok: true } | PageProblem>;
   openCanvas(id: string): Promise<{ canvas: CanvasData } | PageProblem>;
   /** Saves the open canvas, as savePage does a page. */
   saveCanvas(id: string, patch: { content?: unknown; title?: string; baseVersion?: string }): Promise<CanvasSaveResult>;
@@ -293,8 +315,12 @@ export interface FloatBridge {
   onAct(cb: (act: string) => void): () => void;
   /** Tells the desktop app whether the lively companion is napping, so the menu can offer to wake it. */
   napping(asleep: boolean): void;
-  /** The menu's Chat with Mewby: open the chat with the companion in the card. */
+  /** The menu's Chat with (its name): open the chat with the companion in the card. */
   onMewbyChat(cb: () => void): () => void;
+  /** The menu's Rename (its name)…: open that chat with its name ready to change. */
+  onNameCompanion(cb: () => void): () => void;
+  /** Names the companion in the bubble, shared with the binder; an empty name gives it back its own (Mewby). */
+  nameCompanion(name: string): Promise<{ name: string } | { error: string }>;
   /** What the companion knows about itself and your day, for that chat. */
   mewbyFacts(): Promise<MewbyFacts | null>;
   /** A binder page's saved chats with Claude, the latest first: a page tab's chat is the page's own. */
@@ -401,6 +427,8 @@ export function previewBridge(): FloatBridge {
     status.targets = status.targets.map((t) => (t.id === id ? { ...t, title: name } : t));
     listeners.status.forEach((cb) => cb({ ...status }));
   };
+  /** What the preview has put in Trash, by the one moved there: where it was and everything that went with it. */
+  const trashed = new Map<string, { at: number; items: FloatTarget[] }>();
   const canvases = new Map<string, CanvasData>();
   const workbooks = new Map<string, WorkbookData>([['w1', { id: 'w1', title: 'Budget', content: null, version: 'w0' }]]);
   return {
@@ -428,6 +456,85 @@ export function previewBridge(): FloatBridge {
       pages.set(page.id, page);
       listUnder(parentId, 'page', page.id, '');
       return { page };
+    },
+    renameNode: async (id, title) => {
+      const page = pages.get(id);
+      if (page) pages.set(id, { ...page, title });
+      const wb = workbooks.get(id);
+      if (wb) workbooks.set(id, { ...wb, title });
+      const cv = canvases.get(id);
+      if (cv) canvases.set(id, { ...cv, title });
+      if (!status.targets.some((t) => t.id === id)) return { error: 'That’s no longer in the binder.', gone: true };
+      retitle(id, title);
+      return { ok: true };
+    },
+    moveNode: async (id, to) => {
+      const list = status.targets;
+      const at = list.findIndex((t) => t.id === id);
+      if (at < 0) return { error: 'That’s no longer in the binder.', gone: true };
+      let end = at + 1;
+      while (end < list.length && list[end].depth > list[at].depth) end++;
+      const block = list.slice(at, end);
+      const rest = [...list.slice(0, at), ...list.slice(end)];
+      const pathOf = (p: FloatTarget) => (p.path ? `${p.path} / ${p.title}` : p.title);
+      let insertAt: number;
+      let depth: number;
+      let path: string;
+      let color = block[0].color;
+      if ('into' in to) {
+        const p = to.into === null ? -1 : rest.findIndex((t) => t.id === to.into);
+        if (to.into !== null && p < 0) return { error: 'That can’t be moved there.' };
+        const parent = p < 0 ? null : rest[p];
+        if (parent && (parent.kind === 'canvas' || parent.kind === 'workbook' || (parent.kind === 'page' && block[0].kind === 'folder'))) return { error: 'That can’t be moved there.' };
+        insertAt = p + 1;
+        if (parent) while (insertAt < rest.length && rest[insertAt].depth > parent.depth) insertAt++;
+        else insertAt = rest.length;
+        depth = parent ? parent.depth + 1 : 0;
+        path = parent ? pathOf(parent) : '';
+        if (parent) color = parent.color;
+      } else {
+        const besideId = 'before' in to ? to.before : to.after;
+        const b = rest.findIndex((t) => t.id === besideId);
+        if (b < 0) return { error: 'That can’t be moved there.' };
+        insertAt = b;
+        if ('after' in to) {
+          insertAt = b + 1;
+          while (insertAt < rest.length && rest[insertAt].depth > rest[b].depth) insertAt++;
+        }
+        depth = rest[b].depth;
+        path = rest[b].path;
+        if (depth > 0) color = rest[b].color;
+      }
+      const shift = depth - block[0].depth;
+      const top = { ...block[0], depth, path, color };
+      const from = pathOf(block[0]);
+      const moved = [
+        top,
+        ...block.slice(1).map((t) => ({ ...t, depth: t.depth + shift, path: pathOf(top) + t.path.slice(from.length), color: top.kind === 'folder' ? t.color : color })),
+      ];
+      status.targets = [...rest.slice(0, insertAt), ...moved, ...rest.slice(insertAt)];
+      listeners.status.forEach((cb) => cb({ ...status }));
+      return { ok: true };
+    },
+    trashNode: async (id) => {
+      const list = status.targets;
+      const at = list.findIndex((t) => t.id === id);
+      if (at < 0) return { error: 'That’s no longer in the binder.', gone: true };
+      let end = at + 1;
+      while (end < list.length && list[end].depth > list[at].depth) end++;
+      trashed.set(id, { at, items: list.slice(at, end) });
+      status.targets = [...list.slice(0, at), ...list.slice(end)];
+      listeners.status.forEach((cb) => cb({ ...status }));
+      return { ids: trashed.get(id)!.items.map((t) => t.id) };
+    },
+    restoreNode: async (id) => {
+      const was = trashed.get(id);
+      if (!was) return { error: 'That isn’t in Trash.' };
+      trashed.delete(id);
+      const list = status.targets;
+      status.targets = [...list.slice(0, was.at), ...was.items, ...list.slice(was.at)];
+      listeners.status.forEach((cb) => cb({ ...status }));
+      return { ok: true };
     },
     openCanvas: async (id) => {
       const canvas = canvases.get(id);
@@ -487,7 +594,9 @@ export function previewBridge(): FloatBridge {
     save: async (note) =>
       status.online
         ? { status: 'saved', pageId: 'preview', target: note.target, fellBack: false }
-        : { status: 'queued', pending: ++status.pending, target: note.target },
+        : note.noQueue
+          ? { status: 'offline' }
+          : { status: 'queued', pending: ++status.pending, target: note.target },
     // In a browser preview the image stays in the page as a data: URL.
     addImage: ({ type, data }) =>
       new Promise((resolve) => {
@@ -541,6 +650,8 @@ export function previewBridge(): FloatBridge {
     onAct: () => () => {},
     napping: () => {},
     onMewbyChat: () => () => {},
+    onNameCompanion: () => () => {},
+    nameCompanion: async (name) => ({ name: cleanName(name) ?? DEFAULT_COMPANION_NAME }),
     mewbyFacts: async () => null,
     chats: async () => [],
     chat: async () => ({ error: 'Saved chats work in the Mewby app, not in this preview.', gone: true }),

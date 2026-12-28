@@ -1,0 +1,325 @@
+/* The snake's own looks and life (floating/companions/snake/art.tsx draws it; the life every companion shares is in
+   ../life.css, its slither in ../gaits/slither.css, and the rules for drawing to it in ../README.md). It sits in its
+   coils, so it never rises to stand (side on, it uncoils instead); its tail tip is its arm, and moves by its d
+   between the poses below rather than turning at a shoulder; it has no ears, so its tongue flicks and its head lifts. */
+.av-snake {
+  --life-torso-origin: 32px 61px;
+  --life-stand: 0px;
+  --life-arm-left: 12.4px 57.4px;
+  --life-head-origin: 32px 30px;
+  --life-doze-head: rotate(6deg) translateY(1px);
+  --life-nap-head: translate(-5px, 21px) rotate(-9deg) scale(0.86);
+  --life-nap-zzz: none;
+  --life-nap-shadow: scale(1.1, 1);
+  --life-bubble-origin: 34.8px 23px;
+  --life-dream-origin: 52.4px 57.6px;
+  --life-tuck-origin: 32px 61.6px;
+  --life-dance-notes: translate(0, 2px);
+  /* The tail tip's poses: its centreline from the root behind the bottom coil to the tip (art.tsx TAIL.rest). */
+  --sn-tail-rest: path("M12.4 57.4C9 58.4 5.6 60.4 3.8 58C2.4 56 3.6 53.2 6 53.8");
+  --sn-tail-flick: path("M12.4 57.4C9 58.4 5.4 60 3.2 57.4C1.8 55.2 2.8 52 5.2 51.2");
+  --sn-tail-out: path("M12.4 57.4C7.2 56.2 4.2 48.4 5.4 40.6C6.4 34 4.6 29.2 1.8 27.2");
+  --sn-tail-in: path("M12.4 57.4C7.2 56.2 4.8 48.4 6.4 40.8C7.8 34.4 9.8 30 12.4 28.4");
+  --sn-tail-high: path("M12.4 57.4C7.6 55.6 5.2 46.6 6 38C6.6 31 5.4 25.4 3.4 22.2");
+  --sn-tail-long: path("M12.4 57.4C8.2 58.8 4 60 .8 59.4C-.8 59 -1.6 57.8 -1.4 56.4");
+  /* Slithering (../gaits/slither.css): its body side on in eight moments of one wave running from head to tail, the
+     neck still and the humps travelling back along the ground (art.tsx SPINE is the first). */
+  --slither-0: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 56.7 36 56.1C34.9 55.4 33.7 53.3 32.5 52.7C31.3 52.1 30.1 52 28.9 52.5C27.7 53 26.5 54.8 25.4 55.6C24.2 56.5 23 57.4 21.8 57.6C20.6 57.7 19.4 56.9 18.2 56.4C17.1 55.9 15.9 54.9 14.7 54.8C13.5 54.7 12.3 55.2 11.1 55.9C9.9 56.5 8.7 58 7.6 58.8C6.4 59.5 5.2 59.8 4 60.3");
+  --slither-1: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 57 36 56.6C34.9 56.2 33.7 54.9 32.5 54.1C31.3 53.3 30.1 52 28.9 52C27.7 51.9 26.5 53 25.4 53.9C24.2 54.7 23 56.5 21.8 57.1C20.6 57.7 19.4 57.9 18.2 57.8C17.1 57.6 15.9 56.4 14.7 56C13.5 55.6 12.3 55 11.1 55.3C9.9 55.5 8.7 56.5 7.6 57.3C6.4 58.1 5.2 59.1 4 60");
+  --slither-2: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 56.8 36 56.7C34.9 56.5 33.7 56.4 32.5 55.7C31.3 55.1 30.1 53.3 28.9 52.8C27.7 52.3 26.5 52.2 25.4 52.6C24.2 53.1 23 54.7 21.8 55.6C20.6 56.5 19.4 57.8 18.2 58.1C17.1 58.4 15.9 57.9 14.7 57.6C13.5 57.2 12.3 56 11.1 55.8C9.9 55.6 8.7 55.7 7.6 56.2C6.4 56.7 5.2 58 4 58.9");
+  --slither-3: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 56.2 36 56.2C34.9 56.2 33.7 56.9 32.5 56.7C31.3 56.4 30.1 55.2 28.9 54.6C27.7 53.9 26.5 52.7 25.4 52.6C24.2 52.5 23 53.2 21.8 54C20.6 54.8 19.4 56.4 18.2 57.2C17.1 58 15.9 58.6 14.7 58.6C13.5 58.6 12.3 57.6 11.1 57.2C9.9 56.8 8.7 56 7.6 56C6.4 56.1 5.2 57 4 57.5");
+  --slither-4: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 55.6 36 55.6C34.9 55.5 33.7 56.2 32.5 56.3C31.3 56.4 30.1 56.6 28.9 56.2C27.7 55.7 26.5 54.4 25.4 53.9C24.2 53.4 23 52.9 21.8 53.2C20.6 53.5 19.4 54.7 18.2 55.6C17.1 56.5 15.9 57.9 14.7 58.4C13.5 58.9 12.3 58.9 11.1 58.6C9.9 58.4 8.7 57.3 7.6 56.9C6.4 56.6 5.2 56.8 4 56.7");
+  --slither-5: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 55.4 36 55.1C34.9 54.8 33.7 54.7 32.5 55C31.3 55.2 30.1 56.6 28.9 56.7C27.7 56.8 26.5 56.1 25.4 55.6C24.2 55.1 23 53.9 21.8 53.7C20.6 53.4 19.4 53.6 18.2 54.2C17.1 54.8 15.9 56.4 14.7 57.2C13.5 58.1 12.3 59 11.1 59.2C9.9 59.4 8.7 58.8 7.6 58.4C6.4 58 5.2 57.4 4 56.9");
+  --slither-6: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 55.6 36 55C34.9 54.4 33.7 53.2 32.5 53.3C31.3 53.5 30.1 55.3 28.9 55.8C27.7 56.4 26.5 57 25.4 56.9C24.2 56.7 23 55.6 21.8 55.1C20.6 54.6 19.4 53.8 18.2 53.9C17.1 54 15.9 54.9 14.7 55.7C13.5 56.5 12.3 58 11.1 58.7C9.9 59.3 8.7 59.6 7.6 59.5C6.4 59.4 5.2 58.6 4 58.1");
+  --slither-7: path("M46 32C40 41 55 56.7 39.6 56.7C38.2 56.7 37.2 56.1 36 55.4C34.9 54.7 33.7 52.6 32.5 52.4C31.3 52.2 30.1 53.4 28.9 54.1C27.7 54.9 26.5 56.4 25.4 56.9C24.2 57.3 23 57.1 21.8 56.8C20.6 56.4 19.4 55.1 18.2 54.8C17.1 54.4 15.9 54.2 14.7 54.7C13.5 55.1 12.3 56.4 11.1 57.3C9.9 58.1 8.7 59.3 7.6 59.7C6.4 60.1 5.2 59.5 4 59.5");
+  --slither-head-origin: 46.6px 33px;
+  --slither-doze-head: rotate(8deg) translateY(0.6px);
+  --slither-shadow: scale(1.45, 1);
+}
+/* It tastes the air: the tongue flicks out, down from its smile facing us, forward from its snout side on. */
+.av-snake :is(.av-tongue, .sn-side-tongue) {
+  transform-box: fill-box;
+}
+.av-snake .av-tongue {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+.av-snake .sn-side-tongue {
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+/* Instead of ears that perk, its head lifts a touch (the note open, the pointer over it, curious) or sinks (asleep). */
+.cat.av-snake .sn-lift {
+  transform: translateY(calc(var(--perk) * -1.2px));
+  transition: transform 180ms var(--ease-out);
+}
+/* A jump for joy grins. */
+.cat.av-snake.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.av-snake.is-happy .av-smile {
+  opacity: 0;
+}
+/* Cross: the head drawn back, the coils pulled tight; the tail tip held up (av-crossed) buzzes as it rattles. */
+.cat.av-snake .sn-roll {
+  transform-origin: 32px 61.6px;
+  transition: transform 300ms var(--ease-out);
+}
+.cat.is-lively.av-snake.is-angry .sn-roll {
+  transform: scale(0.95, 1.03);
+}
+.cat.is-lively.av-snake.is-angry .av-head {
+  transform: translateY(1.6px) scale(0.96);
+}
+.cat.av-snake .sn-rattle {
+  transform-origin: 12.4px 57.4px;
+}
+.cat.av-snake .sn-buzz {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av-snake:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-tongue {
+    animation: av-tongue 520ms ease-out;
+  }
+  .av-snake:is(.is-twitch-left, .is-twitch-right, .is-happy) .sn-side-tongue {
+    animation: sn-tongue-side 520ms ease-out;
+  }
+  /* The tail tip does what an arm does elsewhere, by its d: so the shared turns at the shoulder stay off. */
+  .cat.is-lively.av-snake:is(.is-wave, .is-happy, .is-dance, .is-waking) .av-arm-left {
+    animation: none;
+  }
+  /* Waving hello: the tail tip rises beside its head and waves to and fro. */
+  .cat.is-lively.av-snake.is-wave .sn-tail {
+    animation: sn-tail-wave 1.9s ease-in-out both;
+  }
+  /* A jump for joy: the coils spring up (the shared jump), the bottom one trailing, the tail tip flung high. */
+  .cat.is-lively.av-snake.is-happy .sn-tail {
+    animation: sn-tail-cheer 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-snake.is-happy .av-seat {
+    transform-origin: 32px 61.6px;
+    animation: sn-spring 780ms var(--ease-out);
+  }
+  /* A little hop: a squash and a spring of the coils. */
+  .cat.is-lively.av-snake.is-hop .av-body {
+    animation: sn-hop 520ms var(--ease-out);
+  }
+  /* The tail tip curls when the other ear would flick. */
+  .cat.is-lively.av-snake.is-twitch-right:not(.is-wave, .is-happy, .is-dance, .is-waking, .is-angry) .sn-tail {
+    animation: sn-tail-flick 520ms ease-in-out;
+  }
+  /* The Happy Dance: it stays in its coils, swaying from side to side to the beat and bobbing down on each one, the tail
+     tip waving high, then the twirl (the shared one) and a ta-da stretched tall. */
+  .cat.is-lively.av-snake.is-dance .av-seat {
+    opacity: 1;
+  }
+  .cat.is-lively.av-snake.is-dance .av-torso {
+    animation: sn-dance 3.2s linear both;
+  }
+  .cat.is-lively.av-snake.is-dance .sn-tail {
+    animation: sn-tail-dance 3.2s ease-in-out both;
+  }
+  /* Waking: a yawn (the shared grin, eyes shut), the neck reaching up, the tail stretched out long. */
+  .cat.is-lively.av-snake.is-waking .av-head {
+    animation: sn-reach 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-snake.is-waking .sn-tail {
+    animation: sn-tail-stretch 1100ms var(--ease-out);
+  }
+  /* Cross: the tail tip rattles in two bursts, as others stamp. */
+  .cat.is-lively.av-snake.is-angry .sn-rattle {
+    animation: sn-rattle 3.2s linear infinite;
+  }
+  .cat.is-lively.av-snake.is-angry .sn-buzz {
+    animation: sn-buzz 3.2s linear infinite;
+  }
+}
+@keyframes av-tongue {
+  18%,
+  34% {
+    transform: none;
+  }
+  46% {
+    transform: scaleY(0.3);
+  }
+  60%,
+  74% {
+    transform: none;
+  }
+}
+@keyframes sn-tongue-side {
+  18%,
+  34% {
+    transform: none;
+  }
+  46% {
+    transform: scaleX(0.3);
+  }
+  60%,
+  74% {
+    transform: none;
+  }
+}
+@keyframes sn-tail-wave {
+  0%,
+  100% {
+    d: var(--sn-tail-rest);
+  }
+  16% {
+    d: var(--sn-tail-high);
+  }
+  28%,
+  52% {
+    d: var(--sn-tail-in);
+  }
+  40%,
+  64% {
+    d: var(--sn-tail-out);
+  }
+  80% {
+    d: var(--sn-tail-high);
+  }
+}
+@keyframes sn-tail-cheer {
+  0%,
+  100% {
+    d: var(--sn-tail-rest);
+  }
+  30%,
+  72% {
+    d: var(--sn-tail-high);
+  }
+}
+@keyframes sn-tail-flick {
+  0%,
+  100% {
+    d: var(--sn-tail-rest);
+  }
+  35% {
+    d: var(--sn-tail-flick);
+  }
+}
+@keyframes sn-tail-stretch {
+  0%,
+  100% {
+    d: var(--sn-tail-rest);
+  }
+  35%,
+  65% {
+    d: var(--sn-tail-long);
+  }
+}
+/* In beats of 12.5% (0.4 seconds), as the shared dance. */
+@keyframes sn-tail-dance {
+  0%,
+  100% {
+    d: var(--sn-tail-rest);
+  }
+  8%,
+  82%,
+  92% {
+    d: var(--sn-tail-high);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    d: var(--sn-tail-out);
+  }
+  25%,
+  50%,
+  75% {
+    d: var(--sn-tail-in);
+  }
+}
+@keyframes sn-dance {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: scale(0.98, 1.04);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-6deg) scale(1.03, 0.96);
+    animation-timing-function: ease-out;
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(6deg) scale(1.03, 0.96);
+    animation-timing-function: ease-out;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: scale(0.98, 1.04);
+    animation-timing-function: ease-in;
+  }
+  82%,
+  92% {
+    transform: scale(0.97, 1.06);
+  }
+}
+@keyframes sn-spring {
+  46%,
+  62% {
+    transform: translateY(1.2px);
+  }
+}
+@keyframes sn-hop {
+  18% {
+    transform: scale(1.05, 0.92);
+  }
+  45% {
+    transform: translateY(-5px) scale(0.97, 1.05);
+  }
+  75% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+}
+@keyframes sn-reach {
+  35%,
+  65% {
+    transform: translateY(-3.4px);
+  }
+}
+@keyframes sn-rattle {
+  0%,
+  2%,
+  21%,
+  100% {
+    transform: none;
+  }
+  3.5%,
+  6.5%,
+  9.5%,
+  12.5%,
+  15.5%,
+  18.5% {
+    transform: rotate(-4deg);
+  }
+  5%,
+  8%,
+  11%,
+  14%,
+  17%,
+  20% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes sn-buzz {
+  0%,
+  2%,
+  21%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  19% {
+    opacity: 0.9;
+  }
+}

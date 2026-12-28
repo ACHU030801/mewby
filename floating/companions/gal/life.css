@@ -1,0 +1,469 @@
+/* Gal's own looks and life (floating/companions/gal/art.tsx draws her; the life every companion shares is in
+   ../life.css, and the rules for drawing to it in ../README.md). She rests standing, so her legs show all the time
+   and her torso never rises to stand. Each forearm bends at its elbow (gl-fore), so her hand comes up beside her big
+   head to wave, to cheer and to dance. Her hair, bangs and hoops are her own touches. */
+.av-gal {
+  --life-torso-origin: 32px 48px;
+  --life-stand: 0px;
+  --life-step-left: 27.8px 47.6px;
+  --life-step-right: 36.2px 47.6px;
+  --life-arm-left: 23.2px 38.4px;
+  --life-arm-right: 40.8px 38.4px;
+  --life-head-origin: 32px 35px;
+  --life-doze-head: rotate(7deg) translateY(1px);
+  --life-nap-head: translate(0.9px, 11.8px) rotate(-10deg) scale(0.88);
+  --life-nap-zzz: translate(-3px, 11px);
+  --life-nap-shadow: scale(1.35, 1);
+  --life-bubble-origin: 33.2px 28.4px;
+  --life-dream-origin: 36.4px 61.2px;
+  --life-stomp-origin: 27.8px 47.6px;
+  --life-tuck-origin: 32px 48px;
+  --life-dance-notes: translate(-1px, 6px);
+}
+/* Each forearm turns at its elbow (in its arm's own frame), her hair about her crown. */
+.av-gal .gl-fore-left {
+  transform-origin: 21.9px 43.7px;
+}
+.av-gal .gl-fore-right {
+  transform-origin: 42.1px 43.7px;
+}
+.av-gal .gl-fall {
+  transform-origin: 32px 12px;
+}
+/* Her brows lift as she perks up, and one lifts where an ear would flick. */
+.av-gal .av-brow {
+  transform: translateY(calc(var(--perk) * -0.8px));
+  transition: transform 180ms var(--ease-out);
+}
+/* Her hoops swing from her ears. */
+.av-gal .av-earring {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+/* Her bangs sway from their part. */
+.av-gal .av-mane {
+  transform-origin: 80% 0%;
+}
+/* She stands all the time, and sits down on the floor to nap: her legs, her hair down her back and her neck go with
+   her standing body, and her nap drawing has its own. */
+.cat.is-lively.av-gal :is(.gl-fall, .gl-neck) {
+  transition: opacity 200ms;
+}
+.cat.is-lively.av-gal.is-asleep:not(.is-standing) :is(.av-stance, .gl-fall, .gl-neck) {
+  opacity: 0;
+  transition-delay: 140ms;
+}
+/* A jump for joy, with a grin. Humming, a little round mouth; waking, a yawn. */
+.av-gal :is(.gl-hum, .gl-yawn, .av-grin, .av-smile, .gl-hand) {
+  transition: opacity 120ms;
+}
+.cat.is-lively.av-gal.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-gal.is-happy .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-gal.is-hum .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-gal.is-hum .gl-hum {
+  opacity: 1;
+}
+.cat.is-lively.av-gal.is-waking :is(.av-grin, .av-smile) {
+  opacity: 0;
+}
+.cat.is-lively.av-gal.is-waking .gl-yawn {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The raised hand opens, palm out. */
+  .cat.is-lively.av-gal:is(.is-wave, .is-happy, .is-dance) .av-arm-left .gl-hand {
+    opacity: 0;
+  }
+  /* An ear flick: a hoop swings and the brow on that side lifts; at a filed note both hoops swing and her bangs sway. */
+  .av-gal.is-twitch-left .av-earring-left,
+  .av-gal.is-twitch-right .av-earring-right,
+  .av-gal.is-happy .av-earring {
+    animation: gl-swing 900ms ease-in-out;
+  }
+  .av-gal.is-twitch-left .av-brow-left,
+  .av-gal.is-twitch-right .av-brow-right {
+    animation: gl-brow 520ms var(--ease-out);
+  }
+  .av-gal:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-mane {
+    animation: gl-bangs 800ms ease-in-out;
+  }
+  /* Walking: her legs stride a little less wide than the shared walk's, so her slim legs pass rather than cross;
+     both arms swing, each against its leg; her hair trails and bounces with each step, her hoops swing. */
+  .cat.is-lively.av-gal.gait-biped.is-walking :is(.av-step-left, .av-step-right) {
+    animation-name: gl-stride;
+  }
+  .cat.is-lively.av-gal.gait-biped.is-walking .av-arm-right {
+    animation: life-arm 600ms ease-in-out -300ms infinite;
+  }
+  .cat.is-lively.av-gal.gait-biped.is-walking.is-hurry .av-arm-right {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+  .cat.is-lively.av-gal.is-walking .gl-fall {
+    animation: gl-hair-walk 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-gal.is-walking .av-earring {
+    animation: gl-hoop-walk 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-gal.is-walking.is-hurry :is(.gl-fall, .av-earring) {
+    animation-duration: 340ms;
+  }
+  /* A wave: the upper arm out to the side, the forearm up beside her head, the hand waving back and forth. */
+  .cat.is-lively.av-gal.is-wave .av-arm-left {
+    animation-name: gl-wave;
+  }
+  .cat.is-lively.av-gal.is-wave .gl-fore-left {
+    animation: gl-wave-fore 1.9s var(--ease-out) both;
+  }
+  /* The jump: a hand flung up beside her head, the other out, her feet kicked up under her. */
+  .cat.is-lively.av-gal.is-happy .av-arm-left {
+    animation-name: gl-cheer;
+  }
+  .cat.is-lively.av-gal.is-happy .gl-fore-left {
+    animation: gl-cheer-fore 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-gal.is-happy .av-arm-right {
+    animation: gl-cheer-right 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-gal.is-happy .av-step-left {
+    animation: gl-tuck-left 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-gal.is-happy .av-step-right {
+    animation: gl-tuck-right 780ms var(--ease-out);
+  }
+  /* Waking: both arms up in a big stretch. */
+  .cat.is-lively.av-gal.is-waking .av-arm-left {
+    animation-name: gl-stretch-left;
+  }
+  .cat.is-lively.av-gal.is-waking .gl-fore-left {
+    animation: gl-stretch-fore-left 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-gal.is-waking .av-arm-right {
+    animation: gl-stretch-right 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-gal.is-waking .gl-fore-right {
+    animation: gl-stretch-fore-right 1100ms var(--ease-out);
+  }
+  /* The Happy Dance, on the shared beat: a hand up and waving, the other arm swinging, her hair swinging against her
+     sway and flaring in the twirl, her bangs and hoops swinging; both arms flung up for the ta-da. */
+  .cat.is-lively.av-gal.is-dance .av-arm-left {
+    animation-name: gl-dance-arm;
+  }
+  .cat.is-lively.av-gal.is-dance .gl-fore-left {
+    animation: gl-dance-fore 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-gal.is-dance .av-arm-right {
+    animation-name: gl-dance-arm-right;
+  }
+  .cat.is-lively.av-gal.is-dance .gl-fore-right {
+    animation: gl-dance-fore-right 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-gal.is-dance .gl-fall {
+    animation: gl-hair-dance 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-gal.is-dance .av-mane {
+    animation: gl-bangs 800ms ease-in-out 4;
+  }
+  .cat.is-lively.av-gal.is-dance .av-earring {
+    animation: gl-swing 800ms ease-in-out 4;
+  }
+  /* Cross: she stamps her left foot (not while walking home). */
+  .cat.is-lively.av-gal.is-angry .av-stomp {
+    animation-name: gl-stomp;
+  }
+  .cat.is-lively.av-gal.is-angry.is-walking .av-stomp {
+    animation: none;
+  }
+  /* Napping, she breathes from the floor she sits on. */
+  .cat.is-lively.av-gal.is-asleep:not(.is-standing) .av-torso {
+    transform-origin: 32px 61.6px;
+  }
+}
+@keyframes gl-swing {
+  25% {
+    transform: rotate(30deg);
+  }
+  55% {
+    transform: rotate(-20deg);
+  }
+  80% {
+    transform: rotate(8deg);
+  }
+}
+/* The shared stride (life-stride), 12 degrees each way about the hip. */
+@keyframes gl-stride {
+  0%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * 12deg));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  25% {
+    transform: translateY(-2.6px) rotate(calc(var(--life-dir) * -1deg));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  50% {
+    transform: rotate(calc(var(--life-dir) * -12deg));
+    animation-timing-function: linear;
+  }
+}
+@keyframes gl-brow {
+  35% {
+    transform: translateY(-1.4px);
+  }
+}
+/* Out from the face first, and only a little back, so the forehead under them never shows. */
+@keyframes gl-bangs {
+  30% {
+    transform: rotate(4deg);
+  }
+  65% {
+    transform: rotate(-2deg);
+  }
+}
+/* Trailing behind her, a bounce at each step. */
+@keyframes gl-hair-walk {
+  0%,
+  50%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * 2.5deg));
+  }
+  25%,
+  75% {
+    transform: rotate(calc(var(--life-dir) * 4deg)) translateY(-0.4px);
+  }
+}
+@keyframes gl-hoop-walk {
+  0%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * 14deg));
+  }
+  50% {
+    transform: rotate(calc(var(--life-dir) * 4deg));
+  }
+}
+@keyframes gl-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: rotate(88deg);
+  }
+  50% {
+    transform: rotate(84deg);
+  }
+}
+@keyframes gl-wave-fore {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: rotate(80deg);
+  }
+  26%,
+  50% {
+    transform: rotate(62deg);
+  }
+  38%,
+  62% {
+    transform: rotate(98deg);
+  }
+  74% {
+    transform: rotate(76deg);
+  }
+}
+@keyframes gl-cheer {
+  30%,
+  72% {
+    transform: rotate(110deg);
+  }
+}
+@keyframes gl-cheer-fore {
+  30%,
+  72% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes gl-cheer-right {
+  30%,
+  72% {
+    transform: rotate(-38deg);
+  }
+}
+@keyframes gl-tuck-left {
+  40%,
+  64% {
+    transform: translateY(-1px) rotate(10deg) scaleY(0.9);
+  }
+}
+@keyframes gl-tuck-right {
+  40%,
+  64% {
+    transform: translateY(-1px) rotate(-10deg) scaleY(0.9);
+  }
+}
+@keyframes gl-stretch-left {
+  35%,
+  65% {
+    transform: rotate(126deg);
+  }
+}
+@keyframes gl-stretch-fore-left {
+  35%,
+  65% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes gl-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-126deg);
+  }
+}
+@keyframes gl-stretch-fore-right {
+  35%,
+  65% {
+    transform: rotate(8deg);
+  }
+}
+/* The dance in the shared beats of 12.5% (0.4 seconds). */
+@keyframes gl-dance-arm {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(80deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(90deg);
+  }
+  82%,
+  92% {
+    transform: rotate(112deg);
+  }
+}
+@keyframes gl-dance-fore {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(76deg);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(58deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(94deg);
+  }
+  82%,
+  92% {
+    transform: rotate(36deg);
+  }
+}
+@keyframes gl-dance-arm-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-30deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-8deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-112deg);
+  }
+}
+@keyframes gl-dance-fore-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-24deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-10deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-36deg);
+  }
+}
+/* Her hair lags the sway of her head (life-dance-head), and flares out as she twirls. */
+@keyframes gl-hair-dance {
+  0%,
+  8%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-5deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(5deg);
+  }
+  80%,
+  88% {
+    transform: scale(1.12, 0.97);
+  }
+  84% {
+    transform: scale(1.16, 0.95);
+  }
+}
+@keyframes gl-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-2.6px) rotate(5deg);
+  }
+}

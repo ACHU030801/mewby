@@ -1,0 +1,297 @@
+/* Dragon's own looks and life (floating/companions/dragon/art.tsx draws it; the life every companion shares is in
+   ../life.css, and the rules for drawing to it in ../README.md). Its wings beat now and then, spread when it stands,
+   flap when it jumps and dances and stretch when it wakes; its ear-fins lift and flick in place of ears; its tail sways
+   and the spade tip curls; and it puffs smoke from its nostrils when a note is filed and at every huff when it's cross,
+   and blows a smoke ring when it hums. */
+.av-dragon {
+  --life-torso-origin: 32px 60px;
+  --life-stand: 8.5px;
+  --life-step-left: 26px 46px;
+  --life-step-right: 38px 46px;
+  --life-arm-left: 22px 35px;
+  --life-arm-right: 42px 35px;
+  --life-head-origin: 32px 33px;
+  --life-doze-head: rotate(7deg) translateY(1.2px);
+  --life-nap-head: translate(-6px, 21px) rotate(-9deg) scale(0.84);
+  --life-nap-zzz: translate(-2px, 25px);
+  --life-nap-shadow: scale(1.5, 1);
+  --life-bubble-origin: 34.6px 27.6px;
+  --life-dream-origin: 8.8px 57.8px;
+  --life-stomp-origin: 24.6px 54px;
+  --life-tuck-origin: 32px 52px;
+  --life-dance-notes: translate(3px, 6px);
+}
+/* Its ear-fins stand out from the sides of its head, so they lift (perk) turning the other way from a cat's ears. */
+.av.av-dragon {
+  --ear-l: 1;
+  --ear-r: -1;
+}
+/* Each part turns about where it grows, in grid units: a fin at its root, a wing at the shoulder, the tail where it
+   leaves the body, the spade where it meets the tail, the smoke at the nostrils. */
+.cat.av-dragon
+  :is(.av-ear, .av-wing, .dr-flap, .dr-tail, .dr-tip, .dr-puff, .dr-ring) {
+  transform-box: view-box;
+}
+.cat.av-dragon .av-ear-left {
+  transform-origin: 17.4px 17px;
+}
+.cat.av-dragon .av-ear-right {
+  transform-origin: 46.6px 17px;
+}
+.cat.av-dragon .av-wing-left {
+  --dr-w: 1;
+  transform-origin: 20.6px 37px;
+}
+.cat.av-dragon .av-wing-right {
+  --dr-w: -1;
+  transform-origin: 43.4px 37px;
+}
+.cat.av-dragon .dr-flap {
+  transform-origin: inherit;
+}
+.cat.av-dragon .dr-tail {
+  transform-origin: 42.4px 57px;
+}
+.cat.av-dragon .dr-tip {
+  transform-origin: 56.4px 50.6px;
+}
+.cat.av-dragon .dr-puff-left {
+  --dr-side: -1;
+  transform-origin: 29.5px 27.4px;
+}
+.cat.av-dragon .dr-puff-right {
+  --dr-side: 1;
+  transform-origin: 34.5px 27.4px;
+}
+.cat.av-dragon .dr-ring {
+  transform-origin: 37.6px 31px;
+}
+/* Wings: spread a little when it stands, wide when it dances or jumps, raised stiff when it's cross, folded close
+   when it dozes on its feet. A positive turn (times --dr-w) lifts a wing's tip; a negative one spreads it out. */
+.cat.av-dragon .av-wing {
+  transition: transform 300ms var(--ease-out);
+}
+.cat.is-lively.av-dragon.is-standing .av-wing {
+  transform: rotate(calc(var(--dr-w) * -10deg));
+}
+.cat.is-lively.av-dragon.is-angry .av-wing {
+  transform: rotate(calc(var(--dr-w) * 9deg));
+}
+.cat.is-lively.av-dragon.is-standing.is-asleep .av-wing {
+  transform: rotate(calc(var(--dr-w) * 12deg));
+}
+.cat.is-lively.av-dragon:is(.is-happy, .is-dance) .av-wing {
+  transform: rotate(calc(var(--dr-w) * -18deg));
+}
+/* Its soft eye shadows go while its eyes are closed (happy, humming, dancing, asleep, yawning), and in a blink. */
+.cat.is-lively.av-dragon .av-calm {
+  transition: opacity 160ms;
+}
+.cat.is-lively.av-dragon:is(.is-smile, .is-happy, .is-hum, .is-dance, .is-asleep, .is-waking) .av-calm {
+  opacity: 0;
+}
+.cat.is-lively.av-dragon.is-blink .av-calm {
+  opacity: 0;
+  transition: none;
+}
+/* It grins when it jumps for joy. */
+.cat.is-lively.av-dragon.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-dragon.is-happy .av-smile {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Never quite still: now and then its wings give a double beat, and its tail sways with the spade tip curling. */
+  .cat.is-lively.av-dragon .dr-flap {
+    animation: dr-wing-idle 7.2s ease-in-out infinite;
+  }
+  .cat.is-lively.av-dragon .dr-tail {
+    animation: dr-tail-idle 5.6s ease-in-out infinite;
+  }
+  .cat.is-lively.av-dragon .dr-tip {
+    animation: dr-tip-curl 4.4s ease-in-out infinite;
+  }
+  /* A flick: the fin twitches (the shared rule) and the wing on that side flutters with it. */
+  .cat.is-lively.av-dragon.is-twitch-left .av-wing-left .dr-flap,
+  .cat.is-lively.av-dragon.is-twitch-right .av-wing-right .dr-flap {
+    animation: dr-flap 240ms ease-in-out;
+  }
+  /* Humming, its wings sway and it blows a smoke ring, then another. */
+  .cat.is-lively.av-dragon.is-hum .dr-flap {
+    animation: dr-flap-soft 1.4s ease-in-out 2;
+  }
+  .cat.is-lively.av-dragon.is-hum .dr-ring {
+    animation: dr-ring 1.4s ease-out 0.2s 2 both;
+  }
+  /* A jump for joy: wings beating, tail swishing, and two puffs of smoke. */
+  .cat.is-lively.av-dragon.is-happy .dr-flap {
+    animation: dr-flap 260ms ease-in-out 3;
+  }
+  .cat.is-lively.av-dragon.is-hop .dr-flap {
+    animation: dr-flap 280ms ease-in-out 2;
+  }
+  .cat.is-lively.av-dragon.is-happy .dr-tail {
+    animation: dr-tail-swish 780ms ease-in-out;
+  }
+  .cat.is-lively.av-dragon.is-happy .dr-puff {
+    animation: dr-puff 780ms ease-out both;
+  }
+  /* The Happy Dance: wings out and beating on every beat, the tail swaying to it. */
+  .cat.is-lively.av-dragon.is-dance .dr-flap {
+    animation: dr-flap 400ms ease-in-out 8;
+  }
+  .cat.is-lively.av-dragon.is-dance .dr-tail {
+    animation: dr-tail-sway 800ms ease-in-out 4;
+  }
+  /* Waking, it stretches its wings out wide as it stretches its arm. */
+  .cat.is-lively.av-dragon.is-waking .av-wing {
+    animation: dr-wing-stretch 1100ms var(--ease-out);
+  }
+  /* Cross: the tail lashes with each stamp, and smoke huffs from its nostrils with each huff. */
+  .cat.is-lively.av-dragon.is-angry .dr-tail {
+    animation: dr-tail-lash 3.2s ease-in-out infinite;
+  }
+  .cat.is-lively.av-dragon.is-angry .dr-puff {
+    animation: dr-huff 3.2s ease-out infinite;
+  }
+  .cat.is-lively.av-dragon.is-asleep .dr-flap {
+    animation: none;
+  }
+  /* Walking: its right arm swings against the left (the shared walk swings only the left), the tail sways from side
+     to side with each step and the wings flutter a little. Last, so a walk home outranks a mood's motion. */
+  .cat.is-lively.av-dragon.gait-biped.is-walking .av-arm-right {
+    animation: life-arm 600ms ease-in-out -300ms infinite;
+  }
+  .cat.is-lively.av-dragon.gait-biped.is-walking.is-hurry .av-arm-right {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+  .cat.is-lively.av-dragon.is-walking .dr-tail {
+    animation: dr-tail-sway 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-dragon.is-walking .dr-flap {
+    animation: dr-flap-soft 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-dragon.is-walking.is-hurry :is(.dr-tail, .dr-flap) {
+    animation-duration: 340ms;
+  }
+}
+@keyframes dr-wing-idle {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  88%,
+  95% {
+    transform: rotate(calc(var(--dr-w) * 14deg)) scale(0.94, 1);
+  }
+  91.5% {
+    transform: rotate(calc(var(--dr-w) * -5deg));
+  }
+}
+@keyframes dr-flap {
+  50% {
+    transform: rotate(calc(var(--dr-w) * 20deg)) scale(0.9, 1);
+  }
+}
+@keyframes dr-flap-soft {
+  50% {
+    transform: rotate(calc(var(--dr-w) * 8deg));
+  }
+}
+@keyframes dr-wing-stretch {
+  35%,
+  65% {
+    transform: rotate(calc(var(--dr-w) * -26deg));
+  }
+}
+@keyframes dr-tail-idle {
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes dr-tip-curl {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes dr-tail-sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes dr-tail-swish {
+  30% {
+    transform: rotate(-12deg);
+  }
+  65% {
+    transform: rotate(6deg);
+  }
+}
+/* In time with the shared stamp (life-stomp: the foot up at 6% and 17%). */
+@keyframes dr-tail-lash {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: rotate(-12deg);
+  }
+  11.5% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes dr-puff {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dr-side) * 6px), -4.5px) scale(1.45);
+  }
+}
+/* In time with the shared huff (life-huff: a breath in to 56%, out by 66%). */
+@keyframes dr-huff {
+  0%,
+  57% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(calc(var(--dr-side) * 3.6px), 1.4px) scale(0.95);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dr-side) * 8px), 0.6px) scale(1.5);
+  }
+}
+@keyframes dr-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(7px, -6px) scale(2.2);
+  }
+}

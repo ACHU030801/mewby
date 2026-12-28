@@ -1,0 +1,567 @@
+/* Robot's own looks and life (floating/companions/robot/art.tsx draws it; the life every companion shares is in
+   ../life.css, and the rules for drawing to it in ../README.md). It rests standing, so its legs always show and its
+   body never rises to stand; where the shared walk and dance lift a sitting body onto its legs, the robot's own
+   keyframes keep the same beat about its standing height. */
+.av-robot {
+  --life-torso-origin: 32px 48px;
+  --life-stand: 0px;
+  --life-step-left: 27px 47px;
+  --life-step-right: 37px 47px;
+  --life-arm-left: 21.5px 35.6px;
+  --life-arm-right: 42.5px 35.6px;
+  --life-head-origin: 32px 31px;
+  --life-doze-head: rotate(7deg) translateY(0.8px);
+  --life-nap-head: translate(0px, 10.4px) rotate(-9deg);
+  --life-nap-zzz: translate(-3px, 9px);
+  --life-nap-shadow: scale(1.45, 1);
+  --life-bubble-origin: 49.3px 21.3px;
+  --life-dream-origin: 39.6px 61px;
+  --life-stomp-origin: 27px 47px;
+  --life-tuck-origin: 32px 47px;
+  --life-dance-notes: translate(0px, 3px);
+}
+.cat.is-lively.av-robot .av-stance {
+  opacity: 1;
+}
+/* Its forearms bend at the elbow. Only the waving hand opens. */
+.cat.av-robot .rb-fore-left {
+  transform-origin: 19.85px 41.6px;
+}
+.cat.av-robot .rb-fore-right {
+  transform-origin: 44.15px 41.6px;
+}
+.cat.is-lively.av-robot.is-wave .av-arm-right .av-palm {
+  opacity: 0;
+}
+
+/* The antenna rises as it takes an interest and wobbles (towards the side) where an ear would flick, its ear light
+   on that side blinking. When a note is filed its bulb glows, its heart beats twice and it cheers. */
+.av.av-robot .av-antenna {
+  transform-box: view-box;
+  transform-origin: 32px 10px;
+  transform: translateY(calc(var(--perk) * -1.6px));
+  transition: transform 220ms var(--ease-out);
+}
+.av-robot.is-twitch-left .av-antenna {
+  animation: rb-antenna-left 640ms ease-out;
+}
+.av-robot.is-twitch-right .av-antenna {
+  animation: rb-antenna-right 640ms ease-out;
+}
+@keyframes rb-antenna-left {
+  25% {
+    transform: rotate(-13deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes rb-antenna-right {
+  25% {
+    transform: rotate(13deg);
+  }
+  55% {
+    transform: rotate(-8deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+}
+.av-robot .rb-ear-light {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 200ms,
+    transform 200ms;
+}
+.av-robot.is-open .rb-ear-light {
+  fill: #e6efff;
+  transform: scale(1.15);
+}
+.av-robot.is-twitch-left .rb-ear-left .rb-ear-light,
+.av-robot.is-twitch-right .rb-ear-right .rb-ear-light {
+  animation: rb-ear-blink 640ms ease-out;
+}
+@keyframes rb-ear-blink {
+  20%,
+  60% {
+    fill: #ffffff;
+    transform: scale(1.35);
+  }
+}
+.av-robot .av-glow {
+  transform-origin: center;
+  opacity: 0;
+}
+.av-robot:is(.is-happy, .is-waking) .av-glow {
+  animation: rb-glow 1000ms ease-out;
+}
+@keyframes rb-glow {
+  20%,
+  60% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+}
+.av-robot .av-heart {
+  transform-origin: center;
+}
+.av-robot.is-happy .av-heart {
+  animation: rb-heart 800ms ease-in-out;
+}
+@keyframes rb-heart {
+  15%,
+  55% {
+    transform: scale(1.35);
+  }
+  35%,
+  75% {
+    transform: none;
+  }
+}
+.av-robot.is-happy .av-grin {
+  opacity: 1;
+}
+.av-robot.is-happy .av-smile {
+  opacity: 0;
+}
+
+/* Cross: its ear lights go red. Asleep: its antenna droops. */
+.cat.is-lively.av-robot .rb-ear-hot {
+  transition: opacity 160ms;
+}
+.cat.is-lively.av-robot.is-angry .rb-ear-hot {
+  opacity: 1;
+}
+.cat.is-lively.av-robot.is-asleep .av-antenna {
+  transform: translateY(0.8px) rotate(-16deg);
+  transition-duration: 900ms;
+}
+/* Napping it sits down on the ground: its legs go with its standing body, and it breathes from the ground. */
+.cat.is-lively.av-robot.is-asleep:not(.is-standing) {
+  --life-torso-origin: 32px 61px;
+}
+.cat.is-lively.av-robot.is-asleep:not(.is-standing) .av-stance {
+  opacity: 0;
+  transition-delay: 140ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Its heart glows with each soft hum of its body. */
+  .cat.is-lively.av-robot:not(.is-asleep, .is-happy, .is-angry) .av-heart {
+    animation: rb-heart-idle 4.8s ease-in-out infinite;
+  }
+  .cat.is-lively.av-robot:not(.is-asleep) .rb-heart-glow {
+    animation: rb-heart-glow 4.8s ease-in-out infinite;
+  }
+  /* Waving, the forearm bends up and the hand waggles at the wrist. */
+  .cat.is-lively.av-robot.is-wave .rb-fore-left {
+    animation: rb-wave-fore 1.9s var(--ease-out) both;
+  }
+  /* A jump: both arms up, the forearms bent over, legs tucked under. */
+  .cat.is-lively.av-robot.is-happy .av-arm-right {
+    animation: rb-cheer-right 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-robot.is-happy .rb-fore-left {
+    animation: rb-cheer-fore-left 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-robot.is-happy .rb-fore-right {
+    animation: rb-cheer-fore-right 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-robot.is-happy .av-stance {
+    transform-origin: var(--life-tuck-origin);
+    animation: life-tuck 780ms var(--ease-out);
+  }
+  /* Waking, it boots up: a scan line sweeps down its visor, its bulb glows, and it stretches both arms. */
+  .cat.is-lively.av-robot.is-waking .rb-scan {
+    animation: rb-scan 1100ms ease-in-out;
+  }
+  .cat.is-lively.av-robot.is-waking .av-arm-right {
+    animation: rb-stretch-right 1100ms var(--ease-out);
+  }
+  /* Asleep: its chest screen glows dimly with each slow breath, and a standby light blinks on its ear piece. */
+  .cat.is-lively.av-robot.is-asleep .rb-nap-heart {
+    animation: rb-nap-heart 3.6s ease-in-out infinite;
+  }
+  .cat.is-lively.av-robot.is-asleep:not(.is-standing) .av-bubble {
+    animation: rb-standby 3.6s ease-in-out infinite;
+  }
+  /* Now and then a foot twitches in a dream, tipping on its heel. */
+  .cat.is-lively.av-robot.is-asleep:not(.is-standing) .av-dream {
+    animation-name: rb-dream;
+  }
+  /* Cross: it stamps a foot of its stance, and huffs steam from its ear pieces as its bulb flashes. */
+  .cat.is-lively.av-robot.is-angry .av-stomp {
+    animation-name: rb-stomp;
+  }
+  .cat.is-lively.av-robot.is-angry:not(.is-walking) .rb-steam {
+    opacity: 1;
+  }
+  .cat.is-lively.av-robot.is-angry .rb-steam > g {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: rb-steam-left 3.2s ease-out infinite;
+  }
+  .cat.is-lively.av-robot.is-angry .rb-steam > g:nth-child(2) {
+    animation-name: rb-steam-right;
+  }
+  .cat.is-lively.av-robot.is-angry .av-glow {
+    animation: rb-alarm 3.2s ease-in-out infinite;
+  }
+  /* The Happy Dance, as a robot does it: bouncing on the beat, arms out with the forearms ticking up and down in
+     turn, kicks, a twirl, and both arms up for the ta-da. */
+  .cat.is-lively.av-robot.is-dance .av-torso {
+    animation-name: rb-dance;
+  }
+  .cat.is-lively.av-robot.is-dance .av-arm-left {
+    animation-name: rb-dance-arm-left;
+  }
+  .cat.is-lively.av-robot.is-dance .av-arm-right {
+    animation-name: rb-dance-arm-right;
+  }
+  .cat.is-lively.av-robot.is-dance .rb-fore-left {
+    animation: rb-dance-fore-left 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-robot.is-dance .rb-fore-right {
+    animation: rb-dance-fore-right 3.2s ease-in-out both;
+  }
+  /* Walking: the shared stride about its standing height, both arms swinging against the legs. Last, so a walk home
+     outranks a mood's motion. */
+  .cat.is-lively.av-robot.gait-biped.is-walking .av-torso {
+    animation-name: rb-gait;
+  }
+  .cat.is-lively.av-robot.gait-biped.is-walking .av-arm-right {
+    animation: life-arm 600ms ease-in-out -300ms infinite;
+  }
+  .cat.is-lively.av-robot.gait-biped.is-walking.is-hurry .av-arm-right {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+  .cat.is-lively.av-robot.is-walking .av-stomp {
+    animation: none;
+  }
+}
+@keyframes rb-heart-idle {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes rb-heart-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@keyframes rb-wave-fore {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(30deg);
+  }
+  28%,
+  52% {
+    transform: rotate(50deg);
+  }
+  40%,
+  64% {
+    transform: rotate(18deg);
+  }
+  80% {
+    transform: rotate(32deg);
+  }
+}
+@keyframes rb-cheer-right {
+  30%,
+  72% {
+    transform: rotate(-115deg);
+  }
+}
+@keyframes rb-cheer-fore-left {
+  30%,
+  72% {
+    transform: rotate(28deg);
+  }
+}
+@keyframes rb-cheer-fore-right {
+  30%,
+  72% {
+    transform: rotate(-28deg);
+  }
+}
+@keyframes rb-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-120deg);
+  }
+}
+@keyframes rb-scan {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes rb-nap-heart {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+/* A slow blink with each breath, like a sleeping laptop's light. */
+@keyframes rb-standby {
+  0%,
+  15%,
+  85%,
+  100% {
+    opacity: 0.1;
+  }
+  45%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes rb-dream {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  86.5%,
+  92% {
+    transform: rotate(18deg);
+  }
+  89.5% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes rb-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-3.2px) rotate(5deg);
+  }
+}
+/* Steam with the huff (life-huff breathes in to 56% and out by 66%). */
+@keyframes rb-steam-left {
+  0%,
+  54% {
+    opacity: 0;
+    transform: translate(1px, 2px) scale(0.5);
+  }
+  62% {
+    opacity: 0.95;
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translate(-1.5px, -3px) scale(1.25);
+  }
+}
+@keyframes rb-steam-right {
+  0%,
+  54% {
+    opacity: 0;
+    transform: translate(-1px, 2px) scale(0.5);
+  }
+  62% {
+    opacity: 0.95;
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translate(1.5px, -3px) scale(1.25);
+  }
+}
+@keyframes rb-alarm {
+  0%,
+  48%,
+  80%,
+  100% {
+    opacity: 0;
+  }
+  58%,
+  68% {
+    opacity: 0.7;
+    transform: scale(1.2);
+  }
+}
+/* The dance's beat (12.5%, 0.4 seconds) about its standing height: down on each beat leaning one way then the other,
+   up between, up on its toes for the twirl, ta-da. */
+@keyframes rb-dance {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: translateY(-0.6px);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(1.4px) rotate(-6deg);
+    animation-timing-function: ease-out;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(1.4px) rotate(6deg);
+    animation-timing-function: ease-out;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: translateY(-1.3px);
+    animation-timing-function: ease-in;
+  }
+  82% {
+    transform: translateY(-2.2px);
+  }
+  90% {
+    transform: translateY(0);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+/* Arms out to the sides, rising and dipping in turn on the beat; both up for the ta-da. */
+@keyframes rb-dance-arm-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(80deg);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(98deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(68deg);
+  }
+  82%,
+  94% {
+    transform: rotate(110deg);
+  }
+}
+@keyframes rb-dance-arm-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-80deg);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-68deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-98deg);
+  }
+  82%,
+  94% {
+    transform: rotate(-110deg);
+  }
+}
+/* The forearms tick up and down in turn, a robot's way. */
+@keyframes rb-dance-fore-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(40deg);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(85deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-10deg);
+  }
+  82%,
+  94% {
+    transform: rotate(15deg);
+  }
+}
+@keyframes rb-dance-fore-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-40deg);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(10deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-85deg);
+  }
+  82%,
+  94% {
+    transform: rotate(-15deg);
+  }
+}
+/* The shared walk's body (life-gait) about its standing height: lowest as each foot lands, highest as the other
+   passes under it, leaning a little into the walk and rocking onto the standing leg. */
+@keyframes rb-gait {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0.6px) rotate(calc(var(--life-dir) * 2deg));
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: translateY(-1.1px) rotate(calc(var(--life-dir) * 2deg + 2.5deg));
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: translateY(-1.1px) rotate(calc(var(--life-dir) * 2deg - 2.5deg));
+    animation-timing-function: ease-in;
+  }
+}

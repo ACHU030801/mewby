@@ -2,7 +2,7 @@ import { DOMSerializer, type Schema } from '@tiptap/pm/model';
 import { Selection } from '@tiptap/pm/state';
 import type { Editor, JSONContent } from '@tiptap/react';
 import { ArrowLeft, ArrowUp, Check, ChevronRight, Copy, History, Library, Loader2, MessageCircle, SquarePen, Trash2, X } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type HTMLAttributes } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react';
 import { aiService, insertReply, markdownToNodes, wholeNoteMarkdown, withoutPlaceholders } from '../editor/ai';
 import { chatWhen, keepable, type ChatHistory, type ChatSummary, type ChatTurn } from '../lib/chats';
 import { sourceDetail, type ChatStep, type Source } from '../lib/context';
@@ -74,6 +74,13 @@ interface ChatPanelProps {
    * note, with a way back to it.
    */
   variant?: 'side' | 'card';
+  /**
+   * In the card: docked along that edge, beside the note rather than over it (see floating/ChatLayout.tsx). The note
+   * is in view, so the way back becomes a × as in the binder.
+   */
+  dock?: 'left' | 'right' | null;
+  /** More for the header, before its ×: the card's layout button. */
+  headExtra?: ReactNode;
   /** Kept, but out of sight: an answer still being written carries on, and is there on coming back. */
   hidden?: boolean;
   /** For the header, such as the card's drag to move it. */
@@ -95,7 +102,7 @@ interface ChatPanelProps {
  * (where the service streams), and can go into the page (at the cursor, or at the end when the page hasn't been
  * clicked into). A secret's value is never sent.
  */
-export function ChatPanel({ editor, chatId, title, onClose, noun = 'page', variant = 'side', hidden = false, headProps, beforeInsert, history, contextSources }: ChatPanelProps) {
+export function ChatPanel({ editor, chatId, title, onClose, noun = 'page', variant = 'side', dock = null, headExtra, hidden = false, headProps, beforeInsert, history, contextSources }: ChatPanelProps) {
   const [convId, setConvId] = useState(() => openChats.get(chatId)?.id ?? id());
   const [turns, setTurns] = useState<Turn[]>(() => openChats.get(chatId)?.turns ?? []);
   // The context sources attached to this chat (ids), and all there are, once asked for.
@@ -396,9 +403,9 @@ export function ChatPanel({ editor, chatId, title, onClose, noun = 'page', varia
   const lookIn = attachedSources.map((s) => s.name);
 
   return (
-    <aside className={`chat-panel is-${variant}`} aria-label={`Chat about this ${noun}`} hidden={hidden}>
+    <aside className={`chat-panel is-${variant}${dock ? ` is-docked is-dock-${dock}` : ''}`} aria-label={`Chat about this ${noun}`} hidden={hidden}>
       <header className="chat-head" {...headProps}>
-        {variant === 'card' ? (
+        {variant === 'card' && !dock ? (
           <button type="button" className="icon-btn chat-back" aria-label={`Back to the ${noun}`} data-tip={`Back to the ${noun}`} onClick={onClose}>
             <ArrowLeft size={17} />
           </button>
@@ -424,7 +431,8 @@ export function ChatPanel({ editor, chatId, title, onClose, noun = 'page', varia
         <button type="button" className="icon-btn" aria-label="New chat" data-tip="New chat" disabled={!turns.length && !busy} onClick={startOver}>
           <SquarePen size={16} />
         </button>
-        {variant === 'side' && (
+        {headExtra}
+        {(variant === 'side' || dock) && (
           <button type="button" className="icon-btn" aria-label="Close chat" data-tip="Close" onClick={onClose}>
             <X size={17} />
           </button>

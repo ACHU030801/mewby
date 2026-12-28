@@ -1,0 +1,196 @@
+/* The fox's own looks and life (floating/companions/fox/art.tsx draws it; the life every companion shares is in
+   ../life.css, its trot on four legs in ../gaits/quadruped.css, and the rules for drawing to it in ../README.md). */
+.av-fox {
+  --life-torso-origin: 32px 60px;
+  --life-stand: 8.5px; /* how far the front view rises onto its hind legs to dance */
+  --life-step-left: 25.2px 47px;
+  --life-step-right: 38.8px 47px;
+  --life-arm-left: 26.8px 42.4px;
+  --life-arm-right: 37.2px 42.4px;
+  --life-head-origin: 32px 34px;
+  --life-nap-head: translate(-9px, 16px) rotate(-12deg) scale(0.74);
+  --life-nap-zzz: translate(-12px, 20px);
+  --life-nap-shadow: scale(1.4, 1);
+  --life-bubble-origin: 25px 47.6px;
+  --life-dream-origin: 13.6px 48.4px;
+  --life-stomp-origin: 22px 47px;
+  --life-tuck-origin: 32px 52px;
+  --life-dance-notes: translate(-1px, 7px);
+  /* On four legs (../gaits/quadruped.css): a light, quick trot. */
+  --quad-swing: 26deg;
+  --quad-swing-back: 23deg;
+  --quad-lift: 2.2px;
+  --quad-bob: 1px;
+  --quad-nod: 3deg;
+  --quad-tail-sway: 7deg;
+  --quad-front-origin: 50% 4%;
+  --quad-back-origin: 50% 27%;
+  --quad-head-origin: 34% 92%;
+  --quad-tail-origin: 100% 45%;
+  --quad-doze-head: rotate(9deg) translateY(1px);
+  --quad-shadow: scale(1.25, 1);
+}
+/* Its tail's cream tip curls up when its right ear flicks and when a note is filed (in the sidebar too). */
+.av-fox .fx-tip {
+  transform-box: view-box;
+  transform-origin: 18px 58px;
+}
+.av-fox:is(.is-twitch-right, .is-happy) .fx-tip {
+  animation: fx-tip 900ms ease-in-out;
+}
+/* It grins when it celebrates; waking, it yawns wide. */
+.cat.is-lively.av-fox.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-fox.is-happy .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-fox .av-grin {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform 220ms var(--ease-out);
+}
+.cat.is-lively.av-fox.is-waking .av-grin {
+  transform: scale(1.25, 1.5);
+}
+/* Its tails: wrapped round its paws at rest; held up behind it to dance and when cross. */
+.cat.is-lively.av-fox :is(.fx-wrap, .fx-swish) {
+  transition: opacity 160ms;
+}
+.cat.is-lively.av-fox .fx-wrap {
+  transform-box: view-box;
+  transform-origin: 32px 61px;
+}
+.cat.is-lively.av-fox .fx-swish {
+  transform-box: view-box;
+  transform-origin: 43px 55px;
+}
+/* A fox's cross: ears laid flat, its tail up behind it and lashing. */
+.cat.is-lively.av-fox.is-angry .fx-wrap {
+  opacity: 0;
+}
+.cat.is-lively.av-fox.is-angry .fx-swish {
+  opacity: 1;
+}
+.cat.is-lively.av-fox.is-angry .av-ear-left {
+  transform: rotate(-38deg) scaleY(0.82);
+}
+.cat.is-lively.av-fox.is-angry .av-ear-right {
+  transform: rotate(38deg) scaleY(0.82);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Sitting quietly, the tip of its tail curls now and then. */
+  .cat.is-lively.av-fox:not(.is-asleep, .is-angry, .is-standing, .is-happy, .is-twitch-right) .fx-tip {
+    animation: fx-curl 6.4s ease-in-out infinite;
+  }
+  /* Its paw up beside its cheek to wave, and higher to cheer. */
+  .cat.is-lively.av-fox.is-wave .av-arm-left {
+    animation: fx-wave 1.9s var(--ease-out) both;
+  }
+  .cat.is-lively.av-fox.is-happy .av-arm-left {
+    animation: fx-cheer 780ms var(--ease-out);
+  }
+  /* A jump: its tail fluffs up. */
+  .cat.is-lively.av-fox.is-happy .fx-wrap {
+    animation: fx-fluff 780ms var(--ease-out);
+  }
+  /* The dance: up on its hind legs, its tail up behind it and swishing to the beat. */
+  .cat.is-lively.av-fox.is-dance .fx-wrap {
+    opacity: 0;
+  }
+  .cat.is-lively.av-fox.is-dance .fx-swish {
+    opacity: 1;
+    animation: fx-swish 3.2s ease-in-out both;
+  }
+  /* Cross, its tail lashes with each stamp. */
+  .cat.is-lively.av-fox.is-angry .fx-swish {
+    animation: fx-lash 3.2s ease-in-out infinite;
+  }
+}
+@keyframes fx-tip {
+  25% {
+    transform: rotate(14deg);
+  }
+  55% {
+    transform: rotate(-5deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes fx-curl {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80%,
+  88% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes fx-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(138deg);
+  }
+  28%,
+  52% {
+    transform: rotate(122deg);
+  }
+  40%,
+  64% {
+    transform: rotate(138deg);
+  }
+  80% {
+    transform: rotate(130deg);
+  }
+}
+@keyframes fx-cheer {
+  30%,
+  72% {
+    transform: rotate(142deg);
+  }
+}
+@keyframes fx-fluff {
+  30%,
+  70% {
+    transform: scale(1.08, 1.3);
+  }
+}
+@keyframes fx-swish {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-16deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(8deg);
+  }
+  84% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes fx-lash {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: rotate(-14deg);
+  }
+  11% {
+    transform: rotate(7deg);
+  }
+}

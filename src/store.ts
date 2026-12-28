@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { api, type NodeKind, type TabColor, type TreeNode } from './lib/api';
 import { navigate, openNode, routeFor, type Route } from './lib/router';
-import { DEFAULT_AVATAR } from '../floating/avatars';
+import { DEFAULT_AVATAR, canonicalCompanion } from '../floating/avatars';
+import { readNames, withName, type CompanionNames } from './lib/companionNames';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -17,6 +18,7 @@ const LS = {
   sidebar: 'tabs.sidebar',
   recent: 'tabs.recent',
   companion: 'tabs.companion',
+  companionNames: 'tabs.companionNames',
   remindersPanel: 'tabs.remindersPanel',
 };
 
@@ -60,6 +62,8 @@ interface State {
   typing: boolean;
   /** The companion in the sidebar and the quick-note bubble, shared through the server; kept here to show at once. */
   companion: string;
+  /** The names given to companions (see lib/companionNames.ts), shared the same way. */
+  companionNames: CompanionNames;
   /** The Reminders panel on the right of the binder, open or not; kept between visits. */
   remindersOpen: boolean;
   /** When the reminder composer was last asked to take the keyboard (0: never). */
@@ -70,6 +74,8 @@ interface State {
   loadTree: () => Promise<void>;
   loadCompanion: () => Promise<void>;
   setCompanion: (id: string) => Promise<void>;
+  /** Names a companion, or gives it back its own name (Mewby) with null. */
+  nameCompanion: (id: string, name: string | null) => Promise<void>;
   patchLocal: (id: string, patch: Partial<TreeNode>) => void;
   createNode: (kind: NodeKind, parentId: string | null, opts?: { title?: string; open?: boolean; rename?: boolean }) => Promise<TreeNode | null>;
   renameNode: (id: string, title: string) => Promise<void>;
@@ -96,6 +102,9 @@ interface State {
 
 let toastSeq = 1;
 
+/** Names being saved just now (nameCompanion): a look at the server meanwhile leaves the names as they are. */
+let namesSaving = 0;
+
 export const useStore = create<State>((set, get) => ({
   tree: [],
   treeStatus: 'loading',
@@ -110,16 +119,23 @@ export const useStore = create<State>((set, get) => ({
   recent: readLS(LS.recent, [] as string[]),
   typing: false,
   companion: readLS<string>(LS.companion, DEFAULT_AVATAR),
+  companionNames: readNames(readLS<unknown>(LS.companionNames, {})),
   remindersOpen: readLS<boolean>(LS.remindersPanel, false) === true,
   composerCall: 0,
   cheers: 0,
 
   loadCompanion: async () => {
     try {
-      const { companion } = await api.settings();
+      const { companion, names } = await api.settings();
       if (companion && companion !== get().companion) {
         set({ companion });
         writeLS(LS.companion, companion);
+      }
+      const given = readNames(names ?? {});
+      // A name being saved: what the server says when it's saved wins, not this, which may be from before.
+      if (namesSaving === 0 && JSON.stringify(given) !== JSON.stringify(get().companionNames)) {
+        set({ companionNames: given });
+        writeLS(LS.companionNames, given);
       }
     } catch {
       /* the server isn't reachable: keep showing the last one */
@@ -137,6 +153,32 @@ export const useStore = create<State>((set, get) => ({
       set({ companion: before });
       writeLS(LS.companion, before);
       get().toast({ message: `Couldn’t change your companion. ${(err as Error).message}`, tone: 'error' });
+    }
+  },
+
+  nameCompanion: async (id, name) => {
+    const before = get().companionNames;
+    const next = withName(before, id, name);
+    if (JSON.stringify(next) === JSON.stringify(before)) return;
+    set({ companionNames: next });
+    writeLS(LS.companionNames, next);
+    namesSaving++;
+    try {
+      // Laid over the server's latest, so a name given on the quick note's bubble meanwhile isn't lost.
+      const latest = readNames((await api.settings()).names ?? {});
+      const saved = readNames((await api.saveSettings({ names: JSON.stringify(withName(latest, id, name)) })).names ?? {});
+      if (namesSaving === 1) {
+        set({ companionNames: saved });
+        writeLS(LS.companionNames, saved);
+      }
+    } catch (err) {
+      // Back to what the server has, which is what it was here unless it changed meanwhile.
+      const back = withName(get().companionNames, id, before[canonicalCompanion(id)] ?? null);
+      set({ companionNames: back });
+      writeLS(LS.companionNames, back);
+      get().toast({ message: `Couldn’t rename your companion. ${(err as Error).message}`, tone: 'error' });
+    } finally {
+      namesSaving--;
     }
   },
 

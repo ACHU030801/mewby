@@ -1,0 +1,355 @@
+/* The Bear's own looks and life (floating/companions/bear/art.tsx draws him; the life every companion shares is in
+   ../life.css, his walk on four legs in ../gaits/quadruped.css, and the rules for drawing to it in ../README.md). */
+.av-bear {
+  --life-torso-origin: 32px 60px;
+  --life-stand: 8.5px; /* how far the front view rises onto its hind legs to dance */
+  --life-step-left: 25px 47px;
+  --life-step-right: 39px 47px;
+  --life-arm-left: 22.4px 38.4px;
+  --life-arm-right: 41.6px 38.4px;
+  --life-head-origin: 32px 34px;
+  --life-doze-head: rotate(7deg) translateY(1.2px);
+  --life-nap-head: translate(-10px, 17.4px) rotate(-12deg) scale(0.76);
+  --life-nap-zzz: translate(-14px, 16px);
+  --life-nap-shadow: scale(1.5, 1);
+  --life-bubble-origin: 34.4px 26.4px;
+  --life-dream-origin: 48px 59px;
+  --life-stomp-origin: 27px 54px;
+  --life-tuck-origin: 32px 56px;
+  --life-dance-notes: translate(-1px, 7px);
+  /* On four legs (../gaits/quadruped.css): short, thick legs swing less than a cat's and lift less. The body's dip and
+     roll and the head's swing are his own (br-amble, br-swing below), in place of the trot's bob and nod. */
+  --quad-swing: 17deg;
+  --quad-swing-back: 15deg;
+  --quad-lift: 1.4px;
+  --quad-tail-sway: 12deg;
+  --quad-head-origin: 20% 86%;
+  --quad-tail-origin: 100% 60%;
+  --quad-doze-head: rotate(8deg) translateY(1.2px);
+}
+/* Each leg turns about its own shoulder or hip, written in the grid (the shoulder and haunch ride on the legs, so a box
+   percentage would be fiddly); the far legs are drawn shifted, so their joints shift with them. */
+.cat.is-lively.av-bear.gait-quadruped :is(.av-leg-fn, .av-leg-ff, .av-leg-bn, .av-leg-bf) {
+  transform-box: view-box;
+}
+.cat.is-lively.av-bear.gait-quadruped .av-leg-fn {
+  transform-origin: 37.4px 41px;
+}
+.cat.is-lively.av-bear.gait-quadruped .av-leg-ff {
+  transform-origin: 33.4px 41px;
+}
+.cat.is-lively.av-bear.gait-quadruped .av-leg-bn {
+  transform-origin: 19px 44px;
+}
+.cat.is-lively.av-bear.gait-quadruped .av-leg-bf {
+  transform-origin: 23.8px 44px;
+}
+.cat.is-lively.av-bear .av-side-bob {
+  transform-origin: 30px 52px;
+}
+/* A bear walks on the flat of his feet: each foot turns back against its leg about the ankle, so it stays flat on the
+   ground while the leg swings over it, and hangs toes down as it swings through. */
+.cat.is-lively.av-bear .br-foot {
+  transform-box: view-box;
+}
+.cat.is-lively.av-bear .br-foot-back {
+  transform-origin: 19px 57.4px;
+}
+.cat.is-lively.av-bear .br-foot-front {
+  transform-origin: 37.8px 57.4px;
+}
+
+/* He sends up a little heart and grins when a note is filed. */
+.av-bear .av-love {
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.av-bear.is-happy .av-love {
+  animation: av-love 1100ms ease-out;
+}
+.cat.is-lively.av-bear.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-bear.is-happy .av-smile {
+  opacity: 0;
+}
+/* Waking, he yawns wide. */
+.cat.is-lively.av-bear .av-grin {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform 220ms var(--ease-out);
+}
+.cat.is-lively.av-bear.is-waking .av-grin {
+  transform: scale(1.2, 1.45);
+}
+/* A bear's cross: ears laid back. */
+.cat.is-lively.av-bear.is-angry .av-ear-left {
+  transform: rotate(-24deg) scaleY(0.86);
+}
+.cat.is-lively.av-bear.is-angry .av-ear-right {
+  transform: rotate(24deg) scaleY(0.86);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A paw up beside his cheek to wave; both up to cheer as he jumps. */
+  .cat.is-lively.av-bear.is-wave .av-arm-left {
+    animation: br-wave 1.9s var(--ease-out) both;
+  }
+  .cat.is-lively.av-bear.is-happy .av-arm-left {
+    animation: br-cheer 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-bear.is-happy .av-arm-right {
+    animation: br-cheer-right 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-bear.is-happy .av-palm-right {
+    opacity: 1;
+  }
+  /* Waking: a big stretch with both arms open wide, as if for a hug, pads to us. */
+  .cat.is-lively.av-bear.is-waking .av-arm-left {
+    animation: br-hug 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-bear.is-waking .av-arm-right {
+    animation: br-hug-right 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-bear.is-waking :is(.av-palm, .av-palm-right) {
+    opacity: 1;
+  }
+  /* The dance: paws up by his cheeks on the beat, and for the ta-da, arms flung wide for a hug. */
+  .cat.is-lively.av-bear.gait-quadruped.is-dance .av-arm-left {
+    animation: br-dance 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-dance .av-arm-right {
+    animation: br-dance-right 3.2s ease-in-out both;
+  }
+  /* His amble: each leg in turn (near back, near front, far back, far front), a quarter of a step apart, so his weight
+     rolls from leg to leg; the body dips as each front paw lands and pitches gently fore and aft, and his low head
+     swings with it. Quicker when he hurries home. */
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .av-leg-bn {
+    animation-delay: 0ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .av-leg-fn {
+    animation-delay: -450ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .av-leg-bf {
+    animation-delay: -300ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .av-leg-ff {
+    animation-delay: -150ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .br-foot {
+    animation-name: br-foot;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-duration: inherit;
+    animation-delay: inherit;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .br-hump {
+    animation: br-hump 600ms linear -450ms infinite;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .av-side-bob {
+    animation: br-amble 600ms linear infinite;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking .av-side-head {
+    animation: br-swing 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking.is-asleep .av-side-head {
+    animation: quad-doze-walk 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking.is-hurry :is(.av-side-bob, .av-side-head) {
+    animation-duration: 340ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking.is-hurry .br-hump {
+    animation-duration: 340ms;
+    animation-delay: -255ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking.is-hurry .av-leg-bn {
+    animation-delay: 0ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking.is-hurry .av-leg-fn {
+    animation-delay: -255ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking.is-hurry .av-leg-bf {
+    animation-delay: -170ms;
+  }
+  .cat.is-lively.av-bear.gait-quadruped.is-walking.is-hurry .av-leg-ff {
+    animation-delay: -85ms;
+  }
+}
+@keyframes av-love {
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.9);
+  }
+}
+@keyframes br-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(136deg);
+  }
+  28%,
+  52% {
+    transform: rotate(116deg);
+  }
+  40%,
+  64% {
+    transform: rotate(138deg);
+  }
+  80% {
+    transform: rotate(128deg);
+  }
+}
+@keyframes br-cheer {
+  30%,
+  72% {
+    transform: rotate(132deg);
+  }
+}
+@keyframes br-cheer-right {
+  30%,
+  72% {
+    transform: rotate(-132deg);
+  }
+}
+@keyframes br-hug {
+  35%,
+  70% {
+    transform: rotate(98deg);
+  }
+}
+@keyframes br-hug-right {
+  35%,
+  70% {
+    transform: rotate(-98deg);
+  }
+}
+@keyframes br-dance {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(118deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(134deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(114deg);
+  }
+  82%,
+  95% {
+    transform: rotate(96deg);
+  }
+}
+@keyframes br-dance-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-118deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(-114deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(-134deg);
+  }
+  82%,
+  95% {
+    transform: rotate(-96deg);
+  }
+}
+/* Against quad-trot (../gaits/quadruped.css), on the same clock: flat while planted (0% to 50%), toes down in the air. */
+@keyframes br-foot {
+  0%,
+  100% {
+    transform: rotate(var(--quad-leg-swing));
+  }
+  50% {
+    transform: rotate(calc(var(--quad-leg-swing) * -1));
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: rotate(14deg);
+    animation-timing-function: ease-out;
+  }
+}
+/* On the near foreleg's clock: low as the paw lands ahead, rising as the leg passes under and pushes, settling as it
+   swings through. */
+@keyframes br-hump {
+  0%,
+  100% {
+    transform: translateY(0.3px);
+  }
+  30% {
+    transform: translateY(-1px);
+  }
+  50% {
+    transform: translateY(-0.7px);
+  }
+  75% {
+    transform: translateY(0.5px);
+  }
+}
+/* The body over his legs: lowest as each front paw lands (a quarter and three quarters through the step), pitching
+   forward onto the near front leg and back as the far one takes his weight. */
+@keyframes br-amble {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0.2px) rotate(0deg);
+    animation-timing-function: ease-in;
+  }
+  25% {
+    transform: translateY(1.3px) rotate(1deg);
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translateY(1.3px) rotate(-0.6deg);
+    animation-timing-function: ease-out;
+  }
+}
+/* His head held low, swinging down a little as each front paw lands. */
+@keyframes br-swing {
+  0%,
+  50%,
+  100% {
+    transform: rotate(2deg);
+  }
+  25% {
+    transform: rotate(5deg) translateY(0.5px);
+  }
+  75% {
+    transform: rotate(3.5deg) translateY(0.4px);
+  }
+}

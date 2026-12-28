@@ -1,0 +1,263 @@
+/* The Dog's own looks and life (floating/companions/dog/art.tsx draws it; the life every companion shares is in
+   ../life.css, its trot on four legs in ../gaits/quadruped.css, and the rules for drawing to it in ../README.md). */
+.av-dog {
+  /* A dog's floppy ears lift outward as they perk. */
+  --ear-l: 1;
+  --ear-r: -1;
+  --life-torso-origin: 32px 60px;
+  --life-stand: 8.5px; /* how far the front view rises onto its hind legs to dance */
+  --life-step-left: 25.2px 47px;
+  --life-step-right: 38.8px 47px;
+  --life-arm-left: 24.9px 43px;
+  --life-arm-right: 39.1px 43px;
+  --life-head-origin: 32px 34px;
+  --life-nap-head: translate(-9px, 18px) rotate(-14deg) scale(0.74);
+  --life-nap-zzz: translate(-12px, 21px);
+  --life-nap-shadow: scale(1.4, 1);
+  --life-bubble-origin: 34px 28.4px;
+  --life-dream-origin: 43px 59.7px;
+  --life-stomp-origin: 24px 47px;
+  --life-tuck-origin: 32px 52px;
+  --life-dance-notes: translate(-1px, 7px);
+  /* On four legs (../gaits/quadruped.css). */
+  --quad-swing: 24deg;
+  --quad-swing-back: 21deg;
+  --quad-lift: 2px;
+  --quad-bob: 1px;
+  --quad-nod: 3deg;
+  --quad-tail-sway: 10deg;
+  --quad-front-origin: 50% 5%;
+  --quad-back-origin: 50% 27%;
+  --quad-head-origin: 40% 88%;
+  --quad-tail-origin: 100% 100%;
+  --quad-doze-head: rotate(9deg) translateY(1px);
+}
+/* A dog's ears hang from where they meet the head. */
+.av-dog .av-ear-left {
+  transform-origin: 84% 6%;
+}
+.av-dog .av-ear-right {
+  transform-origin: 16% 6%;
+}
+/* Its tan brows lift as it perks up. */
+.av-dog .av-brow {
+  transform: translateY(calc(var(--perk) * -1.2px));
+}
+/* Its little pink tongue comes out when the note opens, when it grins, jumps for a filed note or dances. */
+.av-dog .av-tongue {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  transition: transform 220ms var(--ease-out);
+}
+.av-dog:is(.is-open, .is-happy, .is-smile, .is-dance) .av-tongue {
+  transform: none;
+}
+.av-dog:is(.is-angry, .is-asleep, .is-waking) .av-tongue {
+  transform: scaleY(0);
+}
+/* It grins when it celebrates. */
+.cat.is-lively.av-dog.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-dog.is-happy .av-smile {
+  opacity: 0;
+}
+/* Waking, it yawns wide. */
+.cat.is-lively.av-dog .av-grin {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform 220ms var(--ease-out);
+}
+.cat.is-lively.av-dog.is-waking .av-grin {
+  transform: scale(1.25, 1.5);
+}
+/* Its tail wags about its root. */
+.cat.is-lively.av-dog .dg-wag {
+  transform-origin: 43.2px 55.8px;
+}
+/* Sleepy, its ears droop a little. */
+.cat.is-lively.av-dog.is-sleepy {
+  --perk: -0.4;
+}
+/* Cross: ears pulled back, its tail held stiff. */
+.cat.is-lively.av-dog.is-angry .av-ear-left {
+  transform: translate(1.2px, -1.4px) rotate(14deg) scale(0.86, 0.72);
+}
+.cat.is-lively.av-dog.is-angry .av-ear-right {
+  transform: translate(-1.2px, -1.4px) rotate(-14deg) scale(0.86, 0.72);
+}
+.cat.is-lively.av-dog.is-angry.is-standing .av-side-tail {
+  transform: rotate(-34deg);
+  animation: none;
+}
+.cat.is-lively.av-dog.is-angry .dg-wag {
+  transform: rotate(14deg);
+  transition: transform 300ms var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A lazy wag while it sits; quicker when it's pleased; fastest as it jumps and dances. */
+  .cat.is-lively.av-dog:not(.is-asleep, .is-angry, .is-standing) .dg-wag {
+    animation: dg-wag 1.6s ease-in-out infinite;
+  }
+  .cat.is-lively.av-dog:is(.is-smile, .is-wave, .is-hum, .is-open, .is-tilt):not(.is-asleep, .is-angry, .is-standing) .dg-wag {
+    animation-duration: 0.5s;
+  }
+  .cat.is-lively.av-dog:is(.is-happy, .is-dance):not(.is-asleep, .is-angry, .is-standing) .dg-wag {
+    animation-duration: 0.26s;
+  }
+  /* Panting happily, the tongue bobs. */
+  .cat.is-lively.av-dog:is(.is-smile, .is-happy, .is-dance):not(.is-angry, .is-asleep, .is-waking) .av-tongue {
+    animation: dg-pant 0.42s ease-in-out infinite;
+  }
+  /* Its paw up beside its cheek to wave, and higher to cheer. */
+  .cat.is-lively.av-dog.is-wave .av-arm-left {
+    animation: dg-wave 1.9s var(--ease-out) both;
+  }
+  .cat.is-lively.av-dog.is-happy .av-arm-left {
+    animation: dg-cheer 780ms var(--ease-out);
+  }
+  /* Ears fly up as it jumps, and flop to the dance's beat. */
+  .cat.is-lively.av-dog.is-happy:not(.is-standing) .av-ear-left {
+    animation: dg-ear-jump-left 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-dog.is-happy:not(.is-standing) .av-ear-right {
+    animation: dg-ear-jump-right 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-dog.is-dance .av-ear-left {
+    animation: dg-flop-left 400ms ease-in-out 8;
+  }
+  .cat.is-lively.av-dog.is-dance .av-ear-right {
+    animation: dg-flop-right 400ms ease-in-out 8;
+  }
+  /* The trot: ears bouncing with each step, tail up and wagging twice a step. */
+  .cat.is-lively.av-dog.is-walking:not(.is-asleep, .is-angry) .av-side-head .av-ear-left {
+    animation: dg-bounce-left 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-dog.is-walking:not(.is-asleep, .is-angry) .av-side-head .av-ear-right {
+    animation: dg-bounce-right 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-dog.is-walking:not(.is-angry) .av-side-tail {
+    animation: dg-side-wag 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-dog.is-standing:not(.is-walking, .is-asleep, .is-angry) .av-side-tail {
+    animation: dg-side-wag 1.2s ease-in-out infinite;
+  }
+  .cat.is-lively.av-dog.is-walking.is-hurry :is(.av-side-tail, .av-side-head .av-ear-left, .av-side-head .av-ear-right) {
+    animation-duration: 340ms;
+  }
+}
+@keyframes dg-wag {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes dg-side-wag {
+  0%,
+  50%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  25%,
+  75% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes dg-pant {
+  50% {
+    transform: scaleY(1.14);
+  }
+}
+@keyframes dg-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(146deg);
+  }
+  28%,
+  52% {
+    transform: rotate(128deg);
+  }
+  40%,
+  64% {
+    transform: rotate(146deg);
+  }
+  80% {
+    transform: rotate(138deg);
+  }
+}
+@keyframes dg-cheer {
+  30%,
+  72% {
+    transform: rotate(150deg);
+  }
+}
+@keyframes dg-ear-jump-left {
+  16% {
+    transform: rotate(-6deg);
+  }
+  46%,
+  62% {
+    transform: rotate(30deg);
+  }
+  86% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes dg-ear-jump-right {
+  16% {
+    transform: rotate(6deg);
+  }
+  46%,
+  62% {
+    transform: rotate(-30deg);
+  }
+  86% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes dg-flop-left {
+  0%,
+  100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes dg-flop-right {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes dg-bounce-left {
+  0%,
+  50%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  25%,
+  75% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes dg-bounce-right {
+  0%,
+  50%,
+  100% {
+    transform: rotate(3deg);
+  }
+  25%,
+  75% {
+    transform: rotate(-14deg);
+  }
+}

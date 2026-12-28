@@ -79,6 +79,10 @@ export interface CanvasBoardProps {
    */
   seed?: readonly ExcalidrawElementSkeleton[] | null;
   onSeeded?(): void;
+  /** Takes the keyboard as it opens (default). A canvas in a page's tab waits to be clicked or entered. */
+  autoFocus?: boolean;
+  /** How long after a change it is saved, in ms (800 by default). A canvas kept in a page saves into the page sooner. */
+  saveDelay?: number;
 }
 
 /** How a new canvas draws until you pick otherwise: clean lines, the plain font, and arrows that turn corners. */
@@ -145,12 +149,15 @@ function cleanly(el: ExcalidrawElementSkeleton): ExcalidrawElementSkeleton {
   return out;
 }
 
-function CanvasBoard({ id, start: opened, io, title, onSaveState, onError, guardUnload, compact, seed, onSeeded }: CanvasBoardProps, ref: Ref<CanvasBoardHandle>) {
+function CanvasBoard(
+  { id, start: opened, io, title, onSaveState, onError, guardUnload, compact, seed, onSeeded, autoFocus = true, saveDelay = 800 }: CanvasBoardProps,
+  ref: Ref<CanvasBoardHandle>,
+) {
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // The callbacks can change from render to render; the saving below always reaches the newest ones.
-  const hooks = useRef({ io, onSaveState, onError });
-  hooks.current = { io, onSaveState, onError };
+  const hooks = useRef({ io, onSaveState, onError, saveDelay });
+  hooks.current = { io, onSaveState, onError, saveDelay };
 
   const start = useMemo(() => sceneOf(opened), [opened]);
 
@@ -240,7 +247,7 @@ function CanvasBoard({ id, start: opened, io, title, onSaveState, onError, guard
   }, [sceneNow, bringIn]);
 
   const schedule = useCallback(
-    (patch: { title?: string; content?: true }, delay = 800) => {
+    (patch: { title?: string; content?: true }, delay = hooks.current.saveDelay) => {
       pending.current = { ...pending.current, ...patch };
       hooks.current.onSaveState('saving');
       window.clearTimeout(timer.current);
@@ -461,7 +468,7 @@ function CanvasBoard({ id, start: opened, io, title, onSaveState, onError, guard
         name={title || 'Untitled canvas'}
         theme="light"
         langCode="en"
-        autoFocus
+        autoFocus={autoFocus}
         aiEnabled={false}
         UIOptions={{
           canvasActions: compact

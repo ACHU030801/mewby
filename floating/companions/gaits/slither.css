@@ -1,0 +1,88 @@
+/* ---------- slithering (gait-slither) ----------
+   The snake rests coiled, facing us, and slithers to get about. The parts and their names are in ../README.md.
+   Written by the snake's helper.
+   While it stands (is-standing) it is uncoiled side on: the front view (av-torso, with everything in it) goes and
+   g.av-side shows. av-side starts hidden (opacity 0) as a direct child of av-body, drawn facing right and lying along
+   the ground line; walking left, the whole of it turns about x = 32. Inside it:
+     path.av-spine    every layer of the body side on. Its shading, belly band, spots and sheen are strokes along one
+                      centreline (each with pathLength 100, so dashes and tapers stay put as it bends), so they share
+                      one d; walking, that d steps through the companion's frames, a wave running down the body from
+                      head to tail with the neck still, one cycle in 600 ms (340 ms hurrying, like every gait);
+     g.av-side-head   the head, held up and steady, wearing the face classes (av-eyes, av-happy, av-shut, av-glare,
+                      av-blush, av-smile, av-grin, av-frown), so moods show side on; it nods when it dozes on the way;
+     g.av-zzz         its own Zs, over its head.
+   Variables, set on the companion's svg:
+     --slither-0 … --slither-7   the body's d at eight even moments of one wave, each a path("…") with the same
+                                 commands (the first is the d drawn: the body standing still)
+     --slither-head-origin       where the side head nods
+     --slither-doze-head         the nod, dozing on the way
+     --slither-shadow            the shadow stretched under the long body */
+.cat.is-lively.gait-slither :is(.av-torso, .av-side) {
+  transition: opacity 140ms;
+}
+.cat.is-lively.gait-slither.is-standing .av-torso {
+  opacity: 0;
+}
+.cat.is-lively.gait-slither.is-standing .av-side {
+  opacity: 1;
+}
+.cat.is-lively.gait-slither.is-standing .av-shadow {
+  transform: var(--slither-shadow, scale(1.45, 1));
+}
+.cat.is-lively.gait-slither .av-side {
+  transform-origin: 32px 0;
+}
+.cat.is-lively.gait-slither.is-walk-left .av-side {
+  transform: scaleX(-1);
+}
+/* Turned to go left, it still looks ahead: its pupils, turned with it, are turned back; its Zs read the right way. */
+.cat.is-lively.gait-slither.is-walk-left .av-side .av-look-left {
+  transform: translate(calc(var(--lx) * var(--av-tx) * -1px), calc(var(--ly) * var(--av-ty) * 1px));
+}
+.cat.is-lively.gait-slither.is-walk-left .av-side .av-zzz {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleX(-1);
+}
+.cat.is-lively.gait-slither .av-side-head {
+  transform-origin: var(--slither-head-origin, 46px 33px);
+  transition: transform 600ms var(--ease-out);
+}
+.cat.is-lively.gait-slither.is-standing.is-asleep .av-side-head {
+  transform: var(--slither-doze-head, rotate(8deg));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cat.is-lively.gait-slither.is-walking .av-spine {
+    animation: slither-wave 600ms linear infinite;
+  }
+  .cat.is-lively.gait-slither.is-walking.is-hurry .av-spine {
+    animation-duration: 340ms;
+  }
+}
+@keyframes slither-wave {
+  0%,
+  100% {
+    d: var(--slither-0);
+  }
+  12.5% {
+    d: var(--slither-1);
+  }
+  25% {
+    d: var(--slither-2);
+  }
+  37.5% {
+    d: var(--slither-3);
+  }
+  50% {
+    d: var(--slither-4);
+  }
+  62.5% {
+    d: var(--slither-5);
+  }
+  75% {
+    d: var(--slither-6);
+  }
+  87.5% {
+    d: var(--slither-7);
+  }
+}

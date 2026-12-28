@@ -1,0 +1,150 @@
+/* ---------- with a waddle (gait-waddle) ----------
+   A waddling bird (the penguin, the owl) walks facing us, rocking from foot to foot. The parts and their
+   names are in ../README.md. Written by the penguin's helper (the pilot); the owl uses these rules and sets only the
+   variables.
+
+   One cycle is 600 ms (340 ms hurrying), the walk's clock. At its start the body is tipped onto its left foot (the
+   one on our left) and the right foot is up; a quarter in, it passes upright with both feet down; at half, it is
+   tipped onto its right foot with the left foot up; at three quarters, upright again. Tipping about the foot it
+   stands on lifts the body a little (--waddle-bob), so it is highest when tipped and lowest as it passes upright.
+   It leans a little into the walk (--life-dir), each foot swings a little ahead in the air the way it goes, lands,
+   and slides back along the ground under the body until it lifts again. The wings are held out from its sides and
+   lift a little more on the side that rises; the head tips a little against the rock, so it bobbles.
+
+   What a waddling companion draws (the rest is the shared life, ../life.css):
+     g.av-torso              everything above its feet: rocks about --waddle-origin
+       g.av-wing-left/right  each wing, inside the torso, turning about the transform-origin its own life.css gives
+                             it (otherwise avatars.css's: 70% 8% / 30% 8% of the wing's own box); "out" is a positive
+                             turn for the left wing and a negative one for the right, as when it flaps
+       g.av-head             tips against the rock about --life-head-origin (not while it walks home asleep: then
+                             its head nods, as the shared life has it)
+     g.av-stance             its feet, shown while standing (a bird that rests standing shows them all the time)
+       g.av-step-left/right  each foot, lifting and tilting about --life-step-left / --life-step-right (put these at
+                             the ankle, just above the middle of each foot)
+       g.av-stomp            (if it stamps a foot of its stance when cross) is still while it walks
+
+   And sets on its svg, in its own life.css (the fallbacks are the penguin's):
+     --waddle-origin   where the body rocks: on the ground between its feet          (--life-torso-origin)
+     --waddle-rock     how far it tips onto each foot                                 6deg
+     --waddle-bob      how much tipping lifts it                                      0.8px
+     --waddle-lean     how far it leans into the walk                                 2deg
+     --waddle-lift     how high a foot rises                                          3.2px
+     --waddle-tilt     how far a lifted foot tips (its outer side up)                 12deg
+     --waddle-stride   how far a foot swings ahead of the middle, and back            1.2px
+     --waddle-wing     how far the wings are held out                                 20deg
+     --waddle-flap     how much more the rising side's wing lifts (and the other drops) 7deg
+     --waddle-head     how far the head tips against the rock                         3deg */
+@media (prefers-reduced-motion: no-preference) {
+  .cat.is-lively.gait-waddle.is-walking .av-torso {
+    transform-origin: var(--waddle-origin, var(--life-torso-origin, 32px 61px));
+    animation: waddle-rock 600ms linear infinite;
+  }
+  .cat.is-lively.gait-waddle.is-walking .av-step-left {
+    animation: waddle-foot-left 600ms linear -300ms infinite;
+  }
+  .cat.is-lively.gait-waddle.is-walking .av-step-right {
+    animation: waddle-foot-right 600ms linear infinite;
+  }
+  .cat.is-lively.gait-waddle.is-walking .av-wing-left {
+    animation: waddle-wing-left 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.gait-waddle.is-walking .av-wing-right {
+    animation: waddle-wing-right 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.gait-waddle.is-walking:not(.is-asleep) .av-head {
+    animation: waddle-head 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.gait-waddle.is-walking .av-stomp {
+    animation: none;
+  }
+  /* Hurrying home: the same waddle, quicker. */
+  .cat.is-lively.gait-waddle.is-walking.is-hurry
+    :is(.av-torso, .av-step-right, .av-wing-left, .av-wing-right, .av-head) {
+    animation-duration: 340ms;
+  }
+  .cat.is-lively.gait-waddle.is-walking.is-hurry .av-step-left {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+}
+/* The body: tipped onto its left foot (and lifted), upright, onto its right foot, upright. Slow at each end of the
+   rock and quickest as it passes upright, like a pendulum. */
+@keyframes waddle-rock {
+  0%,
+  100% {
+    transform: translateY(calc(var(--waddle-bob, 0.8px) * -1))
+      rotate(calc(var(--life-dir, 1) * var(--waddle-lean, 2deg) - var(--waddle-rock, 6deg)));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.8, 0.55);
+  }
+  25%,
+  75% {
+    transform: translateY(0) rotate(calc(var(--life-dir, 1) * var(--waddle-lean, 2deg)));
+    animation-timing-function: cubic-bezier(0.2, 0.45, 0.55, 1);
+  }
+  50% {
+    transform: translateY(calc(var(--waddle-bob, 0.8px) * -1))
+      rotate(calc(var(--life-dir, 1) * var(--waddle-lean, 2deg) + var(--waddle-rock, 6deg)));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.8, 0.55);
+  }
+}
+/* A foot: up and tipped at the top of its lift, in the middle of its swing (0%); down ahead the way it walks
+   (16%); slid back under the body (84%), then up again. The left foot runs half a cycle behind. */
+@keyframes waddle-foot-right {
+  0%,
+  100% {
+    transform: translate(0, calc(var(--waddle-lift, 3.2px) * -1)) rotate(calc(var(--waddle-tilt, 12deg) * -1));
+    animation-timing-function: ease-in;
+  }
+  16% {
+    transform: translate(calc(var(--life-dir, 1) * var(--waddle-stride, 1.2px)), 0) rotate(0deg);
+    animation-timing-function: linear;
+  }
+  84% {
+    transform: translate(calc(var(--life-dir, 1) * var(--waddle-stride, 1.2px) * -1), 0) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+}
+@keyframes waddle-foot-left {
+  0%,
+  100% {
+    transform: translate(0, calc(var(--waddle-lift, 3.2px) * -1)) rotate(var(--waddle-tilt, 12deg));
+    animation-timing-function: ease-in;
+  }
+  16% {
+    transform: translate(calc(var(--life-dir, 1) * var(--waddle-stride, 1.2px)), 0) rotate(0deg);
+    animation-timing-function: linear;
+  }
+  84% {
+    transform: translate(calc(var(--life-dir, 1) * var(--waddle-stride, 1.2px) * -1), 0) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+}
+/* The wings, held out: the right one lifts as the body tips left (its side rising), the left one as it tips right. */
+@keyframes waddle-wing-left {
+  0%,
+  100% {
+    transform: rotate(calc(var(--waddle-wing, 20deg) - var(--waddle-flap, 7deg)));
+  }
+  50% {
+    transform: rotate(calc(var(--waddle-wing, 20deg) + var(--waddle-flap, 7deg)));
+  }
+}
+@keyframes waddle-wing-right {
+  0%,
+  100% {
+    transform: rotate(calc((var(--waddle-wing, 20deg) + var(--waddle-flap, 7deg)) * -1));
+  }
+  50% {
+    transform: rotate(calc((var(--waddle-wing, 20deg) - var(--waddle-flap, 7deg)) * -1));
+  }
+}
+/* The head tips against the body's rock. */
+@keyframes waddle-head {
+  0%,
+  100% {
+    transform: rotate(var(--waddle-head, 3deg));
+  }
+  50% {
+    transform: rotate(calc(var(--waddle-head, 3deg) * -1));
+  }
+}

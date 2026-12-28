@@ -38,7 +38,7 @@ interface PopoverProps {
   gap?: number;
   className?: string;
   children: ReactNode;
-  /** Arrow keys move focus between [role=menuitem] (and menuitemcheckbox) children. */
+  /** Arrow keys move focus between [role=menuitem] (and menuitemcheckbox, menuitemradio) children. */
   menu?: boolean;
   /** Focus the first focusable child on open. */
   autoFocus?: boolean;
@@ -97,7 +97,7 @@ export function Popover({
     const previouslyFocused = document.activeElement as HTMLElement | null;
     if (autoFocus && el) {
       requestAnimationFrame(() => {
-        const target = el.querySelector<HTMLElement>('[data-autofocus], input, [role=menuitem], [role=menuitemcheckbox], button');
+        const target = el.querySelector<HTMLElement>('[data-autofocus], input, [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], button');
         target?.focus({ preventScroll: true });
       });
     }
@@ -126,7 +126,7 @@ export function Popover({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!menu) return;
-    const items = Array.from(ref.current?.querySelectorAll<HTMLElement>(':is([role=menuitem], [role=menuitemcheckbox]):not([aria-disabled=true])') ?? []);
+    const items = Array.from(ref.current?.querySelectorAll<HTMLElement>(':is([role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]):not([aria-disabled=true])') ?? []);
     if (!items.length) return;
     const i = items.indexOf(document.activeElement as HTMLElement);
     if (e.key === 'ArrowDown') {

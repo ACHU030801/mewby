@@ -23,6 +23,20 @@ contextBridge.exposeInMainWorld('tabsFloat', {
   savePage: (id, patch) => ipcRenderer.invoke('float:page-save', String(id), patch ?? null),
   pageVersion: (id) => ipcRenderer.invoke('float:page-version', String(id)),
   newPage: (parentId) => ipcRenderer.invoke('float:page-new', typeof parentId === 'string' ? parentId : null),
+  renameNode: (id, title) => ipcRenderer.invoke('float:node-rename', String(id), String(title ?? '')),
+  moveNode: (id, to) => {
+    const where =
+      to && typeof to === 'object'
+        ? 'into' in to
+          ? { into: typeof to.into === 'string' ? to.into : null }
+          : 'before' in to
+            ? { before: String(to.before) }
+            : { after: String(to.after) }
+        : null;
+    return ipcRenderer.invoke('float:node-move', String(id), where);
+  },
+  trashNode: (id) => ipcRenderer.invoke('float:node-trash', String(id)),
+  restoreNode: (id) => ipcRenderer.invoke('float:node-restore', String(id)),
   openCanvas: (id) => ipcRenderer.invoke('float:canvas-open', String(id)),
   saveCanvas: (id, patch) => ipcRenderer.invoke('float:canvas-save', String(id), patch ?? null),
   newCanvas: (folderId, title) =>
@@ -83,6 +97,8 @@ contextBridge.exposeInMainWorld('tabsFloat', {
   napping: (asleep) => ipcRenderer.send('float:life', Boolean(asleep)),
   // A chat with the companion: the menu asking for it, and what it knows about itself and your day.
   onMewbyChat: subscribe('float:mewby-chat'),
+  onNameCompanion: subscribe('float:name-companion'),
+  nameCompanion: (name) => ipcRenderer.invoke('float:companion-name', String(name ?? '')),
   mewbyFacts: () => ipcRenderer.invoke('float:mewby-facts'),
   // Saved chats about a binder page (a page tab's chat): the page's list, one chat, saving one, deleting one.
   chats: (pageId) => ipcRenderer.invoke('float:chats', String(pageId)),

@@ -1,0 +1,337 @@
+/* Guy's own looks and life (floating/companions/guy/art.tsx draws him; the life every companion shares is in
+   ../life.css, and the rules for drawing to it in ../README.md). He rests standing, so his legs show all the time and
+   his torso never rises to stand (--life-stand: 0px; the shared walk and dance bob about it). Each forearm bends at
+   its elbow (gy-fore), so his hand comes up beside his big head to wave, to pump a fist and to dance. */
+.av-guy {
+  --life-torso-origin: 32px 50px;
+  --life-stand: 0px;
+  --life-step-left: 28.2px 50px;
+  --life-step-right: 35.8px 50px;
+  --life-arm-left: 24.2px 39.2px;
+  --life-arm-right: 39.8px 39.2px;
+  --life-head-origin: 32px 35px;
+  --life-doze-head: rotate(8deg) translateY(1.4px);
+  --life-nap-head: translate(-10px, 19px) rotate(-10deg) scale(0.84);
+  --life-nap-zzz: translate(-14px, 20px);
+  --life-nap-shadow: scale(1.9, 1);
+  --life-bubble-origin: 33.2px 28.4px;
+  --life-dream-origin: 56.4px 58.4px;
+  --life-stomp-origin: 28.2px 50px;
+  --life-tuck-origin: 32px 50px;
+  --life-dance-notes: translate(-1px, 4px);
+}
+/* Each forearm turns at its elbow (in its arm's own frame, the arm drawn hanging straight). */
+.av-guy .gy-fore-left {
+  transform-origin: 24.2px 46px;
+}
+.av-guy .gy-fore-right {
+  transform-origin: 39.8px 46px;
+}
+/* His brows lift as he perks up, and one goes up where an ear would flick. */
+.av-guy .av-brow {
+  transform-origin: 50% 50%;
+  transform: translateY(calc(var(--perk) * -0.9px));
+  transition: transform 180ms var(--ease-out);
+}
+.av-guy.is-twitch-left .av-brow-left,
+.av-guy.is-twitch-right .av-brow-right {
+  transform: translateY(-1.6px) rotate(calc(-8deg * var(--brow-side, 1)));
+}
+.av-guy .av-brow-right {
+  --brow-side: -1;
+}
+/* He stands all the time, and lies down to nap. */
+.cat.is-lively.av-guy .av-stance {
+  opacity: 1;
+}
+.cat.is-lively.av-guy.is-asleep:not(.is-standing) .av-stance {
+  opacity: 0;
+  transition-delay: 140ms;
+}
+/* A filed note: a jump with a grin (and, with motion, a fist up). Waking: a yawn, not a grin. */
+.av-guy :is(.gy-hand, .gy-fist, .gy-yawn, .gy-huff, .av-grin, .av-smile) {
+  transition: opacity 120ms;
+}
+.cat.is-lively.av-guy.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-guy.is-happy .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-guy.is-waking .av-grin {
+  opacity: 0;
+}
+.cat.is-lively.av-guy.is-waking .gy-yawn {
+  opacity: 1;
+}
+/* Cross: the steam by his ears rises from where it starts. */
+.av-guy .gy-huff > g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* His left hand opens to a palm with the arm raised to wave and dance (the shared rule shows av-palm), and closes
+     to a fist for the jump's cheer. */
+  .cat.is-lively.av-guy:is(.is-wave, .is-happy, .is-dance) .av-arm-left .gy-hand {
+    opacity: 0;
+  }
+  .cat.is-lively.av-guy.is-happy .av-palm {
+    opacity: 0;
+  }
+  .cat.is-lively.av-guy.is-happy .gy-fist {
+    opacity: 1;
+  }
+  /* Walking: both arms swing, each against its leg (the shared walk swings the left). */
+  .cat.is-lively.av-guy.gait-biped.is-walking .av-arm-right {
+    animation: life-arm 600ms ease-in-out -300ms infinite;
+  }
+  .cat.is-lively.av-guy.gait-biped.is-walking.is-hurry .av-arm-right {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+  /* A wave: the upper arm out to the side, the forearm up beside his head, the hand waving back and forth. */
+  .cat.is-lively.av-guy.is-wave .av-arm-left {
+    animation-name: gy-wave;
+  }
+  .cat.is-lively.av-guy.is-wave .gy-fore-left {
+    animation: gy-wave-fore 1.9s var(--ease-out) both;
+  }
+  /* The jump: a fist pumped up beside his head, his legs kicking apart. */
+  .cat.is-lively.av-guy.is-happy .av-arm-left {
+    animation-name: gy-cheer;
+  }
+  .cat.is-lively.av-guy.is-happy .gy-fore-left {
+    animation: gy-cheer-fore 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-guy.is-happy .av-step-left {
+    animation: gy-tuck-left 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-guy.is-happy .av-step-right {
+    animation: gy-tuck-right 780ms var(--ease-out);
+  }
+  /* Waking: both arms up in a big stretch. */
+  .cat.is-lively.av-guy.is-waking .av-arm-right {
+    animation: gy-stretch-right 1100ms var(--ease-out);
+  }
+  /* The Happy Dance, on the shared beat and bounce: a hand up and waving, the other arm swinging; both arms flung up
+     for the ta-da. */
+  .cat.is-lively.av-guy.is-dance .av-arm-left {
+    animation-name: gy-dance-arm;
+  }
+  .cat.is-lively.av-guy.is-dance .gy-fore-left {
+    animation: gy-dance-fore 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-guy.is-dance .av-arm-right {
+    animation-name: gy-dance-arm-right;
+  }
+  .cat.is-lively.av-guy.is-dance .gy-fore-right {
+    animation: gy-dance-fore-right 3.2s ease-in-out both;
+  }
+  /* Cross: he stamps his left foot (not while walking home), and steam puffs by his ears as he huffs. */
+  .cat.is-lively.av-guy.is-angry .av-stomp {
+    animation-name: gy-stomp;
+  }
+  .cat.is-lively.av-guy.is-angry.is-walking .av-stomp {
+    animation: none;
+  }
+  .cat.is-lively.av-guy.is-angry:not(.is-walking) .gy-huff {
+    opacity: 1;
+  }
+  .cat.is-lively.av-guy.is-angry:not(.is-walking) .gy-huff > g {
+    animation: gy-huff 3.2s ease-out infinite both;
+  }
+}
+@keyframes gy-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(88deg);
+  }
+  50% {
+    transform: rotate(84deg);
+  }
+  84% {
+    transform: rotate(86deg);
+  }
+}
+@keyframes gy-wave-fore {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: rotate(76deg);
+  }
+  26%,
+  50% {
+    transform: rotate(56deg);
+  }
+  38%,
+  62% {
+    transform: rotate(92deg);
+  }
+  74% {
+    transform: rotate(72deg);
+  }
+}
+@keyframes gy-cheer {
+  30%,
+  72% {
+    transform: rotate(91deg);
+  }
+}
+@keyframes gy-cheer-fore {
+  30% {
+    transform: rotate(62deg);
+  }
+  50% {
+    transform: rotate(76deg);
+  }
+  72% {
+    transform: rotate(70deg);
+  }
+}
+@keyframes gy-tuck-left {
+  40%,
+  64% {
+    transform: translateY(-1.2px) rotate(12deg);
+  }
+}
+@keyframes gy-tuck-right {
+  40%,
+  64% {
+    transform: translateY(-1.2px) rotate(-12deg);
+  }
+}
+@keyframes gy-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-120deg);
+  }
+}
+@keyframes gy-dance-arm {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(80deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(88deg);
+  }
+  82%,
+  92% {
+    transform: rotate(104deg);
+  }
+}
+@keyframes gy-dance-fore {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(76deg);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(58deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(92deg);
+  }
+  82%,
+  92% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes gy-dance-arm-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-30deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-8deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-104deg);
+  }
+}
+@keyframes gy-dance-fore-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-24deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-10deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-40deg);
+  }
+}
+@keyframes gy-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-2.6px) rotate(4deg);
+  }
+}
+/* In time with the shared huff (a breath in to 56%, out to 66%): steam as he breathes out, rising and fading. */
+@keyframes gy-huff {
+  0%,
+  56%,
+  100% {
+    opacity: 0;
+    transform: translateY(1px) scale(0.5);
+  }
+  63% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(-2.6px) scale(1.15);
+  }
+}

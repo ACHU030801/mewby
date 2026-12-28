@@ -1,0 +1,367 @@
+/* ---------- in hops (gait-hop) ----------
+   A hopping companion (the bunny, the frog) rests sitting, facing us, and gets about in hops. Written by the bunny's
+   helper (the pilot); the frog uses these rules and sets only the variables.
+
+   Side on. When it gets up to stroll it turns side on (the natural view of a hop): its .av-side figure shows and the
+   front view (.av-torso, .av-stance) goes, so standing still out on a stroll it crouches side on, facing the way it
+   goes; walking left, the figure turns about x = 32 (the bubble's middle). One hop in each walk cycle (600 ms, 340 ms
+   hurrying): it springs up and forward, nose up, front legs tucked and hind legs pushing back (0-10%); flies,
+   stretched long, hind legs trailing behind with their feet unfolded, front legs reaching ahead (10-30%); folds its
+   hind feet forward under it (quickly, so they never hang down long) and lands on its front feet, nose down (40%);
+   its hind legs come down under it and land, squashing (54%); then a pause, crouched (66-100%). The window glides on at a steady pace (desktop/main.mjs), so from the landing on the figure drifts back
+   across the bubble at about that pace (--hop-reach), which keeps its feet still on the ground while it waits, and
+   the hop carries it forward again. Its shadow follows it, shrinking as it leaves the ground. Dozing on its feet,
+   the head nods and the ears droop; the side face shows every mood, as the front one does.
+
+   The parts, in the companion's drawing (see ../README.md for the rest):
+     g.av-side            opacity 0, a direct child of .av-body (not in .av-torso): the whole figure side on, facing
+                          right, crouched with every foot on the ground line (y = 61.6), about x = 32
+       g.av-side-head     its head, wearing the face classes (.av-eyes from Eyes with its own uid, .av-happy,
+                          .av-shut, .av-glare, .av-blush, .av-smile, .av-grin, .av-frown, .av-calm) so moods show
+       g.av-side-ear      ears, or anything on the head that streams back in a leap (optional, one or more)
+       g.av-side-tail     the tail (optional)
+       g.av-leg-front     the front legs (one or more: near and far); turn at --hop-shoulder
+       g.av-leg-back      the hind legs (one or more: near and far); turn at --hop-hip
+         g.av-leg-back-low  inside each hind leg, the part that unfolds in the air (the bunny's long foot, the frog's
+                          shin and foot); turns at --hop-heel (optional)
+       g.av-zzz           its own Zs for dozing on its feet, above the head (shown asleep; turned back the right way
+                          round when walking left)
+   Draw the far legs behind the body and a little darker, with the same classes as the near ones. Give the side eye
+   its own uid (<EyeClips uid={`${uid}-side`} …/> and <Eyes uid={`${uid}-side`} …/>) so its clip doesn't clash with
+   the front eyes'. A CSS transform replaces an SVG transform attribute, so none of these groups may carry one: put
+   any placement on a group inside. --life-stand is left to the companion, for its dance (side on, the front torso
+   goes without rising).
+
+   The variables, set on .av-<id> in its own life.css (the bunny's numbers are the fallbacks):
+     --hop-pivot-y       58px     the height the figure pitches and squashes about (x is always 32)
+     --hop-height        8px      how high a hop rises
+     --hop-reach         5px      how far it drifts back while it waits, and goes forward in the air, either side
+     --hop-reach-hurry   6.5px    the same, hurrying
+     --hop-pitch         7deg     nose up taking off, nose down landing
+     --hop-stretch       1.06     how long it stretches in the air
+     --hop-squash        0.9      how far it squashes landing
+     --hop-kick          55deg    how far the hind legs swing back in the air
+     --hop-unfold        75deg    how far the lower hind legs unfold from the heel in the air
+     --hop-tuck          30deg    how far the front legs fold back as it springs
+     --hop-paw-reach     32deg    how far the front legs reach ahead to land
+     --hop-hip, --hop-heel, --hop-shoulder, --hop-neck, --hop-ear, --hop-tail   where each part turns (x y)
+     --hop-shadow        1.2      the shadow's width side on, against its sitting width
+     --hop-doze-head     rotate(9deg) translateY(1.5px)   the head nodding off on its feet */
+.cat.is-lively.gait-hop.is-walking.is-hurry {
+  --hop-reach: var(--hop-reach-hurry, 6.5px);
+}
+.cat.is-lively.gait-hop .av-side {
+  transform-origin: 32px var(--hop-pivot-y, 58px);
+  transition: opacity 160ms;
+}
+.cat.is-lively.gait-hop .av-torso {
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 160ms;
+}
+.cat.is-lively.gait-hop .av-stance {
+  transition: opacity 160ms;
+}
+.cat.is-lively.gait-hop.is-standing .av-side {
+  opacity: 1;
+  transform: scale(var(--life-dir), 1);
+}
+/* Side on, the front view's torso goes without rising (--life-stand is left for the dance), so it comes back in place. */
+.cat.is-lively.gait-hop.is-standing :is(.av-torso, .av-stance) {
+  opacity: 0;
+}
+.cat.is-lively.gait-hop.is-standing .av-torso {
+  transform: none;
+}
+.cat.is-lively.gait-hop.is-standing .av-shadow {
+  transform: scale(var(--hop-shadow, 1.2), 1);
+}
+.cat.is-lively.gait-hop .av-leg-back {
+  transform-origin: var(--hop-hip, 24px 50.4px);
+}
+.cat.is-lively.gait-hop .av-leg-back-low {
+  transform-origin: var(--hop-heel, 16.8px 59px);
+}
+.cat.is-lively.gait-hop .av-leg-front {
+  transform-origin: var(--hop-shoulder, 40.6px 47.6px);
+}
+.cat.is-lively.gait-hop .av-side-head {
+  transform-origin: var(--hop-neck, 40px 41px);
+  transition: transform 500ms var(--ease-out);
+}
+.cat.is-lively.gait-hop .av-side-ear {
+  transform-origin: var(--hop-ear, 40.4px 27px);
+  transition: transform 300ms var(--ease-out);
+}
+.cat.is-lively.gait-hop .av-side-tail {
+  transform-origin: var(--hop-tail, 16px 48px);
+}
+/* Walking left the figure is turned round, so its eye looks the other way inside it: turn the gaze back. */
+.cat.is-lively.gait-hop.is-walk-left .av-side .av-look-left {
+  transform: translate(calc(var(--lx) * var(--av-tx) * -1px), calc(var(--ly) * var(--av-ty) * 1px));
+}
+.cat.is-lively.gait-hop.is-walk-left .av-side .av-look-right {
+  transform: translate(calc(var(--rx) * var(--av-tx) * -1px), calc(var(--ry) * var(--av-ty) * 1px));
+}
+/* Its Zs read the right way round whichever way it faces. */
+.cat.is-lively.gait-hop .av-side .av-zzz {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cat.is-lively.gait-hop.is-walk-left .av-side .av-zzz {
+  transform: scaleX(-1);
+}
+/* Dozing on its feet: the head nods and the ears droop. */
+.cat.is-lively.gait-hop.is-standing.is-asleep .av-side-head {
+  transform: var(--hop-doze-head, rotate(9deg) translateY(1.5px));
+}
+.cat.is-lively.gait-hop.is-standing.is-asleep .av-side-ear {
+  transform: rotate(-16deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cat.is-lively.gait-hop.is-standing.is-asleep:not(.is-walking) .av-side-head {
+    animation: hop-doze 3.6s ease-in-out infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-side {
+    animation: hop-body 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-leg-back {
+    animation: hop-back 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-leg-back-low {
+    animation: hop-back-low 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-leg-front {
+    animation: hop-front 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-side-head {
+    animation: hop-head 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-side-ear {
+    animation: hop-ear 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-side-tail {
+    animation: hop-tail 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking .av-shadow {
+    animation: hop-shadow 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.is-walking.is-hurry
+    :is(.av-side, .av-leg-back, .av-leg-back-low, .av-leg-front, .av-side-head, .av-side-ear, .av-side-tail, .av-shadow) {
+    animation-duration: 340ms;
+  }
+}
+/* The figure: springing up nose first, stretched long at the top, down onto its front feet nose down, squashing as
+   the hind feet land, then waiting while the ground goes by (it drifts back at the window's pace, linear from the
+   landing on). scale(var(--life-dir), 1) turns it to face the way it goes. */
+@keyframes hop-body {
+  0% {
+    transform: scale(var(--life-dir), 1) translate(calc(var(--hop-reach, 5px) * -1), 0);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1);
+  }
+  10% {
+    transform: scale(var(--life-dir), 1) translate(calc(var(--hop-reach, 5px) * -0.7), calc(var(--hop-height, 8px) * -0.28))
+      rotate(calc(var(--hop-pitch, 7deg) * -1)) scale(0.97, 1.04);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.45, 1);
+  }
+  25% {
+    transform: scale(var(--life-dir), 1) translate(0, calc(var(--hop-height, 8px) * -1)) rotate(calc(var(--hop-pitch, 7deg) * -0.15))
+      scale(var(--hop-stretch, 1.06), calc(2 - var(--hop-stretch, 1.06)));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.5);
+  }
+  40% {
+    transform: scale(var(--life-dir), 1) translate(var(--hop-reach, 5px), calc(var(--hop-height, 8px) * -0.12))
+      rotate(var(--hop-pitch, 7deg));
+    animation-timing-function: linear;
+  }
+  54% {
+    transform: scale(var(--life-dir), 1) translate(calc(var(--hop-reach, 5px) * 0.533), 0)
+      scale(calc(2 - var(--hop-squash, 0.9)), var(--hop-squash, 0.9));
+    animation-timing-function: linear;
+  }
+  66% {
+    transform: scale(var(--life-dir), 1) translate(calc(var(--hop-reach, 5px) * 0.133), 0) scale(0.985, 1.015);
+    animation-timing-function: linear;
+  }
+  76% {
+    transform: scale(var(--life-dir), 1) translate(calc(var(--hop-reach, 5px) * -0.2), 0);
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: scale(var(--life-dir), 1) translate(calc(var(--hop-reach, 5px) * -1), 0);
+  }
+}
+/* The hind legs: pushing back off the ground, trailing behind in the air with the lower legs unfolded, then folding
+   forward under the body (quickly, so the feet never hang down long) to land, gathered. */
+@keyframes hop-back {
+  0%,
+  66%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: rotate(calc(var(--hop-kick, 55deg) * 0.3));
+    animation-timing-function: linear;
+  }
+  17% {
+    transform: rotate(calc(var(--hop-kick, 55deg) * 0.85));
+  }
+  24% {
+    transform: rotate(var(--hop-kick, 55deg));
+    animation-timing-function: ease-in-out;
+  }
+  31% {
+    transform: rotate(calc(var(--hop-kick, 55deg) * 0.85));
+    animation-timing-function: ease-in-out;
+  }
+  40% {
+    transform: rotate(calc(var(--hop-kick, 55deg) * 0.3));
+    animation-timing-function: ease-in-out;
+  }
+  48% {
+    transform: rotate(calc(var(--hop-kick, 55deg) * -0.1));
+    animation-timing-function: ease-out;
+  }
+}
+@keyframes hop-back-low {
+  0%,
+  56%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: none;
+    animation-timing-function: linear;
+  }
+  17% {
+    transform: rotate(calc(var(--hop-unfold, 75deg) * 0.75));
+  }
+  24% {
+    transform: rotate(var(--hop-unfold, 75deg));
+    animation-timing-function: ease-in-out;
+  }
+  30% {
+    transform: rotate(calc(var(--hop-unfold, 75deg) * 0.9));
+    animation-timing-function: ease-in;
+  }
+  36% {
+    transform: rotate(calc(var(--hop-kick, 55deg) * -0.55));
+    animation-timing-function: ease-out;
+  }
+  44% {
+    transform: rotate(calc(var(--hop-kick, 55deg) * -0.2));
+  }
+}
+/* The front legs: tucked back as it springs, reaching ahead to land, planted under it. */
+@keyframes hop-front {
+  0%,
+  58%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: rotate(var(--hop-tuck, 30deg));
+    animation-timing-function: ease-in-out;
+  }
+  24% {
+    transform: rotate(calc(var(--hop-paw-reach, 32deg) * -0.6));
+    animation-timing-function: ease-out;
+  }
+  36% {
+    transform: rotate(calc(var(--hop-paw-reach, 32deg) * -1));
+    animation-timing-function: ease-in;
+  }
+  44% {
+    transform: rotate(calc(var(--hop-pitch, 7deg) * -0.8));
+  }
+}
+@keyframes hop-head {
+  0%,
+  72%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: rotate(-5deg);
+  }
+  25% {
+    transform: rotate(-2deg);
+  }
+  40% {
+    transform: rotate(3deg);
+  }
+  54% {
+    transform: rotate(6deg);
+  }
+}
+/* Ears stream back in the leap and flop forward on landing. */
+@keyframes hop-ear {
+  0%,
+  74%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  12% {
+    transform: rotate(-16deg);
+  }
+  30% {
+    transform: rotate(-20deg);
+    animation-timing-function: ease-in;
+  }
+  46% {
+    transform: rotate(7deg);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes hop-tail {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(6deg);
+  }
+}
+/* The shadow keeps under the figure and shrinks as it rises. */
+@keyframes hop-shadow {
+  0% {
+    transform: translateX(calc(var(--life-dir) * var(--hop-reach, 5px) * -1)) scale(var(--hop-shadow, 1.2), 1);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1);
+  }
+  25% {
+    transform: translateX(0) scale(calc(var(--hop-shadow, 1.2) * 0.7), 0.7);
+    opacity: 0.55;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.5);
+  }
+  40% {
+    transform: translateX(calc(var(--life-dir) * var(--hop-reach, 5px))) scale(calc(var(--hop-shadow, 1.2) * 0.96), 0.96);
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translateX(calc(var(--life-dir) * var(--hop-reach, 5px) * -1)) scale(var(--hop-shadow, 1.2), 1);
+  }
+}
+@keyframes hop-doze {
+  0%,
+  100% {
+    transform: var(--hop-doze-head, rotate(9deg) translateY(1.5px));
+  }
+  45% {
+    transform: rotate(14deg) translateY(2.2px);
+  }
+  60% {
+    transform: rotate(5deg) translateY(1px);
+  }
+}

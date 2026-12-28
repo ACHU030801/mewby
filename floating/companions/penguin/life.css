@@ -1,0 +1,223 @@
+/* Penguin's own looks and life (floating/companions/penguin/art.tsx draws it; the life every companion shares is in
+   ../life.css, its waddle in ../gaits/waddle.css, and the rules for drawing to it in ../README.md). It rests standing,
+   so nothing rises to stand: its feet show all the time and go only while it naps lying down. */
+.av-penguin {
+  --life-torso-origin: 32px 61px;
+  --life-stand: 0px;
+  --life-step-left: 25.2px 58px;
+  --life-step-right: 38.8px 58px;
+  --life-arm-left: 19.2px 31px;
+  --life-arm-right: 44.8px 31px;
+  --life-head-origin: 32px 31px;
+  --life-doze-head: rotate(6deg) translateY(1.4px);
+  --life-nap-head: translate(-11px, 27.4px) rotate(-12deg) scale(0.86);
+  --life-nap-zzz: translate(-12px, 24px);
+  --life-nap-shadow: scale(1.65, 1);
+  --life-bubble-origin: 35.2px 27px;
+  --life-dream-origin: 55.6px 58.8px;
+  --life-stomp-origin: 34.6px 61.4px;
+  --life-tuck-origin: 32px 57px;
+  --life-dance-notes: translate(-1px, 4px);
+  /* Its waddle (../gaits/waddle.css). */
+  --waddle-origin: 32px 61.2px;
+  --waddle-rock: 7deg;
+  --waddle-bob: 0.8px;
+  --waddle-lean: 2deg;
+  --waddle-lift: 3.4px;
+  --waddle-tilt: 12deg;
+  --waddle-stride: 1.2px;
+  --waddle-wing: 20deg;
+  --waddle-flap: 7deg;
+  --waddle-head: 3deg;
+}
+/* It jumps, hops and twirls about the middle of the ground, in the drawing's own units: its own box would put that
+   middle off to one side, for its hidden nap feet, notes and Zs. */
+.av.av-penguin .av-body {
+  transform-box: view-box;
+  transform-origin: 32px 61.6px;
+}
+/* Each flipper turns from its shoulder, in the drawing's own units (the shared sheet would measure from the
+   flipper's own box), and lifts a little as it perks up, or droops as it nods off. */
+.av.av-penguin .av-wing {
+  transform-box: view-box;
+  transition: transform 220ms var(--ease-out);
+}
+.av.av-penguin .av-wing-left {
+  transform-origin: 19.2px 31px;
+  transform: rotate(calc(var(--perk) * 6deg));
+}
+.av.av-penguin .av-wing-right {
+  transform-origin: 44.8px 31px;
+  transform: rotate(calc(var(--perk) * -6deg));
+}
+/* Its feet go while it naps on its tummy and come back as it gets up. */
+.cat.is-lively.av-penguin.is-asleep:not(.is-standing) .av-stance {
+  opacity: 0;
+  transition-delay: 140ms;
+}
+/* Filing a note, it grins with its beak open; a raised flipper shows its pale underside only when it waves, dances
+   or stretches, not while it flaps. */
+.av-penguin.is-happy .av-grin {
+  opacity: 1;
+}
+.av-penguin.is-happy .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-penguin.is-happy .av-palm {
+  opacity: 0;
+}
+/* Under reduced motion its flipper is never raised, so it keeps its underside to itself. */
+@media (prefers-reduced-motion: reduce) {
+  .cat.is-lively.av-penguin .av-palm {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A flipper twitches where an ear would flick; a jump for a filed note flaps both flippers, its feet tucked up,
+     in place of the one paw cheering. */
+  .av-penguin.is-twitch-left .av-wing-left {
+    animation: av-flipper-left 320ms ease-in-out;
+  }
+  .av-penguin.is-twitch-right .av-wing-right {
+    animation: av-flipper-right 320ms ease-in-out;
+  }
+  .av-penguin.is-happy .av-wing-left {
+    animation: pg-flap-left 780ms ease-in-out;
+  }
+  .av-penguin.is-happy .av-wing-right {
+    animation: pg-flap-right 780ms ease-in-out;
+  }
+  .cat.is-lively.av-penguin.is-happy .av-arm-left {
+    animation: none;
+  }
+  .cat.is-lively.av-penguin.is-happy .av-stance {
+    transform-origin: var(--life-tuck-origin);
+    animation: life-tuck 780ms var(--ease-out);
+  }
+  /* The Happy Dance, standing: it bounces on the beat in place of rising to its feet, the right flipper swinging
+     out wide while the left waves overhead. */
+  .cat.is-lively.av-penguin.is-dance .av-torso {
+    animation: pg-dance 3.2s linear both;
+  }
+  .cat.is-lively.av-penguin.is-dance .av-arm-right {
+    animation: pg-dance-flipper 3.2s ease-in-out both;
+  }
+}
+@keyframes av-flipper-left {
+  16%,
+  50%,
+  84% {
+    transform: rotate(28deg);
+  }
+  33%,
+  67% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes av-flipper-right {
+  16%,
+  50%,
+  84% {
+    transform: rotate(-28deg);
+  }
+  33%,
+  67% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes pg-flap-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  42%,
+  70% {
+    transform: rotate(48deg);
+  }
+  28%,
+  56% {
+    transform: rotate(18deg);
+  }
+  86% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes pg-flap-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  42%,
+  70% {
+    transform: rotate(-48deg);
+  }
+  28%,
+  56% {
+    transform: rotate(-18deg);
+  }
+  86% {
+    transform: rotate(-8deg);
+  }
+}
+/* The dance in the shared beats of 12.5% (0.4 seconds): down on each beat leaning one way then the other, a little
+   squash, up between; up on its toes for the twirl; ta-da; and still. */
+@keyframes pg-dance {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: translateY(-2.4px);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(0) rotate(-6deg) scale(1.03, 0.96);
+    animation-timing-function: ease-out;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(0) rotate(6deg) scale(1.03, 0.96);
+    animation-timing-function: ease-out;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: translateY(-2.6px) rotate(0) scale(1);
+    animation-timing-function: ease-in;
+  }
+  82% {
+    transform: translateY(-3px);
+  }
+  90% {
+    transform: translateY(-1.6px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pg-dance-flipper {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-46deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-20deg);
+  }
+  90% {
+    transform: rotate(-60deg);
+  }
+}

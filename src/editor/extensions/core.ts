@@ -32,6 +32,7 @@ import { DictationDraftExtension } from './DictationDraft';
 import { ListJoin } from './ListJoin';
 import { Comment } from './Comment';
 import { Tab, Tabs } from './Tabs';
+import { CanvasBoardNode, WorkbookBoardNode } from './Boards';
 
 const lowlight = createLowlight(common);
 
@@ -150,6 +151,9 @@ export function coreExtensions({
     Panel,
     Tabs,
     Tab,
+    // A canvas or a workbook in a tab of its own, kept in the page.
+    CanvasBoardNode,
+    WorkbookBoardNode,
     Status,
     Secret,
     DateNode,

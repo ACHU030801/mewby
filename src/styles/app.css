@@ -372,6 +372,24 @@ body.is-resizing * {
   color: #fff;
   animation: pop-in 160ms var(--ease-out);
 }
+/* The chosen companion's name, under the grid: label and field on one line. */
+.companion-naming {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 6px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.companion-naming-label {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.companion-naming .field {
+  height: 32px;
+}
 .companion-note {
   margin: 10px 6px 2px;
   font-size: 12px;

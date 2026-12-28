@@ -38,8 +38,11 @@ import {
   type FloatStatus,
   type FloatTarget,
   type HabitNudge,
+  type MoveTo,
+  type TargetRef,
 } from './bridge';
 import { Cat, type CatMood } from './Cat';
+import { CHAT_DOCK_WIDTH, ChatLayoutMenu, loadChatLayout, saveChatLayout, type ChatLayout } from './ChatLayout';
 import { MewbyChat } from './MewbyChat';
 import { quickPages, setPages } from './pages';
 import { PageSession, type PageHooks, type PageSync } from './pageSession';
@@ -70,20 +73,14 @@ type TabRuntime = {
   opening?: boolean;
   /** The page couldn't be fetched because Mewby isn't running; it opens once it is. */
   offline?: boolean;
+  /** A note already made into this page, which couldn't be opened here yet: the next try opens it, not a new one. */
+  filedAs?: string;
 };
 /** A resize in progress: where the pointer started, which way each axis grows (-1, 0 or 1), and the size so far. */
 type Sizing = { x: number; y: number; dx: number; dy: number; from: CardSize; max: CardSize; size: CardSize; frame: number };
 
 const clamp = (n: number, min: number, max: number) => Math.round(Math.min(Math.max(n, min), Math.max(min, max)));
 const RESIZE_CURSOR = { x: 'ew-resize', y: 'ns-resize', '-1-1': 'nwse-resize', '11': 'nwse-resize', '-11': 'nesw-resize', '1-1': 'nesw-resize' };
-
-/** The note's title: what was typed, else the first line of the body, trimmed to a readable length. */
-function deriveTitle(title: string, doc: JSONContent): string {
-  const typed = title.trim();
-  if (typed) return typed;
-  const line = firstLine(doc);
-  return line.length > 64 ? `${line.slice(0, 60).replace(/\s+\S*$/, '')}…` : line;
-}
 
 /** Every image address in a note, so the desktop app knows which kept images are still in use. */
 function imageSrcs(node: JSONContent | null | undefined, out: string[] = []): string[] {
@@ -136,43 +133,6 @@ function riseTab(el: HTMLElement | null) {
     easing: EASE_OUT,
   });
   a.onfinish = a.oncancel = () => el.classList.remove('is-rising');
-}
-
-/**
- * The filing moment. A static copy of the note drops out of view while the real, already-cleared
- * fields fade back in underneath, so anything typed straight after saving lands in the fresh note.
- */
-function fileAway(els: (HTMLElement | null)[]) {
-  if (calm()) return;
-  for (const el of els) {
-    const host = el?.offsetParent;
-    if (!el || !(host instanceof HTMLElement)) continue;
-    const ghost = el.cloneNode(true) as HTMLElement;
-    if (el instanceof HTMLInputElement) (ghost as HTMLInputElement).value = el.value;
-    ghost.querySelectorAll('[contenteditable]').forEach((n) => n.setAttribute('contenteditable', 'false'));
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.inert = true;
-    Object.assign(ghost.style, {
-      position: 'absolute',
-      left: `${el.offsetLeft}px`,
-      top: `${el.offsetTop}px`,
-      width: `${el.offsetWidth}px`,
-      height: `${el.offsetHeight}px`,
-      margin: '0',
-      pointerEvents: 'none',
-    });
-    host.append(ghost);
-    ghost.scrollTop = el.scrollTop;
-    ghost
-      .animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], {
-        duration: 180,
-        easing: 'cubic-bezier(0.5, 0, 0.75, 0)',
-        fill: 'forwards',
-      })
-      .finished.catch(() => undefined)
-      .then(() => ghost.remove());
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 120, easing: EASE_OUT, fill: 'backwards' });
-  }
 }
 
 /** The window's transparent parts: around the card and bubble, and the gap between them. Everything else drawn
@@ -312,7 +272,6 @@ export function App() {
   const [title, setTitle] = useState(bootNote?.title ?? '');
   const [empty, setEmpty] = useState(!bootNote?.content);
   const [docVersion, setDocVersion] = useState(0);
-  const [saving, setSaving] = useState(false);
   const [flash, setFlash] = useState<Flash | null>(null);
   const [focusTick, setFocusTick] = useState(0);
   const [typing, setTyping] = useState(false);
@@ -322,6 +281,10 @@ export function App() {
   const titleFirst = useRef<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const saveRef = useRef<() => void>(() => {});
+  /** Sends the keyboard to the title, with a little shake: a note takes its title first. */
+  const askTitleRef = useRef<() => void>(() => {});
+  /** The note showing has no title and nothing written yet, so its text is shut until it has one. */
+  const lockedRef = useRef(false);
   const drag = useRef<{ x: number; y: number; moved: boolean; frame: number } | null>(null);
   const noteRef = useRef<HTMLElement>(null);
   const sizing = useRef<Sizing | null>(null);
@@ -407,6 +370,7 @@ export function App() {
 
   const addImages = (files: File[], pos?: number) => {
     if (!editor) return;
+    if (lockedRef.current) return askTitleRef.current();
     const toBinder = !!sessionRef.current;
     insertImages(editor, files, (file) => keepImage(file, toBinder), (file, err) => setFlash({ kind: 'error', text: `Couldn’t add ${file.name}. ${err.message}` }), pos);
   };
@@ -580,7 +544,7 @@ export function App() {
     void bridge.habitCurrent().then((h) => h && heard(h));
     return bridge.onHabit(heard);
   }, []);
-  // Cross (the whole panda draws it): a nudge left waiting a while (the desktop app says when), one left until it gave
+  // Cross (lively companions draw it): a nudge left waiting a while (the desktop app says when), one left until it gave
   // up (a sulk, for a while after), and a short huff at Skip. Done, or Later, puts it right.
   const [sulkUntil, setSulkUntil] = useState(0);
   const [sulking, setSulking] = useState(false);
@@ -621,6 +585,16 @@ export function App() {
   // chat about a note does, and goes with the card.
   const [mewbyOpen, setMewbyOpen] = useState(false);
   useEffect(() => bridge.onMewbyChat(() => setMewbyOpen(true)), []);
+  // The menu's Rename: the same chat, with its name open to change (each one counts, so asking again asks again).
+  const [renameCall, setRenameCall] = useState(0);
+  useEffect(
+    () =>
+      bridge.onNameCompanion(() => {
+        setMewbyOpen(true);
+        setRenameCall((n) => n + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     if (!layout.open) setMewbyOpen(false);
   }, [layout.open]);
@@ -665,6 +639,8 @@ export function App() {
   // Esc closes the folder menu first, then the chat (back to the note), then the card; an editor menu or the
   // menu's search box that took the Esc first keeps the card open. ⌘↵ saves from anywhere on the card (a toolbar
   // button, a page link just clicked); the title and the text handle it themselves first.
+  /** A chat over the note takes Esc from anywhere; one docked beside the note, only while the keyboard is in it. */
+  const chatTakesEsc = () => !dockedRef.current || !!document.activeElement?.closest('.chat-panel');
   const escape = () => {
     if (addOpen) {
       setAddOpen(false);
@@ -672,8 +648,8 @@ export function App() {
     } else if (menuOpen) {
       setMenuOpen(false);
       tabRef.current?.focus();
-    } else if (mewbyRef.current) closeMewbyRef.current();
-    else if (chattingRef.current) closeChatRef.current();
+    } else if (mewbyRef.current && chatTakesEsc()) closeMewbyRef.current();
+    else if (chattingRef.current && chatTakesEsc()) closeChatRef.current();
     else bridge.setOpen(false);
   };
   const escapeRef = useRef(escape);
@@ -840,7 +816,6 @@ export function App() {
   useEffect(() => setSheetSync(null), [activeTab.id]);
   // The desktop app gives a canvas and a workbook each their own card size, bigger than a note's.
   useEffect(() => bridge.setMode(onCanvas ? 'canvas' : onSheet ? 'workbook' : 'note'), [onCanvas, onSheet]);
-  useEffect(() => bridge.sidebar(sidebarOpen ? SIDEBAR_WIDTH : 0), [sidebarOpen]);
   /** What the binder button and the More menu open: the page, canvas or workbook showing, else the binder itself. */
   const heldId = activeTab.kind === 'canvas' ? activeTab.canvasId : activeTab.kind === 'workbook' ? activeTab.workbookId : (openPage?.id ?? undefined);
   const heldKind = activeTab.kind === 'canvas' || activeTab.kind === 'workbook' ? activeTab.kind : 'page';
@@ -851,7 +826,10 @@ export function App() {
   /** The folder or page the showing tab stands for, which the menu marks. */
   const target: FloatTarget | null = activeTab.kind === 'note' ? folder : heldTarget(activeTab);
   const pending = status?.pending ?? 0;
-  const canSave = !saving && !!folder && !toPage && (!empty || !!title.trim());
+  // A new note takes its title first: until it has one, its text is shut. (A note written before this came in,
+  // with text but no title, stays open, and saves once it is given a title.)
+  const locked = activeTab.kind === 'note' && !title.trim() && empty;
+  lockedRef.current = locked;
   const titleNow = useRef(title);
   titleNow.current = title;
   useEffect(() => {
@@ -891,6 +869,36 @@ export function App() {
   closeChatRef.current = closeChat;
   const openChatRef = useRef(openChat);
   openChatRef.current = openChat;
+
+  // Where a chat sits (ChatLayout.tsx): over the note, or docked along the card's left or right edge with the note
+  // in view beside it. Docked, the card grows by the chat's width, as it does by the sidebar's (the desktop app
+  // takes the two as one extra width). Docking needs room for the smallest note beside the chat and the sidebar;
+  // where there isn't any, and over a canvas or a workbook, a chat fills the card whatever was chosen.
+  const [chatLayout, setChatLayout] = useState<ChatLayout>(loadChatLayout);
+  const sideWidth = sidebarOpen ? SIDEBAR_WIDTH : 0;
+  const canDock = layout.max.width - sideWidth - CHAT_DOCK_WIDTH >= MIN_CARD.width;
+  /** The edge chats dock along, or null when they fill the card. */
+  const dock = chatLayout !== 'full' && canDock && !onCanvas && !onSheet ? chatLayout : null;
+  /** A chat is showing beside the note. */
+  const docked = dock && (chatting || mewbyOpen) ? dock : null;
+  /** A chat is showing over the note, which waits beneath it. */
+  const covered = (chatting || mewbyOpen) && !dock;
+  const extraWidth = sideWidth + (docked ? CHAT_DOCK_WIDTH : 0);
+  useEffect(() => bridge.sidebar(extraWidth), [extraWidth]);
+  const dockedRef = useRef(docked);
+  dockedRef.current = docked;
+  const chatLayoutMenu =
+    onCanvas || onSheet ? undefined : (
+      <ChatLayoutMenu
+        value={chatLayout}
+        shown={dock ?? 'full'}
+        canDock={canDock}
+        onChange={(next) => {
+          setChatLayout(next);
+          saveChatLayout(next);
+        }}
+      />
+    );
   /** Where a new note goes: the folder used last, else Quick notes. */
   const noteFolder = () =>
     lastFolder.current ?? targets.find((t) => t.kind === 'folder' && t.id === status?.lastTargetId)?.id ?? firstFolder?.id ?? null;
@@ -1111,6 +1119,8 @@ export function App() {
     const tab = tabsRef.current.find((t) => t.id === id);
     // A canvas or a workbook keeps itself: it saves as it goes, and once more as it leaves the card.
     if (!tab || !editor || tab.kind === 'canvas' || tab.kind === 'workbook') return;
+    // A note with a title becomes its page now, rather than when it next shows. It reads the note before the switch.
+    if (tab.kind === 'note' && titleNow.current.trim()) void promoteRef.current();
     const r = rt(tab.id);
     if (tab.kind === 'page' && !r.ready) return;
     r.state = editor.state;
@@ -1177,6 +1187,15 @@ export function App() {
     // The switch reads the tabs as they are when the tab changes, not each time they change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, activeId]);
+
+  // A note's text opens once it has a title. Until then it can't be written in, and the keyboard waits in the title.
+  useLayoutEffect(() => {
+    if (!editor || editor.isDestroyed || activeTab.kind !== 'note' || shownTab.current !== activeTab.id) return;
+    if (editor.isEditable === !locked) return;
+    const hadKeys = editor.view.dom.contains(document.activeElement);
+    editor.setEditable(!locked, false);
+    if (locked && hadKeys) titleRef.current?.focus();
+  }, [editor, locked, activeTab]);
 
   // A page tab that couldn't open while Mewby wasn't running tries again every few seconds, and at once when the
   // desktop app finds Mewby running again.
@@ -1346,6 +1365,74 @@ export function App() {
     } finally {
       making.current = false;
     }
+  };
+
+  /* ---------------- the sidebar's row menu: rename, move, Trash ---------------- */
+
+  /**
+   * Renames a folder, page, canvas or workbook. What the tab showing holds is renamed through that tab, as if typed
+   * in its title, so the open copy and the binder agree; anything else is renamed in the binder, and tabs behind
+   * catch up when they show.
+   */
+  const renameTarget = async (t: FloatTarget, name: string) => {
+    const tab = tabsRef.current.find((x) => x.id === activeRef.current);
+    if (tab && tab.kind !== 'note' && binderId(tab) === t.id && tab.kind === t.kind) {
+      updateTab(tab.id, { title: name });
+      if (tab.kind === 'canvas') return canvasRef.current?.rename(name);
+      if (tab.kind === 'workbook') return workbookRef.current?.rename(name);
+      if (openPage?.ready && sessionRef.current) {
+        setTitle(name);
+        return sessionRef.current.edit({ title: name }, 0);
+      }
+    }
+    const res = await bridge.renameNode(t.id, name);
+    if ('error' in res) setFlash({ kind: 'error', text: res.offline ? 'Renaming happens in the binder, so it needs Mewby running.' : res.error });
+  };
+
+  const moveTarget = async (t: FloatTarget, to: MoveTo) => {
+    const res = await bridge.moveNode(t.id, to);
+    if ('error' in res) setFlash({ kind: 'error', text: res.offline ? 'Moving happens in the binder, so it needs Mewby running.' : res.error });
+  };
+
+  /**
+   * Moves a folder, page, canvas or workbook to the binder's Trash, with all it holds. Its tabs close (a page's
+   * waiting changes are saved first), and a note that was going into it goes to Quick notes instead. Undo brings it
+   * back, and its tabs.
+   */
+  const trashTarget = async (t: FloatTarget) => {
+    const at = targets.findIndex((x) => x.id === t.id);
+    let end = at + 1;
+    while (at >= 0 && end < targets.length && targets[end].depth > t.depth) end++;
+    const going = new Set(at >= 0 ? targets.slice(at, end).map((x) => x.id) : [t.id]);
+    const held = tabsRef.current.filter((x) => (x.kind === 'note' ? false : going.has(binderId(x) ?? '')));
+    await Promise.all(held.map((x) => runtime.get(x.id)?.session?.settle()));
+    if (held.some((x) => x.id === activeRef.current)) {
+      if (activeTab.kind === 'canvas') await canvasRef.current?.flush();
+      if (activeTab.kind === 'workbook') await workbookRef.current?.flush();
+    }
+    const res = await bridge.trashNode(t.id);
+    if ('error' in res) {
+      setFlash({ kind: 'error', text: res.offline ? 'Trash is in the binder, so it needs Mewby running.' : res.error });
+      return;
+    }
+    const closed = held.map((x) => {
+      const out = removeTab(x.id);
+      return out ? { tab: x.kind === 'page' && x.id === shownTab.current ? { ...x, title: titleNow.current } : x, index: out.index } : null;
+    });
+    const quick = firstFolder && !going.has(firstFolder.id) ? firstFolder.id : null;
+    for (const x of tabsRef.current) if (x.kind === 'note' && x.folderId && going.has(x.folderId)) updateTab(x.id, { folderId: quick });
+    if (lastFolder.current && going.has(lastFolder.current)) lastFolder.current = null;
+    const name = t.title.trim() || 'Untitled';
+    setFlash({
+      kind: 'closed',
+      text: `Moved “${name}” to Trash`,
+      undo: async () => {
+        const back = await bridge.restoreNode(t.id);
+        if ('error' in back) return setFlash({ kind: 'error', text: back.error });
+        setFlash(null);
+        for (const c of closed.reverse()) if (c) reopenTab(c);
+      },
+    });
   };
 
   /** Puts a new tab just after the showing one, or in place of it when it is a blank note. */
@@ -1544,7 +1631,7 @@ export function App() {
 
   // The cat hops when a note is filed or kept, and dozes while the binder isn't running.
   const [happy, setHappy] = useState(false);
-  // The menu's Actions (the whole panda's): a jump, as for a filed note, and a short huff, as at Skip.
+  // The menu's Actions (a lively companion's): a jump, as for a filed note, and a short huff, as at Skip.
   const [jumps, setJumps] = useState(0);
   useEffect(
     () =>
@@ -1568,64 +1655,150 @@ export function App() {
   }, [jumps]);
   const catMood: CatMood = happy ? 'happy' : cross ? 'angry' : nudging ? 'happy' : status && !status.online ? 'sleepy' : 'idle';
 
-  const save = useCallback(async () => {
-    // A page, canvas or workbook in the card saves as you go; ⌘↵ just saves it now.
+  /* ---------------- a note saves itself once it has a title ---------------- */
+
+  // A note becomes a page in its folder as soon as it has a title, and from then on its tab is that page's, saving
+  // as you type like any page open in the card. The note showing does this a moment after its title is typed, at
+  // once on Enter or when the title is left, and as its tab is left. Should Mewby not be running, the note waits
+  // here, kept on this Mac like any note, and tries again once it is.
+  const [noteSync, setNoteSync] = useState<{ id: string; kind: 'saving' | 'offline' } | null>(null);
+  const promoting = useRef<string | null>(null);
+  const promoteTimer = useRef<number | undefined>(undefined);
+  const promote = async () => {
+    window.clearTimeout(promoteTimer.current);
+    const tab = tabsRef.current.find((t) => t.id === shownTab.current);
+    if (!editor || editor.isDestroyed || tab?.kind !== 'note' || promoting.current) return;
+    const name = titleNow.current.trim();
+    const into = folderOf(tab);
+    if (!name || !into) return;
+    const id = tab.id;
+    const r = rt(id);
+    // What goes to the binder is the note as it is now; anything written while it goes is brought along after.
+    const sent = editor.getJSON();
+    promoting.current = id;
+    setNoteSync({ id, kind: 'saving' });
+    let pageId = r.filedAs;
+    let filed: { target: TargetRef; fellBack: boolean } | null = null;
+    if (!pageId) {
+      const res = await bridge.save({ title: name, content: sent, target: { kind: 'folder', id: into.id, title: into.title }, noQueue: true });
+      if (res.status !== 'saved') {
+        promoting.current = null;
+        if (res.status === 'error') {
+          setNoteSync(null);
+          setFlash({ kind: 'error', text: res.message });
+        } else setNoteSync({ id, kind: 'offline' });
+        return;
+      }
+      pageId = res.pageId;
+      filed = { target: res.target, fellBack: res.fellBack };
+    }
+    // The page as the binder keeps it (its images the binder's own now), to carry on from.
+    const session = new PageSession(pageId, (self) => pageHooks(id, self));
+    r.session = session;
+    let opened = await session.open();
+    for (let i = 1; 'error' in opened && !opened.gone && i <= 3; i++) {
+      await new Promise((done) => setTimeout(done, 400 * i));
+      opened = await session.open();
+    }
+    promoting.current = null;
+    setNoteSync(null);
+    const saidWhere = () =>
+      filed &&
+      setFlash({
+        kind: 'saved',
+        text: filed.fellBack ? `${into.title} is gone, so it went to ${filed.target.title}` : `Saved to ${filed.target.title}`,
+      });
+    if ('error' in opened) {
+      // Made, but it can't be opened here just now: the note stays as it is, and the next try opens that page.
+      if (runtime.get(id) === r) {
+        r.session = undefined;
+        if (!opened.gone) r.filedAs = pageId;
+      }
+      if (opened.gone) setFlash({ kind: 'error', text: opened.error });
+      else saidWhere();
+      return;
+    }
+    const page = opened.page;
+    const note = tabsRef.current.find((t) => t.id === id);
+    const here = shownTab.current === id && note?.kind === 'note' && runtime.get(id) === r && !editor.isDestroyed;
+    const typedTitle = (here ? titleNow.current : note?.kind === 'note' ? note.title : '').trim();
+    const pageTab: PageTab = { id, kind: 'page', pageId, title: typedTitle || page.title, icon: page.icon };
+    if (note?.kind !== 'note' || runtime.get(id) !== r) {
+      // The tab was closed meanwhile: the note is in the binder all the same, and Undo brings back its page.
+      closedTabs.current = closedTabs.current.map((c) => (c.tab.id === id ? { ...c, tab: pageTab } : c));
+      void session.close();
+      saidWhere();
+      return;
+    }
+    r.filedAs = undefined;
+    r.offline = false;
+    r.ready = true;
+    let doc: JSONContent;
+    if (here) {
+      remote.current = true;
+      try {
+        mergeIntoEditor(editor, sent, page.content);
+      } finally {
+        remote.current = false;
+      }
+      setEmpty(editor.isEmpty);
+      doc = editor.getJSON();
+      sessionRef.current = session;
+      setOpenPage({ id: pageId, icon: page.icon, ready: true });
+    } else {
+      r.state = r.state ? mergeIntoState(r.state, sent, page.content) : freshState(editor, page.content, true);
+      doc = r.state.doc.toJSON() as JSONContent;
+    }
+    setTabs(tabsRef.current.map((t) => (t.id === id ? pageTab : t)));
+    const edits: { content?: JSONContent; title?: string } = {};
+    if (JSON.stringify(doc) !== JSON.stringify(page.content)) edits.content = doc;
+    if (typedTitle && typedTitle !== page.title) edits.title = typedTitle;
+    if (edits.content || edits.title !== undefined) session.edit(edits, 0);
+    bridge.tidyImages(keptImages());
+    saidWhere();
+  };
+  const promoteRef = useRef(promote);
+  promoteRef.current = promote;
+  const promoteSoon = (ms: number) => {
+    window.clearTimeout(promoteTimer.current);
+    promoteTimer.current = window.setTimeout(() => void promoteRef.current(), ms);
+  };
+  useEffect(() => {
+    if (activeTab.kind !== 'note' || !title.trim() || !folder) return;
+    promoteSoon(1200);
+    return () => window.clearTimeout(promoteTimer.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab.id, activeTab.kind, title, folder?.id, status?.online]);
+  // While Mewby isn't running, a titled note tries again every few seconds.
+  const noteWaiting = noteSync?.kind === 'offline' && noteSync.id === activeTab.id;
+  useEffect(() => {
+    if (!noteWaiting) return;
+    const t = window.setInterval(() => void promoteRef.current(), 4000);
+    return () => window.clearInterval(t);
+  }, [noteWaiting]);
+
+  /** The title wanted first: the keyboard goes to it, and it gives a little shake. */
+  const askTitle = () => {
+    const el = titleRef.current;
+    if (!el) return;
+    el.focus();
+    if (calm()) return;
+    el.animate(
+      [{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }],
+      { duration: 320, easing: 'ease-in-out' },
+    );
+  };
+  askTitleRef.current = askTitle;
+
+  /** ⌘↵: a page, canvas or workbook saves what is waiting now; a note with a title becomes its page now, else asks for one. */
+  const save = useCallback(() => {
     if (sessionRef.current) return void sessionRef.current.flush();
     if (activeTab.kind === 'canvas') return void canvasRef.current?.flush();
     if (activeTab.kind === 'workbook') return void workbookRef.current?.flush();
-    if (!editor || !folder || saving || activeTab.kind !== 'note') return;
-    const noteId = activeTab.id;
-    const content = editor.getJSON();
-    const finalTitle = deriveTitle(title, content);
-    if (!finalTitle && editor.isEmpty) return;
-    const typedTitle = title;
-    // The note leaves the card at once, so whatever is typed next starts a fresh note in the same tab instead of
-    // being wiped when the save returns. The tabs on disk follow the cleared fields.
-    fileAway([titleRef.current, bodyRef.current]);
-    flushSync(() => {
-      setTitle('');
-      setTyping(false);
-      setSaving(true);
-      setFlash(null);
-    });
-    editor.commands.clearContent(true);
-    if (document.activeElement !== titleRef.current) editor.commands.focus();
-    const res = await bridge.save({
-      title: finalTitle,
-      content,
-      target: { kind: 'folder', id: folder.id, title: folder.title },
-    });
-    setSaving(false);
-    if (res.status === 'error') {
-      // Put the note back, ahead of anything typed since, so nothing is lost: in its tab, wherever that is now.
-      const joinTitle = (cur: string) => (typedTitle && cur ? `${typedTitle} ${cur}` : typedTitle || cur);
-      const tab = tabsRef.current.find((t) => t.id === noteId);
-      if (shownTab.current === noteId) {
-        const since = editor.isEmpty ? null : editor.getJSON();
-        editor.commands.setContent(content);
-        if (since?.content?.length) editor.commands.insertContentAt(editor.state.doc.content.size, since.content);
-        setTitle(joinTitle);
-      } else if (tab?.kind === 'note') {
-        runtime.delete(noteId);
-        updateTab(noteId, { title: joinTitle(tab.title), content: { type: 'doc', content: [...(content.content ?? []), ...(tab.content?.content ?? [])] } });
-      } else setTabs([...tabsRef.current, noteTab(folder.id, typedTitle, content)]);
-      setFlash({ kind: 'error', text: res.message });
-      return;
-    }
-    if (res.status === 'saved') {
-      bridge.tidyImages(keptImages());
-      // The folder had gone, so the note went to Quick notes; that tab now files there too.
-      if (res.target.id !== folder.id) updateTab(noteId, { folderId: res.target.id });
-      setFlash({
-        kind: 'saved',
-        text: res.fellBack ? `${folder.title} is gone, so it went to ${res.target.title}` : `Saved to ${res.target.title}`,
-        pageId: res.pageId,
-      });
-    } else {
-      setFlash({ kind: 'queued', text: `Kept on this Mac. It files into ${res.target.title} when Mewby is running.` });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor, folder, saving, title, activeTab]);
+    if (activeTab.kind !== 'note') return;
+    if (!titleNow.current.trim()) return askTitleRef.current();
+    void promoteRef.current();
+  }, [activeTab]);
   saveRef.current = save;
 
   /* dragging: the window follows the pointer; a press without movement is a click */
@@ -1679,7 +1852,7 @@ export function App() {
     const move = (ev: PointerEvent) => {
       if (!(ev.buttons & 1)) return;
       s.size = {
-        width: clamp(s.from.width + s.dx * (ev.screenX - s.x), Math.min(MIN_CARD.width + (sidebarOpen ? SIDEBAR_WIDTH : 0), s.max.width), s.max.width),
+        width: clamp(s.from.width + s.dx * (ev.screenX - s.x), Math.min(MIN_CARD.width + extraWidth, s.max.width), s.max.width),
         height: clamp(s.from.height + s.dy * (ev.screenY - s.y), MIN_CARD.height, s.max.height),
       };
       if (!s.frame) {
@@ -1913,7 +2086,7 @@ export function App() {
           id="note-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeTab.id}`}
-          className={`note-card${sidebarOpen ? ' has-sidebar' : ''}`}
+          className={`note-card${sidebarOpen ? ' has-sidebar' : ''}${docked ? ` chat-${docked}` : ''}`}
           // The window is a floating panel: a click in it while another app is in front can place the cursor without
           // giving the window the keyboard, and then no cursor is drawn. A click anywhere on the card asks for it
           // (always: the page can believe it has focus while macOS hasn't given it; asking again costs nothing).
@@ -1935,9 +2108,17 @@ export function App() {
           }}
         >
           {sidebarOpen && (
-            <CardSidebar targets={targets} currentId={target?.id ?? null} onOpen={pickTarget} onNew={(kind, parent) => void makeTab(kind, parent.id)} />
+            <CardSidebar
+              targets={targets}
+              currentId={target?.id ?? null}
+              onOpen={pickTarget}
+              onNew={(kind, parent) => void makeTab(kind, parent.id)}
+              onRename={(t, name) => void renameTarget(t, name)}
+              onMove={(t, to) => void moveTarget(t, to)}
+              onTrash={(t) => void trashTarget(t)}
+            />
           )}
-          <div className="note-head" inert={chatting || mewbyOpen} {...headDrag}>
+          <div className="note-head" inert={covered} {...headDrag}>
             <button
               type="button"
               className={`note-icon-btn note-sidebar-btn${sidebarOpen ? ' is-on' : ''}`}
@@ -1970,7 +2151,7 @@ export function App() {
                 }}
               />
             ) : (
-              <div className="note-tools">{editor && <Toolbar editor={editor} />}</div>
+              <div className="note-tools" inert={locked}>{editor && <Toolbar editor={editor} />}</div>
             )}
             {canChat && !onCanvas && !onSheet && (
               <button type="button" className="note-icon-btn note-chat-btn" aria-label={`Chat with Claude about this ${chatNoun}`} title={`Chat with Claude about this ${chatNoun}`} onClick={openChat}>
@@ -1990,7 +2171,7 @@ export function App() {
             ref={titleRef}
             className="note-title"
             hidden={onCanvas || onSheet}
-            inert={chatting || mewbyOpen}
+            inert={covered}
             value={title}
             placeholder="Title"
             aria-label="Title"
@@ -2004,9 +2185,14 @@ export function App() {
               if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) setTyping(true);
               if (e.key !== 'Enter') return;
               e.preventDefault();
+              if (activeTab.kind === 'note' && !title.trim()) return askTitle();
               if (e.metaKey || e.ctrlKey) save();
-              else editor?.commands.focus('start');
+              else {
+                if (activeTab.kind === 'note') promoteSoon(0);
+                editor?.commands.focus('start');
+              }
             }}
+            onBlur={() => activeTab.kind === 'note' && title.trim() && promoteSoon(0)}
           />
 
           {activeTab.kind === 'canvas' && (
@@ -2056,8 +2242,13 @@ export function App() {
             className="note-body"
             ref={bodyRef}
             hidden={onCanvas || onSheet}
-            inert={chatting || mewbyOpen}
+            inert={covered}
             onMouseDown={(e) => {
+              if (locked) {
+                e.preventDefault();
+                askTitle();
+                return;
+              }
               // On a wide card the text keeps its measure; a click in the space beside it still writes. Only that
               // space: the menus over the text (a table's tools, a link's, a status picker) are children here too,
               // and a press on one of them is its own.
@@ -2066,6 +2257,11 @@ export function App() {
               editor?.commands.focus('end');
             }}
           >
+            {locked && (
+              <p className="note-locked" aria-hidden>
+                Give it a title first
+              </p>
+            )}
             <EditorContent editor={editor} />
             {editor && (
               <>
@@ -2083,7 +2279,7 @@ export function App() {
           </div>
 
           {habit && (
-            <div className="habit-strip ha-host" role="status" inert={chatting || mewbyOpen}>
+            <div className="habit-strip ha-host" role="status" inert={covered}>
               <HabitArt key={`${habit.id}-${habit.at}`} kind={habit.kind} size={30} play />
               <p className="habit-strip-text">
                 {habitError ?? (
@@ -2108,7 +2304,7 @@ export function App() {
 
           <footer
             className="note-foot"
-            inert={chatting || mewbyOpen}
+            inert={covered}
             // A press on the footer's words (not its buttons) leaves the cursor in the note.
             onMouseDown={(e) => !(e.target as Element).closest('button, input, a') && e.preventDefault()}
           >
@@ -2126,16 +2322,11 @@ export function App() {
                     : null
               }
               folder={folder?.title ?? null}
+              note={activeTab.kind === 'note' ? { titled: !!title.trim(), sync: noteSync?.id === activeTab.id ? noteSync.kind : null } : null}
             />
-            {toPage || onCanvas || onSheet ? (
+            {(toPage || onCanvas || onSheet) && (
               <button type="button" className="new-note-btn" title={`New note in a new tab (${MOD}T)`} onClick={newNoteTab}>
                 New note
-              </button>
-            ) : (
-              <button type="button" className="save-btn" disabled={!canSave} title={folder ? `Save to ${folder.title}` : undefined} onClick={save}>
-                {saving && <Loader2 size={15} className="spin" aria-hidden />}
-                <span>{saving ? 'Saving' : 'Save'}</span>
-                <kbd>{MOD}↵</kbd>
               </button>
             )}
           </footer>
@@ -2151,13 +2342,20 @@ export function App() {
               variant="card"
               hidden={!chatting || mewbyOpen}
               headProps={headDrag}
+              dock={dock}
+              headExtra={chatLayoutMenu}
               onClose={closeChat}
-              beforeInsert={() => flushSync(() => showChat(activeRef.current, false))}
+              // Over the note, the chat steps aside so the answer is seen going in; beside it, it stays.
+              beforeInsert={() => {
+                if (!dockedRef.current) flushSync(() => showChat(activeRef.current, false));
+              }}
             />
           )}
           {mewbyOpen && (
             <MewbyChat
               avatar={layout.companion}
+              name={layout.companionName}
+              renameCall={renameCall}
               mood={catMood}
               huff={huff}
               nudge={habit}
@@ -2166,6 +2364,8 @@ export function App() {
               onHabits={() => bridge.openHabits()}
               onClose={closeMewby}
               headProps={headDrag}
+              dock={dock}
+              headExtra={chatLayoutMenu}
             />
           )}
         </div>
@@ -2218,6 +2418,7 @@ function StatusLine({
   pending: n,
   page,
   folder,
+  note,
 }: {
   flash: Flash | null;
   status: FloatStatus | null;
@@ -2229,6 +2430,8 @@ function StatusLine({
   page: { title: string; sync: PageSync | CanvasSync | null; offline: boolean; drawing?: boolean; keepOpen?: 'canvas' | 'workbook' } | null;
   /** Where the note showing is filed. */
   folder: string | null;
+  /** The note showing: whether it has its title yet, and how its becoming a page is going. */
+  note: { titled: boolean; sync: 'saving' | 'offline' | null } | null;
 }) {
   const dictation = useDictation();
   const [now, setNow] = useState(() => Date.now());
@@ -2328,6 +2531,18 @@ function StatusLine({
       </p>
     );
   }
+  if (note?.sync === 'saving')
+    return (
+      <p className="status" role="status">
+        <Loader2 size={14} className="spin" aria-hidden /> <span>Saving{folder ? ` into ${folder}` : ''}…</span>
+      </p>
+    );
+  if (note?.titled && (note.sync === 'offline' || (s && !s.online)))
+    return (
+      <p className="status is-offline" role="status">
+        <CloudOff size={14} aria-hidden /> <span>Mewby isn’t running. This note saves once it is.</span>
+      </p>
+    );
   if (s && !s.online)
     return (
       <p className="status is-offline">
@@ -2343,9 +2558,10 @@ function StatusLine({
         <Loader2 size={14} className="spin" aria-hidden /> <span>Filing {n} waiting {n === 1 ? 'note' : 'notes'}…</span>
       </p>
     );
+  const where = folder ? `${note?.titled ? 'Saves' : 'Give it a title and it saves'} into ${folder}` : '';
   return (
     <p className="status is-hint">
-      <span>{folder ? `Files into ${folder} · Esc to close` : `Esc to close${s?.shortcut ? ` · ${s.shortcut} from any app` : ''}`}</span>
+      <span>{where ? `${where} · Esc to close` : `Esc to close${s?.shortcut ? ` · ${s.shortcut} from any app` : ''}`}</span>
     </p>
   );
 }

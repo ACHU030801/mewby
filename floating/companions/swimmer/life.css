@@ -1,0 +1,378 @@
+/* The Swimmer's own looks and life (floating/companions/swimmer/art.tsx draws him; the life every companion shares is
+   in ../life.css, and the rules for drawing to it in ../README.md). He rests standing, like the Guy, so his legs show
+   all the time and his torso never rises to stand (--life-stand: 0px; the shared walk and dance bob about it). Each
+   forearm bends at its elbow (sw-fore), so his hand comes up beside his big head to wave, to pump a fist and to dance.
+   Now and then a drop of water glints at the tip of his hair and falls. */
+.av-swimmer {
+  --life-torso-origin: 32px 50px;
+  --life-stand: 0px;
+  --life-step-left: 28.2px 50px;
+  --life-step-right: 35.8px 50px;
+  --life-arm-left: 24.2px 39.2px;
+  --life-arm-right: 39.8px 39.2px;
+  --life-head-origin: 32px 35px;
+  --life-doze-head: rotate(8deg) translateY(1.4px);
+  --life-nap-head: translate(-10px, 19px) rotate(-10deg) scale(0.84);
+  --life-nap-zzz: translate(-14px, 20px);
+  --life-nap-shadow: scale(1.9, 1);
+  --life-bubble-origin: 33.2px 28.4px;
+  --life-dream-origin: 57.2px 60.4px;
+  --life-stomp-origin: 28.2px 50px;
+  --life-tuck-origin: 32px 50px;
+  --life-dance-notes: translate(-1px, 4px);
+}
+/* Each forearm turns at its elbow (in its arm's own frame, the arm drawn hanging straight). */
+.av-swimmer .sw-fore-left {
+  transform-origin: 24.2px 46px;
+}
+.av-swimmer .sw-fore-right {
+  transform-origin: 39.8px 46px;
+}
+/* His brows lift as he perks up, and one goes up where an ear would flick. */
+.av-swimmer .av-brow {
+  transform-origin: 50% 50%;
+  transform: translateY(calc(var(--perk) * -0.9px));
+  transition: transform 180ms var(--ease-out);
+}
+.av-swimmer.is-twitch-left .av-brow-left,
+.av-swimmer.is-twitch-right .av-brow-right {
+  transform: translateY(-1.6px) rotate(calc(-8deg * var(--brow-side, 1)));
+}
+.av-swimmer .av-brow-right {
+  --brow-side: -1;
+}
+/* He stands all the time, and lies down on his towel to nap. */
+.cat.is-lively.av-swimmer .av-stance {
+  opacity: 1;
+}
+.cat.is-lively.av-swimmer.is-asleep:not(.is-standing) .av-stance {
+  opacity: 0;
+  transition-delay: 140ms;
+}
+/* A filed note: a jump with a grin (and, with motion, a fist up). Waking: a yawn, not a grin. */
+.av-swimmer :is(.sw-hand, .sw-fist, .sw-yawn, .sw-huff, .av-grin, .av-smile) {
+  transition: opacity 120ms;
+}
+.cat.is-lively.av-swimmer.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-swimmer.is-happy .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-swimmer.is-waking .av-grin {
+  opacity: 0;
+}
+.cat.is-lively.av-swimmer.is-waking .sw-yawn {
+  opacity: 1;
+}
+/* Asleep, his open smile softens to a closed one. */
+.cat.is-lively.av-swimmer.is-asleep .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-swimmer.is-asleep:not(.is-angry) .sw-sleep-smile {
+  opacity: 1;
+}
+/* Cross: the steam by his ears rises from where it starts. */
+.av-swimmer .sw-huff > g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+/* The drop grows at the tip of his hair and falls from there. */
+.av-swimmer .sw-drop {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* His left hand opens to a palm with the arm raised to wave and dance (the shared rule shows av-palm), and closes
+     to a fist for the jump's cheer. */
+  .cat.is-lively.av-swimmer:is(.is-wave, .is-happy, .is-dance) .av-arm-left .sw-hand {
+    opacity: 0;
+  }
+  .cat.is-lively.av-swimmer.is-happy .av-palm {
+    opacity: 0;
+  }
+  .cat.is-lively.av-swimmer.is-happy .sw-fist {
+    opacity: 1;
+  }
+  /* Walking: both arms swing, each against its leg (the shared walk swings the left). */
+  .cat.is-lively.av-swimmer.gait-biped.is-walking .av-arm-right {
+    animation: life-arm 600ms ease-in-out -300ms infinite;
+  }
+  .cat.is-lively.av-swimmer.gait-biped.is-walking.is-hurry .av-arm-right {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+  /* A wave: the upper arm out to the side, the forearm up beside his head, the hand waving back and forth. */
+  .cat.is-lively.av-swimmer.is-wave .av-arm-left {
+    animation-name: sw-wave;
+  }
+  .cat.is-lively.av-swimmer.is-wave .sw-fore-left {
+    animation: sw-wave-fore 1.9s var(--ease-out) both;
+  }
+  /* The jump: a fist pumped up beside his head, his legs kicking apart. */
+  .cat.is-lively.av-swimmer.is-happy .av-arm-left {
+    animation-name: sw-cheer;
+  }
+  .cat.is-lively.av-swimmer.is-happy .sw-fore-left {
+    animation: sw-cheer-fore 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-swimmer.is-happy .av-step-left {
+    animation: sw-tuck-left 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-swimmer.is-happy .av-step-right {
+    animation: sw-tuck-right 780ms var(--ease-out);
+  }
+  /* Waking: both arms up in a big stretch. */
+  .cat.is-lively.av-swimmer.is-waking .av-arm-right {
+    animation: sw-stretch-right 1100ms var(--ease-out);
+  }
+  /* The Happy Dance, on the shared beat and bounce (and the shared twirl): a hand up and waving, the other arm
+     swinging; both arms flung up for the ta-da. */
+  .cat.is-lively.av-swimmer.is-dance .av-arm-left {
+    animation-name: sw-dance-arm;
+  }
+  .cat.is-lively.av-swimmer.is-dance .sw-fore-left {
+    animation: sw-dance-fore 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-swimmer.is-dance .av-arm-right {
+    animation-name: sw-dance-arm-right;
+  }
+  .cat.is-lively.av-swimmer.is-dance .sw-fore-right {
+    animation: sw-dance-fore-right 3.2s ease-in-out both;
+  }
+  /* Cross: he stamps his left foot (not while walking home), and steam puffs by his ears as he huffs. */
+  .cat.is-lively.av-swimmer.is-angry .av-stomp {
+    animation-name: sw-stomp;
+  }
+  .cat.is-lively.av-swimmer.is-angry.is-walking .av-stomp {
+    animation: none;
+  }
+  .cat.is-lively.av-swimmer.is-angry:not(.is-walking) .sw-huff {
+    opacity: 1;
+  }
+  .cat.is-lively.av-swimmer.is-angry:not(.is-walking) .sw-huff > g {
+    animation: sw-huff 3.2s ease-out infinite both;
+  }
+  /* Awake, now and then (every 11 seconds), a drop of water gathers at the tip of his hair, glints and falls. */
+  .cat.is-lively.av-swimmer:not(.is-asleep, .is-waking) .sw-drop {
+    animation: sw-drop 11s ease-in 4s infinite both;
+  }
+}
+@keyframes sw-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(88deg);
+  }
+  50% {
+    transform: rotate(84deg);
+  }
+  84% {
+    transform: rotate(86deg);
+  }
+}
+@keyframes sw-wave-fore {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: rotate(76deg);
+  }
+  26%,
+  50% {
+    transform: rotate(56deg);
+  }
+  38%,
+  62% {
+    transform: rotate(92deg);
+  }
+  74% {
+    transform: rotate(72deg);
+  }
+}
+@keyframes sw-cheer {
+  30%,
+  72% {
+    transform: rotate(91deg);
+  }
+}
+@keyframes sw-cheer-fore {
+  30% {
+    transform: rotate(62deg);
+  }
+  50% {
+    transform: rotate(76deg);
+  }
+  72% {
+    transform: rotate(70deg);
+  }
+}
+@keyframes sw-tuck-left {
+  40%,
+  64% {
+    transform: translateY(-1.2px) rotate(12deg);
+  }
+}
+@keyframes sw-tuck-right {
+  40%,
+  64% {
+    transform: translateY(-1.2px) rotate(-12deg);
+  }
+}
+@keyframes sw-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-120deg);
+  }
+}
+@keyframes sw-dance-arm {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(80deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(88deg);
+  }
+  82%,
+  92% {
+    transform: rotate(104deg);
+  }
+}
+@keyframes sw-dance-fore {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(76deg);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(58deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(92deg);
+  }
+  82%,
+  92% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes sw-dance-arm-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-30deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-8deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-104deg);
+  }
+}
+@keyframes sw-dance-fore-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-24deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-10deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-40deg);
+  }
+}
+@keyframes sw-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-2.6px) rotate(4deg);
+  }
+}
+/* In time with the shared huff (a breath in to 56%, out to 66%): steam as he breathes out, rising and fading. */
+@keyframes sw-huff {
+  0%,
+  56%,
+  100% {
+    opacity: 0;
+    transform: translateY(1px) scale(0.5);
+  }
+  63% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(-2.6px) scale(1.15);
+  }
+}
+/* The drop: gathering at the hair's tip (0 to 6%), hanging with a glint (to 9%), falling past his ear and fading (to
+   15%), then gone for the rest of the 11 seconds. */
+@keyframes sw-drop {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  9% {
+    opacity: 1;
+    transform: translateY(0.4px) scale(1, 1.08);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  15% {
+    opacity: 0;
+    transform: translate(0.6px, 10px) scale(0.9, 1.1);
+  }
+}

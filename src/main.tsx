@@ -11,7 +11,18 @@ import './styles/habit-art.css';
 import './styles/habits.css';
 // Before any canvas loads: where Excalidraw finds its fonts.
 import './canvas/excalidrawAssets';
+import { setBoardHost } from './editor/extensions/Boards';
+import { api } from './lib/api';
 import App from './App';
+
+// A canvas in a page's tab keeps its pictures with the binder, as a canvas of its own does.
+setBoardHost({
+  upload: async (image) => (await api.upload(new File([image], 'canvas-image', { type: image.type }))).url,
+  image: async (url) => {
+    const res = await fetch(url);
+    return res.ok ? res.blob() : null;
+  },
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

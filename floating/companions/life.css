@@ -1,0 +1,770 @@
+/* ---------- a companion's life in the bubble (floating/Cat.tsx) ----------
+   Every lively companion (Cat.tsx adds is-lively) lives the same day, as the whole panda first did: it sits, stands up
+   and strolls a little way and back (desktop/main.mjs moves the window), naps after a long quiet spell, grins now and
+   then, jumps for a filed note or a habit done, waves, tilts its head, hums, dances when asked, and gets cross at a
+   habit left waiting. These rules move the parts every companion's drawing names the same way (see
+   floating/companions/README.md); where each part turns about, and how far it rises or settles, are variables a
+   companion sets in its own life.css (the panda's numbers are the fallbacks). A companion with its own way of moving
+   (four legs, a hop, a waddle, a slither) overrides the walk there. Its faces show under reduced motion too; what moves
+   doesn't. */
+.cat.is-lively {
+  /* Which way it walks: 1 to the right, -1 to the left. */
+  --life-dir: 1;
+}
+.cat.is-lively.is-walk-left {
+  --life-dir: -1;
+}
+.cat.is-lively .av-torso {
+  transform-origin: var(--life-torso-origin, 32px 60px);
+  transition: transform 260ms var(--ease-out);
+}
+/* Each leg swings from its hip, under the body. */
+.cat.is-lively .av-step-left {
+  transform-origin: var(--life-step-left, 25.4px 47px);
+}
+.cat.is-lively .av-step-right {
+  transform-origin: var(--life-step-right, 38.6px 47px);
+}
+.cat.is-lively :is(.av-seat, .av-stance) {
+  transition: opacity 140ms;
+}
+.cat.is-lively .av-arm-left {
+  transform-origin: var(--life-arm-left, 23px 32px);
+}
+.cat.is-lively .av-head {
+  transform-origin: var(--life-head-origin, 32px 33px);
+  transition: transform 700ms var(--ease-out);
+}
+.cat.is-lively.is-standing .av-torso {
+  transform: translateY(calc(var(--life-stand, 8.5px) * -1));
+}
+.cat.is-lively.is-standing .av-seat {
+  opacity: 0;
+}
+.cat.is-lively.is-standing .av-stance {
+  opacity: 1;
+}
+/* A grin now and then, with the happy eyes; and on waking, a yawn. */
+.cat.is-lively:is(.is-smile, .is-dance) .av-eyes {
+  opacity: 0;
+}
+.cat.is-lively:is(.is-smile, .is-dance) .av-happy {
+  opacity: 1;
+}
+.cat.is-lively:is(.is-smile, .is-waking, .is-dance) .av-grin {
+  opacity: 1;
+}
+.cat.is-lively:is(.is-smile, .is-waking, .is-dance) .av-smile {
+  opacity: 0;
+}
+.cat.is-lively:is(.is-smile, .is-happy, .is-dance) .av-blush ellipse {
+  opacity: 0.9;
+}
+/* Asleep, or yawning awake: eyes shut, ears down, and Zs rising. At its spot it naps like a baby panda: it lies down
+   on its tummy (life-nap comes in over the sitting body, life-up, which then goes), its head settling onto its paws with a
+   cheek tipped down, hugging its bamboo (life-nap-front), a back foot up behind, its cheeks rosy and a bubble at its
+   nose. Waking, it sits up: the sitting body comes back under the lying one before that goes. Asleep on its feet (the
+   binder gone while it was out strolling, so it walks home asleep) its head just nods. */
+.cat.is-lively:is(.is-asleep, .is-waking) :is(.av-eyes, .av-happy) {
+  opacity: 0;
+}
+.cat.is-lively:is(.is-asleep, .is-waking) .av-shut {
+  opacity: 1;
+}
+.cat.is-lively.is-asleep {
+  --perk: -0.6;
+}
+.cat.is-lively.is-asleep .av-zzz {
+  opacity: 1;
+}
+.cat.is-lively.is-asleep .av-head {
+  transform: var(--life-doze-head, rotate(7deg) translateY(1.2px));
+}
+.cat.is-lively :is(.av-up, .av-nap, .av-nap-front, .av-bubble) {
+  transition: opacity 200ms;
+}
+.cat.is-lively :is(.av-nap, .av-nap-front) {
+  transition-delay: 140ms;
+}
+.cat.is-lively.is-asleep:not(.is-standing) .av-up {
+  opacity: 0;
+  transition-delay: 140ms;
+}
+.cat.is-lively.is-asleep:not(.is-standing)
+  :is(.av-nap, .av-nap-front, .av-bubble) {
+  opacity: 1;
+  transition-delay: 0s;
+}
+.cat.is-lively.is-asleep:not(.is-standing) .av-head {
+  transform: var(
+    --life-nap-head,
+    translate(-8px, 20px) rotate(-11deg) scale(0.9)
+  );
+  transition-duration: 1100ms;
+}
+.cat.is-lively.is-asleep:not(.is-standing) .av-zzz {
+  transform: var(--life-nap-zzz, translate(-10px, 14px));
+}
+.cat.is-lively.is-asleep:not(.is-standing) .av-blush ellipse {
+  opacity: 0.85;
+}
+.cat.is-lively.is-asleep:not(.is-standing) .av-shadow {
+  transform: var(--life-nap-shadow, scale(1.6, 1));
+}
+/* Cross, as in a picture the user gave: the bamboo put away and arms folded over its chest; heavy brows slanting
+   down to the nose over white glaring eyes, creases between them, a small frown and big pink cheeks. */
+.cat.is-lively :is(.av-arms, .av-crossed, .av-calm, .av-glare, .av-eyes) {
+  transition: opacity 160ms;
+}
+.cat.is-lively.is-angry :is(.av-arms, .av-calm, .av-eyes, .av-smile, .av-grin) {
+  opacity: 0;
+}
+.cat.is-lively.is-angry :is(.av-crossed, .av-glare, .av-frown) {
+  opacity: 1;
+}
+.cat.is-lively .av-blush ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 200ms,
+    transform 200ms;
+}
+.cat.is-lively.is-angry .av-blush ellipse {
+  opacity: 1;
+  transform: scale(1.3);
+}
+/* The whole figure jumps, squashes and twirls about the middle of the ground under it, wherever hidden parts (the
+   nap, the notes) stretch its box. */
+.cat.is-lively .av-body {
+  transform-box: view-box;
+  transform-origin: 32px 61.6px;
+}
+/* Its breath, its leaves, each leaf about where it grows, and the shadow under it. */
+.cat.is-lively .av-breath {
+  transform-origin: var(--life-torso-origin, 32px 60px);
+}
+.cat.is-lively .av-shadow {
+  transform-origin: 32px 61.6px;
+  transition: transform 700ms var(--ease-out);
+}
+/* The nose bubble grows from its nostril; the dreaming foot turns at the heel. */
+.cat.is-lively .av-bubble {
+  transform-origin: var(--life-bubble-origin, 34.2px 28.2px);
+}
+.cat.is-lively .av-dream {
+  transform-origin: var(--life-dream-origin, 48px 57px);
+}
+/* Dancing (the menu's Happy Dance): happy eyes, a grin, rosy cheeks and ears up; the bamboo swings from its shoulder. */
+.cat.is-lively.is-dance {
+  --perk: 0.6;
+}
+.cat.is-lively .av-arm-right {
+  transform-origin: var(--life-arm-right, 41px 32px);
+}
+/* Waving hello, it grins. */
+.cat.is-lively.is-wave .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.is-wave .av-smile {
+  opacity: 0;
+}
+/* Curious: the head tilts to one side (--life-tilt, set by Cat.tsx) and the ears prick up. */
+.cat.is-lively.is-tilt {
+  --perk: 0.8;
+}
+.cat.is-lively.is-tilt .av-head {
+  transform: rotate(calc(var(--life-tilt, -1) * 9deg));
+}
+/* Humming a tune: eyes closed happily, rosy, swaying, with notes rising. */
+.cat.is-lively.is-hum .av-eyes {
+  opacity: 0;
+}
+.cat.is-lively.is-hum .av-happy {
+  opacity: 1;
+}
+.cat.is-lively:is(.is-wave, .is-hum) .av-blush ellipse {
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A paw raised, to wave, to cheer or to dance, shows its pink palm (only
+     when it moves: under reduced motion the paw stays down). */
+  .cat.is-lively:is(.is-wave, .is-happy, .is-dance) .av-palm {
+    opacity: 1;
+  }
+  /* Never stock-still: it breathes, a breeze stirs the bamboo, and each leaf flutters on its own. */
+  .cat.is-lively:not(.is-asleep, .is-angry, .is-walking) .av-breath {
+    animation: life-idle 4.8s ease-in-out infinite;
+  }
+  /* The shadow shrinks and fades as it leaves the ground. */
+  .cat.is-lively.is-happy .av-shadow {
+    animation: life-shadow 780ms var(--ease-out);
+  }
+  .cat.is-lively.is-hop .av-shadow {
+    animation: life-shadow-hop 520ms var(--ease-out);
+  }
+  /* A wave hello, the paw swinging beside its head. */
+  .cat.is-lively.is-wave .av-arm-left {
+    animation: life-wave 1.9s var(--ease-out) both;
+  }
+  /* Humming: swaying side to side, two notes rising. */
+  .cat.is-lively.is-hum .av-torso {
+    animation: life-hum 2.8s ease-in-out;
+  }
+  .cat.is-lively.is-hum .av-notes {
+    opacity: 1;
+  }
+  .cat.is-lively.is-hum .av-notes > g {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: life-note 1.4s ease-out 2 both;
+  }
+  .cat.is-lively.is-hum .av-notes > g:nth-child(2) {
+    animation-delay: 0.7s;
+    animation-iteration-count: 1;
+  }
+  /* A happy dance: up on its feet, it bounces to a beat (every 0.4 seconds) for 2.4 seconds, swaying side to side
+       with its head bobbing against the sway, kicking a foot out on each beat, one paw up and waving, the bamboo swung
+       about and notes popping up; then a twirl, a ta-da, and it sits down again. */
+  .cat.is-lively.is-dance .av-seat {
+    opacity: 0;
+  }
+  .cat.is-lively.is-dance .av-stance {
+    opacity: 1;
+  }
+  .cat.is-lively.is-dance .av-torso {
+    animation: life-dance 3.2s linear both;
+  }
+  .cat.is-lively.is-dance .av-head {
+    animation: life-dance-head 3.2s ease-in-out both;
+  }
+  .cat.is-lively.is-dance .av-step-left {
+    animation: life-kick-left 3.2s ease-out both;
+  }
+  .cat.is-lively.is-dance .av-step-right {
+    animation: life-kick-right 3.2s ease-out both;
+  }
+  .cat.is-lively.is-dance .av-arm-left {
+    animation: life-dance-paw 3.2s ease-in-out both;
+  }
+  .cat.is-lively.is-dance .av-arm-right {
+    animation: life-dance-stalk 3.2s ease-in-out both;
+  }
+  .cat.is-lively.is-dance .av-body {
+    animation: life-twirl 3.2s ease-in-out both;
+  }
+  .cat.is-lively.is-dance .av-notes {
+    opacity: 1;
+    transform: var(--life-dance-notes, translate(-1px, 7px));
+  }
+  .cat.is-lively.is-dance .av-notes > g {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: life-note 0.8s ease-out 4 both;
+  }
+  .cat.is-lively.is-dance .av-notes > g:nth-child(2) {
+    animation-delay: 0.4s;
+    animation-iteration-count: 3;
+  }
+  /* Cross: a stamp of the foot, twice, with a shudder, then a huff (a breath in, the folded arms rising, and out),
+       every few seconds. */
+  .cat.is-lively.is-angry:not(.is-walking) .av-breath {
+    animation: life-huff 3.2s ease-in-out infinite;
+  }
+  .cat.is-lively.is-angry .av-stomp {
+    transform-origin: var(--life-stomp-origin, 25px 51px);
+    animation: life-stomp 3.2s ease-in infinite;
+  }
+  .cat.is-lively.is-angry .av-torso {
+    animation: life-shake 3.2s linear infinite;
+  }
+  /* Asleep: slow breaths and Zs, one after another. Waking: a stretch. */
+  .cat.is-lively.is-asleep .av-torso {
+    animation: life-breathe 3.6s ease-in-out infinite;
+  }
+  .cat.is-lively.is-asleep .av-zzz path {
+    animation: life-z 3.6s ease-out infinite both;
+  }
+  .cat.is-lively.is-asleep .av-zzz path:nth-child(2) {
+    animation-delay: 1.2s;
+  }
+  .cat.is-lively.is-asleep .av-zzz path:nth-child(3) {
+    animation-delay: 2.4s;
+  }
+  /* Napping: the bubble at its nose swells as it breathes out and shrinks as it breathes in, and every third breath
+       it swells too far and pops; now and then the back foot twitches in a dream. */
+  .cat.is-lively.is-asleep:not(.is-standing) .av-bubble {
+    animation: life-bubble 10.8s ease-in-out infinite;
+  }
+  .cat.is-lively.is-asleep:not(.is-standing) .av-dream {
+    animation: life-dream 9s ease-in-out infinite;
+  }
+  .cat.is-lively.is-waking .av-arm-left {
+    animation: life-stretch 1100ms var(--ease-out);
+  }
+  /* A jump, paw in the air and legs tucked, for a note filed or a habit done; a little hop now and then. */
+  .cat.is-lively.is-happy .av-body {
+    animation: life-jump 780ms var(--ease-out);
+  }
+  .cat.is-lively.is-happy .av-arm-left {
+    animation: life-cheer 780ms var(--ease-out);
+  }
+  .cat.is-lively.is-happy .av-seat {
+    transform-origin: var(--life-tuck-origin, 32px 52px);
+    animation: life-tuck 780ms var(--ease-out);
+  }
+  .cat.is-lively.is-hop .av-body {
+    animation: cat-hop 520ms var(--ease-out);
+  }
+  /* Walking: a stride, each leg swinging through in the air to land ahead (the way it's going) and pushing back
+       along the ground while the other swings, half a step apart; the body rising over each passing leg, leaning into
+       the walk and rocking onto the leg it stands on; the free arm swinging against its leg; the leaves bouncing.
+       Quicker when it hurries home. Last, so a walk home outranks a mood's motion. This is
+     the walk on two feet; the other ways of getting about are in gaits/. */
+  .cat.is-lively.gait-biped.is-walking .av-torso {
+    animation: life-gait 600ms linear infinite;
+  }
+  .cat.is-lively.gait-biped.is-walking .av-step-left {
+    animation: life-stride 600ms linear infinite;
+  }
+  .cat.is-lively.gait-biped.is-walking .av-step-right {
+    animation: life-stride 600ms linear -300ms infinite;
+  }
+  .cat.is-lively.gait-biped.is-walking .av-arm-left {
+    animation: life-arm 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.gait-biped.is-walking.is-hurry
+    :is(.av-torso, .av-step-left, .av-arm-left) {
+    animation-duration: 340ms;
+  }
+  .cat.is-lively.gait-biped.is-walking.is-hurry .av-step-right {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+}
+/* The walk's and the dance's rises are measured from where it stands (--life-stand), so one that rests standing
+   bobs about its own height. One stride of a leg: behind and pushing off (0%), lifted and swinging through (25%), ahead with the foot down
+   (50%), then back along the ground under the body (to 100%). Rotating about the hip, a positive angle puts the foot
+   to the left, so --life-dir turns "ahead" the way it walks. */
+@keyframes life-stride {
+  0%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * 17deg));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  25% {
+    transform: translateY(-3px) rotate(calc(var(--life-dir) * -2deg));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  50% {
+    transform: rotate(calc(var(--life-dir) * -17deg));
+    animation-timing-function: linear;
+  }
+}
+/* The body over the legs: lowest as each foot lands, highest as the other passes under it, leaning a little into
+   the walk and rocking onto the standing leg. */
+@keyframes life-gait {
+  0%,
+  50%,
+  100% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1 + 0.6px))
+      rotate(calc(var(--life-dir) * 2deg));
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1 - 1.1px))
+      rotate(calc(var(--life-dir) * 2deg + 2.5deg));
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1 - 1.1px))
+      rotate(calc(var(--life-dir) * 2deg - 2.5deg));
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes life-arm {
+  0%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * -11deg));
+  }
+  50% {
+    transform: rotate(calc(var(--life-dir) * 11deg));
+  }
+}
+@keyframes life-jump {
+  16% {
+    transform: scale(1.06, 0.9);
+  }
+  46% {
+    transform: translateY(-10px) scale(0.97, 1.04);
+  }
+  62% {
+    transform: translateY(-10px);
+  }
+  86% {
+    transform: translateY(0) scale(1.05, 0.93);
+  }
+}
+@keyframes life-cheer {
+  30%,
+  72% {
+    transform: rotate(115deg);
+  }
+}
+@keyframes life-tuck {
+  40%,
+  64% {
+    transform: translateY(-1.5px) scaleY(0.85);
+  }
+}
+@keyframes life-stretch {
+  35%,
+  65% {
+    transform: rotate(120deg);
+  }
+}
+@keyframes life-breathe {
+  50% {
+    transform: scale(1.02, 1.035);
+  }
+}
+@keyframes life-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 1.5px);
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -3.5px);
+  }
+}
+/* Three breaths, in time with life-breathe (in to its middle, out to its end), starting with none: a bubble grows as
+   it breathes out, shrinks as it breathes in, grows again, shrinks, then swells too far and pops. */
+@keyframes life-bubble {
+  0%,
+  16.7% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  17.5% {
+    transform: scale(0.12);
+    opacity: 1;
+  }
+  33.3% {
+    transform: scale(0.8);
+  }
+  50% {
+    transform: scale(0.3);
+  }
+  66.7% {
+    transform: scale(0.95);
+  }
+  83.3% {
+    transform: scale(0.35);
+  }
+  98% {
+    transform: scale(1.35);
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes life-dream {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  87%,
+  93% {
+    transform: rotate(-10deg);
+  }
+  90% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes life-huff {
+  0%,
+  34%,
+  100% {
+    transform: none;
+  }
+  56% {
+    transform: scale(1.02, 1.04);
+    animation-timing-function: ease-in;
+  }
+  66% {
+    transform: none;
+  }
+}
+@keyframes life-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-3.4px) rotate(-14deg);
+  }
+}
+@keyframes life-shake {
+  0%,
+  10.5%,
+  13.5%,
+  21.5%,
+  24.5%,
+  100% {
+    transform: none;
+  }
+  11.5%,
+  22.5% {
+    transform: translateX(-0.7px);
+  }
+  12.5%,
+  23.5% {
+    transform: translateX(0.7px);
+  }
+}
+@keyframes life-idle {
+  50% {
+    transform: scale(1.01, 1.022);
+  }
+}
+@keyframes life-shadow {
+  16% {
+    transform: scale(1.06, 1);
+  }
+  46%,
+  62% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  86% {
+    transform: scale(1.05, 1);
+  }
+}
+@keyframes life-shadow-hop {
+  35% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+}
+/* Up beside its head, the paw swings back and forth three times, then comes down. */
+@keyframes life-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(112deg);
+  }
+  28%,
+  52% {
+    transform: rotate(96deg);
+  }
+  40%,
+  64% {
+    transform: rotate(114deg);
+  }
+  80% {
+    transform: rotate(106deg);
+  }
+}
+@keyframes life-hum {
+  12.5%,
+  62.5% {
+    transform: rotate(-4deg);
+  }
+  37.5%,
+  87.5% {
+    transform: rotate(4deg);
+  }
+}
+/* The dance, in beats of 12.5% (0.4 seconds): up onto its feet; down on each beat leaning one way then the other,
+   up between; up on its toes for the twirl; ta-da; and down to sit. */
+@keyframes life-dance {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1));
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1 + 1.5px))
+      rotate(-6deg);
+    animation-timing-function: ease-out;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1 + 1.5px))
+      rotate(6deg);
+    animation-timing-function: ease-out;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1 - 1.3px));
+    animation-timing-function: ease-in;
+  }
+  82% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1 - 2.5px));
+  }
+  90% {
+    transform: translateY(calc(var(--life-stand, 8.5px) * -1));
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes life-dance-head {
+  0%,
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  80%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(8deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-8deg);
+  }
+}
+/* Leaning one way puts its weight on that foot, so the other kicks out. */
+@keyframes life-kick-left {
+  0%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  81.25%,
+  100% {
+    transform: none;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(-2.5px) rotate(16deg);
+  }
+}
+@keyframes life-kick-right {
+  0%,
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(-2.5px) rotate(-16deg);
+  }
+}
+@keyframes life-dance-paw {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(120deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(138deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(112deg);
+  }
+  82%,
+  92% {
+    transform: rotate(150deg);
+  }
+}
+@keyframes life-dance-stalk {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-18deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-1deg);
+  }
+  90% {
+    transform: rotate(-10deg);
+  }
+}
+/* A twirl: narrowing to turn away, round to its other side, and back. */
+@keyframes life-twirl {
+  0%,
+  76%,
+  92%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: scaleX(0.08);
+  }
+  84% {
+    transform: scaleX(-1);
+  }
+  88% {
+    transform: scaleX(0.08);
+  }
+}
+@keyframes life-note {
+  0% {
+    opacity: 0;
+    transform: translate(0, 1.5px) scale(0.8);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1.5px, -4px) rotate(10deg);
+  }
+}

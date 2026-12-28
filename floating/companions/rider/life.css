@@ -1,0 +1,258 @@
+/* Rider's own looks and life (floating/companions/rider/art.tsx draws it; the life every companion shares is in
+   ../life.css, and the rules for drawing to it in ../README.md). He rests standing, his arms bend at the elbow, and he
+   naps sitting down on the ground. */
+.av-rider {
+  --life-torso-origin: 32px 45.5px;
+  --life-stand: 0px;
+  --life-step-left: 27.4px 45.4px;
+  --life-step-right: 36.6px 45.4px;
+  --life-arm-left: 23.2px 34.8px;
+  --life-arm-right: 40.8px 34.8px;
+  --life-head-origin: 32px 30px;
+  --life-doze-head: rotate(8deg) translateY(1.4px);
+  --life-nap-head: translate(-1px, 12px) rotate(-14deg);
+  --life-nap-zzz: translate(-4px, 10px);
+  --life-nap-shadow: scale(1.45, 1);
+  --life-bubble-origin: 33.4px 23.2px;
+  --life-dream-origin: 46.4px 60.4px;
+  --life-stomp-origin: 27.4px 52.4px;
+  --life-tuck-origin: 32px 45.4px;
+  --life-dance-notes: translate(-1px, 7px);
+}
+/* He stands on his own two feet everywhere (the bubble, the picker, the sidebar), until he sits down for a nap. */
+.av-rider .av-stance {
+  opacity: 1;
+}
+.cat.is-lively.av-rider.is-asleep:not(.is-standing) .av-stance {
+  opacity: 0;
+}
+/* While he naps sitting down his breath swells from the ground, not from his hips. */
+.cat.is-lively.av-rider.is-asleep:not(.is-standing) :is(.av-torso, .av-breath) {
+  transform-origin: 32px 61.6px;
+}
+/* His brows lift as he perks up, and one cocks up where an ear would flick. */
+.av-rider .av-brow {
+  transform-origin: center;
+  transform: translateY(calc(var(--perk) * -0.9px));
+  transition: transform 180ms var(--ease-out);
+}
+.av-rider.is-twitch-left .av-brow-left,
+.av-rider.is-twitch-right .av-brow-right {
+  transform: translateY(-2.1px) rotate(calc(10deg * var(--brow-side, 1)));
+}
+.av-rider .av-brow-right {
+  --brow-side: -1;
+}
+/* He grins at a filed note; jumping for it he punches a fist up rather than showing a palm. */
+.av-rider.is-happy .av-grin {
+  opacity: 1;
+}
+.av-rider.is-happy .av-smile {
+  opacity: 0;
+}
+.av-rider :is(.rd-hand, .rd-fist, .rd-yawn) {
+  transition: opacity 120ms;
+}
+.cat.is-lively.av-rider.is-happy .av-palm {
+  opacity: 0;
+}
+/* Waking, he yawns (in place of the grin). */
+.cat.is-lively.av-rider.is-waking .av-grin {
+  opacity: 0;
+}
+.cat.is-lively.av-rider.is-waking .rd-yawn {
+  opacity: 1;
+}
+/* Each forearm bends at its elbow. */
+.cat.is-lively.av-rider .rd-forearm-left {
+  transform-origin: 21.9px 41px;
+}
+.cat.is-lively.av-rider .rd-forearm-right {
+  transform-origin: 42.1px 41px;
+}
+.cat.is-lively.av-rider .rd-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cat.is-lively.av-rider .rd-puff-left {
+  --huff-x: -1;
+}
+.cat.is-lively.av-rider .rd-puff-right {
+  --huff-x: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A raised hand: the palm out to wave and dance, a fist to cheer (only when it moves; under reduced motion his
+     hand stays down as it is). */
+  .cat.is-lively.av-rider:is(.is-wave, .is-happy, .is-dance) .rd-hand-left {
+    opacity: 0;
+  }
+  .cat.is-lively.av-rider.is-happy .rd-fist {
+    opacity: 1;
+  }
+  /* A wave: the shared swing from the shoulder, with the forearm raised and wagging the hand beside his head. */
+  .cat.is-lively.av-rider.is-wave .rd-forearm-left {
+    animation: rd-wave-elbow 1.9s var(--ease-out) both;
+  }
+  /* The jump: fist straight up. */
+  .cat.is-lively.av-rider.is-happy .rd-forearm-left {
+    animation: rd-cheer-elbow 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-rider.is-happy .av-stance {
+    transform-origin: var(--life-tuck-origin);
+    animation: life-tuck 780ms var(--ease-out);
+  }
+  /* Waking: both arms stretch up overhead. */
+  .cat.is-lively.av-rider.is-waking .rd-forearm-left {
+    animation: rd-stretch-elbow 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-rider.is-waking .av-arm-right {
+    animation: rd-stretch-right 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-rider.is-waking .rd-forearm-right {
+    animation: rd-stretch-elbow-right 1100ms var(--ease-out);
+  }
+  /* The dance: his raised hand pumps from the elbow. */
+  .cat.is-lively.av-rider.is-dance .rd-forearm-left {
+    animation: rd-dance-elbow 3.2s ease-in-out both;
+  }
+  /* Cross: his left boot stamps, lifted from the knee; and with each huff a puff of steam from his nose. */
+  .cat.is-lively.av-rider.is-angry .av-stomp {
+    animation-name: rd-stomp;
+  }
+  .cat.is-lively.av-rider.is-angry:not(.is-walking) .rd-huff {
+    opacity: 1;
+  }
+  .cat.is-lively.av-rider.is-angry:not(.is-walking) .rd-puff {
+    animation: rd-huff 3.2s ease-out infinite;
+  }
+  /* Walking: the shared stride, with his feet kept on the ground (the whole of him dips a little as his feet land
+     apart) and both arms swinging, each against its leg. */
+  .cat.is-lively.av-rider.gait-biped.is-walking .av-body {
+    animation: rd-bob 600ms linear infinite;
+  }
+  .cat.is-lively.av-rider.gait-biped.is-walking .av-arm-right {
+    animation: life-arm 600ms ease-in-out -300ms infinite;
+  }
+  .cat.is-lively.av-rider.gait-biped.is-walking.is-hurry .av-body {
+    animation-duration: 340ms;
+  }
+  .cat.is-lively.av-rider.gait-biped.is-walking.is-hurry .av-arm-right {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+}
+@keyframes rd-wave-elbow {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(58deg);
+  }
+  28%,
+  52% {
+    transform: rotate(46deg);
+  }
+  40%,
+  64% {
+    transform: rotate(72deg);
+  }
+  80% {
+    transform: rotate(58deg);
+  }
+}
+@keyframes rd-cheer-elbow {
+  30%,
+  72% {
+    transform: rotate(45deg);
+  }
+}
+@keyframes rd-stretch-elbow {
+  35%,
+  65% {
+    transform: rotate(48deg);
+  }
+}
+@keyframes rd-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-120deg);
+  }
+}
+@keyframes rd-stretch-elbow-right {
+  35%,
+  65% {
+    transform: rotate(-48deg);
+  }
+}
+@keyframes rd-dance-elbow {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  82%,
+  92% {
+    transform: rotate(24deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(14deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(38deg);
+  }
+}
+@keyframes rd-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-3.2px) rotate(5deg);
+  }
+}
+@keyframes rd-huff {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(calc(var(--huff-x) * 1px), 0.3px) scale(0.8);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(calc(var(--huff-x) * 3px), 1.2px) scale(1.2);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--huff-x) * 4.4px), 1.8px) scale(1.5);
+  }
+}
+@keyframes rd-bob {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0.65px);
+    animation-timing-function: ease-out;
+  }
+  25%,
+  75% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+}

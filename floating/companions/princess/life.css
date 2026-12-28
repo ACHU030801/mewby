@@ -1,0 +1,468 @@
+/* Princess's own looks and life (floating/companions/princess/art.tsx draws it; the life every companion shares is in
+   ../life.css, and the rules for drawing to it in ../README.md). She rests standing, so her stance shows all the time
+   (it isn't hidden in her drawing) and her torso never rises to stand. Her walk, her dance and her jump are her own,
+   for a girl in a gown: little steps with her slippers peeking out under a skirt that swishes, skips and a twirl with
+   her skirt swinging out, and a jump with it billowing. Her wave and her dancing hand rise no higher than her hair
+   lets them show. */
+.av-princess {
+  --life-torso-origin: 32px 60px;
+  --life-stand: 0px;
+  --life-step-left: 29.1px 46px;
+  --life-step-right: 34.9px 46px;
+  --life-arm-left: 24.6px 35.8px;
+  --life-arm-right: 39.4px 35.8px;
+  --life-head-origin: 32px 32px;
+  --life-doze-head: rotate(6deg) translateY(1px);
+  --life-nap-head: translate(-9px, 19px) rotate(-10deg) scale(0.88);
+  --life-nap-zzz: translate(-9px, 15px);
+  --life-nap-shadow: scale(1.7, 1);
+  --life-bubble-origin: 33px 27px;
+  --life-dream-origin: 51.8px 54px;
+  --life-stomp-origin: 30.4px 61.4px;
+  --life-tuck-origin: 32px 61.6px;
+  --life-dance-notes: translate(-1px, 4px);
+}
+.cat.av-princess .pr-skirt {
+  transform-origin: 32px 44px;
+}
+
+/* Her crown tips and a sparkle catches it, where an ear would flick; the sparkle catches it at a filed note too. */
+.av-princess .av-crown {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.av-princess:is(.is-twitch-left, .is-twitch-right) .av-crown {
+  animation: av-crown 560ms var(--ease-out);
+}
+@keyframes av-crown {
+  30% {
+    transform: rotate(-6deg);
+  }
+  65% {
+    transform: rotate(3deg);
+  }
+}
+.av-princess:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-sparkle {
+  animation: av-sparkle 800ms ease-out;
+}
+
+/* Her brows lift as she perks up. Her lash lines close with her eyes: lower as she gets sleepy, down to the lashes of
+   a closed eye as she blinks, and gone whenever her eyes are (happy, asleep, cross). */
+.av-princess .pr-brow {
+  transform: translateY(calc(var(--perk) * -0.6px));
+  transition: transform 180ms var(--ease-out);
+}
+.av-princess .pr-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition:
+    transform 90ms ease-out,
+    opacity 160ms;
+}
+.av-princess.is-sleepy .pr-lid {
+  transform: translateY(1.85px) scaleY(0.75);
+  transition-duration: 600ms;
+}
+.av-princess.is-blink .pr-lid {
+  transform: translateY(2.75px) scaleY(0.45);
+  transition-duration: 90ms;
+}
+.av-princess:is(.is-smile, .is-dance, .is-hum, .is-happy, .is-asleep, .is-waking) .pr-lids {
+  opacity: 0;
+}
+
+/* Waking, a yawn rather than a grin. */
+.cat.is-lively.av-princess.is-waking .av-grin {
+  opacity: 0;
+}
+.cat.is-lively.av-princess.is-waking .pr-yawn {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Walking in her gown: little steps, her slippers showing in turn under the hem; her body bobbing only a little and
+     leaning into the walk; both arms swinging gently against her steps; and her skirt swishing back and forth with
+     each step, lifting a little as a foot passes under it. */
+  .cat.is-lively.av-princess.gait-biped.is-walking .av-torso {
+    animation: pr-gait 600ms linear infinite;
+  }
+  .cat.is-lively.av-princess.gait-biped.is-walking .av-step-left {
+    animation: pr-stride 600ms linear infinite;
+  }
+  .cat.is-lively.av-princess.gait-biped.is-walking .av-step-right {
+    animation: pr-stride 600ms linear -300ms infinite;
+  }
+  .cat.is-lively.av-princess.gait-biped.is-walking .av-arm-left {
+    animation: pr-arm 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-princess.gait-biped.is-walking .av-arm-right {
+    animation: pr-arm 600ms ease-in-out -300ms infinite;
+  }
+  .cat.is-lively.av-princess.gait-biped.is-walking .pr-skirt {
+    animation: pr-swish 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.av-princess.gait-biped.is-walking.is-hurry
+    :is(.av-torso, .av-step-left, .av-arm-left, .pr-skirt) {
+    animation-duration: 340ms;
+  }
+  .cat.is-lively.av-princess.gait-biped.is-walking.is-hurry
+    :is(.av-step-right, .av-arm-right) {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+
+  /* The Happy Dance: little skips on the beat, swaying, a hand up and the other holding her skirt out, her slippers
+     kicking out from under the hem; then a twirl with her skirt swinging out, and a ta-da. */
+  .cat.is-lively.av-princess.is-dance .av-body {
+    animation: pr-dance-body 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-princess.is-dance .av-torso {
+    animation: pr-dance 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-princess.is-dance .av-step-left {
+    animation: pr-kick-left 3.2s ease-out both;
+  }
+  .cat.is-lively.av-princess.is-dance .av-step-right {
+    animation: pr-kick-right 3.2s ease-out both;
+  }
+  .cat.is-lively.av-princess.is-dance .av-arm-right {
+    animation: pr-dance-skirt-hand 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-princess.is-dance .pr-skirt {
+    animation: pr-dance-skirt 3.2s ease-in-out both;
+  }
+
+  /* Waving hello, her hand up beside her head, palm out, and dancing with it up: higher than the shared wave, which
+     stops at her shoulder, and no higher than her hair lets a raised hand show in front of it. */
+  .cat.is-lively.av-princess.is-wave .av-arm-left {
+    animation: pr-wave 1.9s var(--ease-out) both;
+  }
+  .cat.is-lively.av-princess.is-dance .av-arm-left {
+    animation: pr-dance-hand 3.2s ease-in-out both;
+  }
+
+  /* A jump for a filed note: both hands up, her slippers tucked under and her skirt billowing. */
+  .cat.is-lively.av-princess.is-happy .av-arm-right {
+    animation: pr-cheer-right 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-princess.is-happy .av-stance {
+    transform-origin: var(--life-tuck-origin);
+    animation: pr-tuck 780ms var(--ease-out);
+  }
+  .cat.is-lively.av-princess.is-happy .pr-skirt {
+    animation: pr-billow 780ms var(--ease-out);
+  }
+
+  /* Waking: both arms up in a stretch. */
+  .cat.is-lively.av-princess.is-waking .av-arm-right {
+    animation: pr-stretch-right 1100ms var(--ease-out);
+  }
+
+  /* Cross: a stamp of her slipper, out from under the hem and down, the hem hopping up with it, twice. */
+  .cat.is-lively.av-princess.is-angry .av-stomp {
+    animation: pr-stomp 3.2s ease-in infinite;
+  }
+  .cat.is-lively.av-princess.is-angry:not(.is-walking) .pr-skirt {
+    animation: pr-skirt-stomp 3.2s ease-in infinite;
+  }
+}
+
+@keyframes pr-stride {
+  0%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * 12deg));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  25% {
+    transform: translateY(-1.3px) rotate(calc(var(--life-dir) * -1deg));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  50% {
+    transform: rotate(calc(var(--life-dir) * -12deg));
+    animation-timing-function: linear;
+  }
+}
+@keyframes pr-gait {
+  0%,
+  50%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * 1.5deg));
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: translateY(-1.1px) rotate(calc(var(--life-dir) * 1.5deg + 1.6deg));
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: translateY(-1.1px) rotate(calc(var(--life-dir) * 1.5deg - 1.6deg));
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes pr-arm {
+  0%,
+  100% {
+    transform: rotate(calc(var(--life-dir) * -12deg));
+  }
+  50% {
+    transform: rotate(calc(var(--life-dir) * 12deg));
+  }
+}
+/* Trailing a little as each foot lands; pushed forward as a foot passes under it, that side of the hem lifting (the
+   left foot passes at 25%, the right at 75%). */
+@keyframes pr-swish {
+  0%,
+  50%,
+  100% {
+    transform: skewX(calc(var(--life-dir) * -4deg)) skewY(0deg) scaleY(1);
+  }
+  25% {
+    transform: skewX(calc(var(--life-dir) * 3deg)) skewY(2.6deg) scaleY(0.97);
+  }
+  75% {
+    transform: skewX(calc(var(--life-dir) * 3deg)) skewY(-2.6deg) scaleY(0.97);
+  }
+}
+@keyframes pr-dance-body {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: translateY(-2.6px);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: none;
+  }
+  78% {
+    transform: translateY(-1.6px);
+  }
+  80% {
+    transform: translateY(-2.4px) scaleX(0.08);
+  }
+  84% {
+    transform: translateY(-2.8px) scaleX(-1);
+  }
+  88% {
+    transform: translateY(-2.4px) scaleX(0.08);
+  }
+  92% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes pr-dance {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(-5deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(5deg);
+  }
+  82% {
+    transform: none;
+  }
+}
+@keyframes pr-kick-left {
+  0%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  81.25%,
+  100% {
+    transform: none;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(-0.6px) rotate(14deg);
+  }
+}
+@keyframes pr-kick-right {
+  0%,
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(-0.6px) rotate(-14deg);
+  }
+}
+@keyframes pr-dance-skirt-hand {
+  0%,
+  100% {
+    transform: none;
+  }
+  8%,
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(-26deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(-36deg);
+  }
+  80%,
+  88% {
+    transform: rotate(-60deg);
+  }
+}
+@keyframes pr-dance-skirt {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: skewX(5deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: skewX(-5deg);
+  }
+  78% {
+    transform: none;
+  }
+  80%,
+  88% {
+    transform: scale(1.16, 0.93);
+  }
+  92% {
+    transform: scale(1.04, 0.98);
+  }
+}
+@keyframes pr-cheer-right {
+  30%,
+  72% {
+    transform: rotate(-115deg);
+  }
+}
+@keyframes pr-tuck {
+  40%,
+  64% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes pr-billow {
+  16% {
+    transform: scale(1.04, 0.97);
+  }
+  46%,
+  62% {
+    transform: scale(1.1, 0.95);
+  }
+  86% {
+    transform: scale(1.03, 0.98);
+  }
+}
+@keyframes pr-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-120deg);
+  }
+}
+@keyframes pr-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translate(-1.8px, -1.6px) rotate(12deg);
+  }
+}
+@keyframes pr-skirt-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: skewY(3.4deg) scaleY(0.98);
+  }
+}
+@keyframes pr-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(128deg);
+  }
+  28%,
+  52% {
+    transform: rotate(112deg);
+  }
+  40%,
+  64% {
+    transform: rotate(130deg);
+  }
+  80% {
+    transform: rotate(122deg);
+  }
+}
+@keyframes pr-dance-hand {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(116deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(128deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(110deg);
+  }
+  82%,
+  92% {
+    transform: rotate(130deg);
+  }
+}

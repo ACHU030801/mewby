@@ -1,0 +1,273 @@
+/* Owl's own looks and life (floating/companions/owl/art.tsx draws it; the life every companion shares is in
+   ../life.css, its waddle in ../gaits/waddle.css, and the rules for drawing to it in ../README.md). It rests standing,
+   perched, so nothing rises to stand: its feet show all the time and go only while it naps lying down. */
+.av-owl {
+  /* Its tufts stand up straighter as they perk, and lean out as they droop. */
+  --ear-l: 1;
+  --ear-r: -1;
+  --life-torso-origin: 32px 61px;
+  --life-stand: 0px;
+  --life-step-left: 26.2px 58.6px;
+  --life-step-right: 37.8px 58.6px;
+  --life-arm-left: 19.4px 31px;
+  --life-arm-right: 44.6px 31px;
+  --life-head-origin: 32px 34px;
+  --life-doze-head: rotate(6deg) translateY(1.6px);
+  --life-nap-head: translate(-8px, 23px) rotate(-10deg) scale(0.84);
+  --life-nap-zzz: translate(-12px, 22px);
+  --life-nap-shadow: scale(1.65, 1);
+  --life-bubble-origin: 34.2px 27.4px;
+  --life-dream-origin: 53.2px 59.4px;
+  --life-stomp-origin: 34.2px 61.4px;
+  --life-tuck-origin: 32px 58px;
+  --life-dance-notes: translate(-1px, 4px);
+  /* Its waddle (../gaits/waddle.css): a little less rock than the penguin's, its wings held out a little more. */
+  --waddle-origin: 32px 61.2px;
+  --waddle-rock: 5deg;
+  --waddle-bob: 0.7px;
+  --waddle-lean: 2deg;
+  --waddle-lift: 3px;
+  --waddle-tilt: 12deg;
+  --waddle-stride: 1.2px;
+  --waddle-wing: 24deg;
+  --waddle-flap: 6deg;
+  --waddle-head: 3deg;
+}
+/* It jumps, hops and twirls about the middle of the ground, in the drawing's own units: its own box would put that
+   middle off to one side, for its hidden nap, notes and Zs. */
+.av.av-owl .av-body {
+  transform-box: view-box;
+  transform-origin: 32px 61.6px;
+}
+/* Each wing turns from its shoulder, in the drawing's own units (the shared sheet would measure from the wing's own
+   box), and lifts a little as it perks up, or droops as it nods off. */
+.av.av-owl .av-wing {
+  transform-box: view-box;
+  transition: transform 220ms var(--ease-out);
+}
+.av.av-owl .av-wing-left {
+  transform-origin: 19.4px 31px;
+  transform: rotate(calc(var(--perk) * 5deg));
+}
+.av.av-owl .av-wing-right {
+  transform-origin: 44.6px 31px;
+  transform: rotate(calc(var(--perk) * -5deg));
+}
+/* Owls blink slowly: the lids close at an easy pace and open slower still. */
+.av.av-owl:not(.is-sleepy) .av-eye {
+  transition: transform 260ms ease-out;
+}
+.av.av-owl.is-blink:not(.is-sleepy) .av-eye {
+  transition: transform 130ms ease-in;
+}
+/* Curious, it tilts its big head a long way over, as owls do. */
+.cat.is-lively.av-owl.is-tilt .av-head {
+  transform: rotate(calc(var(--life-tilt, -1) * 15deg));
+}
+/* Its feet go while it naps on its belly and come back as it gets up. */
+.cat.is-lively.av-owl.is-asleep:not(.is-standing) .av-stance {
+  opacity: 0;
+  transition-delay: 140ms;
+}
+/* Cross: its feathers ruffle up and its tufts stand tall. */
+.cat.is-lively.av-owl .ow-ruffle {
+  transition: opacity 160ms;
+}
+.cat.is-lively.av-owl.is-angry .ow-ruffle {
+  opacity: 1;
+}
+.cat.is-lively.av-owl.is-angry {
+  --perk: 0.9;
+}
+/* Filing a note, it grins with its beak open; a raised wing shows its pale underside only when it waves, dances
+   or stretches, not while it flaps. */
+.av-owl.is-happy .av-grin {
+  opacity: 1;
+}
+.av-owl.is-happy .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-owl.is-happy .av-palm {
+  opacity: 0;
+}
+/* Under reduced motion its wings are never raised, so it keeps their undersides to itself. */
+@media (prefers-reduced-motion: reduce) {
+  .cat.is-lively.av-owl :is(.av-palm, .ow-palm-right) {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Both wings come up: in the dance, and in the big stretch on waking. */
+  .cat.is-lively.av-owl:is(.is-dance, .is-waking) :is(.av-palm, .ow-palm-right) {
+    opacity: 1;
+  }
+  /* A jump for a filed note flaps both wings, its feet tucked up, in place of the one paw cheering. */
+  .av-owl.is-happy .av-wing-left {
+    animation: ow-flap-left 780ms ease-in-out;
+  }
+  .av-owl.is-happy .av-wing-right {
+    animation: ow-flap-right 780ms ease-in-out;
+  }
+  .cat.is-lively.av-owl.is-happy .av-arm-left {
+    animation: none;
+  }
+  .cat.is-lively.av-owl.is-happy .av-stance {
+    transform-origin: var(--life-tuck-origin);
+    animation: life-tuck 780ms var(--ease-out);
+  }
+  /* Waking, it stretches both wings up high while it yawns. */
+  .cat.is-lively.av-owl.is-waking .av-arm-right {
+    animation: ow-stretch-right 1100ms var(--ease-out);
+  }
+  /* The Happy Dance, standing: it bounces on the beat in place of rising to its feet, both wings out and flapping
+     on the beat, up high for the ta-da. */
+  .cat.is-lively.av-owl.is-dance .av-torso {
+    animation: ow-dance 3.2s linear both;
+  }
+  .cat.is-lively.av-owl.is-dance .av-arm-left {
+    animation: ow-dance-wing-left 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-owl.is-dance .av-arm-right {
+    animation: ow-dance-wing-right 3.2s ease-in-out both;
+  }
+}
+@keyframes ow-flap-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  42%,
+  70% {
+    transform: rotate(56deg);
+  }
+  28%,
+  56% {
+    transform: rotate(20deg);
+  }
+  86% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes ow-flap-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  42%,
+  70% {
+    transform: rotate(-56deg);
+  }
+  28%,
+  56% {
+    transform: rotate(-20deg);
+  }
+  86% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes ow-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-120deg);
+  }
+}
+/* The dance in the shared beats of 12.5% (0.4 seconds): down on each beat leaning one way then the other, a little
+   squash, up between; up on its toes for the twirl; ta-da; and still. */
+@keyframes ow-dance {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: translateY(-2.4px);
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: translateY(0) rotate(-6deg) scale(1.03, 0.96);
+    animation-timing-function: ease-out;
+  }
+  25%,
+  50%,
+  75% {
+    transform: translateY(0) rotate(6deg) scale(1.03, 0.96);
+    animation-timing-function: ease-out;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: translateY(-2.8px) rotate(0) scale(1);
+    animation-timing-function: ease-in;
+  }
+  82% {
+    transform: translateY(-3px);
+  }
+  90% {
+    transform: translateY(-1.6px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+/* Wings out: flapping down and out on each beat and up beside its head between; overhead for the ta-da. */
+@keyframes ow-dance-wing-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(90deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(50deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(118deg);
+  }
+  82%,
+  92% {
+    transform: rotate(140deg);
+  }
+}
+@keyframes ow-dance-wing-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-90deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(-50deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(-118deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-140deg);
+  }
+}

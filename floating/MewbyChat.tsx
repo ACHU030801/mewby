@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowUp, Check, SquarePen } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react';
+import { ArrowLeft, ArrowUp, Check, Pencil, SquarePen, X } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { NAME_MAX, cleanName, defaultName } from '../src/lib/companionNames';
 import { describeHabit } from '../src/lib/habits';
 import { avatarById, avatarStyle } from './avatars';
 import { bridge, type HabitNudge, type MewbyFacts, type MewbyHabit } from './bridge';
@@ -10,7 +11,8 @@ import type { CatMood } from './Cat';
  * here from what the desktop app knows (so it shows at once, and without Claude); what you say is answered by Claude
  * speaking as Mewby, from the same: its mood and the reason, the habits it nudges about and today's progress, the
  * time and the overdue reminders (a count). Nothing from your notes goes. The conversation is kept on this Mac (the
- * window's storage) and starts afresh after a long gap or with New chat.
+ * window's storage) and starts afresh after a long gap or with New chat. It goes by the name given to it (Mewby until
+ * then): its name in the header renames it, as the menu's Rename does.
  */
 
 type Turn = { id: string; who: 'you' | 'mewby'; text: string; at: number; error?: boolean };
@@ -142,10 +144,10 @@ function habitLine(h: MewbyHabit, now: number) {
 }
 
 /** How things are right now, as Claude is given it with each message. */
-function stateFor(f: MewbyFacts | null, feel: Feeling, mood: CatMood) {
+function stateFor(f: MewbyFacts | null, feel: Feeling, mood: CatMood, name: string) {
   const now = f?.now ?? Date.now();
   const day = new Date(now).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const lines = [`Now: ${day}, ${clock(now)}.`];
+  const lines = [`Now: ${day}, ${clock(now)}.`, `My name: ${name}.`];
   if (f) lines.push(`I look like: ${f.companion}.`);
   lines.push(`How I feel: ${feel.line} (my face in the bubble: ${mood === 'angry' ? 'cross' : mood}).`, `Why: ${feel.why}`);
   if (f) {
@@ -187,6 +189,8 @@ function Face({ avatar, mood }: { avatar: string | null | undefined; mood: CatMo
 
 export function MewbyChat({
   avatar,
+  name: given,
+  renameCall = 0,
   mood,
   huff,
   nudge,
@@ -195,9 +199,15 @@ export function MewbyChat({
   onHabits,
   onClose,
   headProps,
+  dock = null,
+  headExtra,
 }: {
   /** The companion it looks like (layout.companion). */
   avatar: string | null | undefined;
+  /** What it's called (layout.companionName): the name given to it, or its default (Mewby, or its own: Orange). */
+  name: string | null | undefined;
+  /** Counts the menu's Rename: each one opens its name to change. */
+  renameCall?: number;
   /** Its mood in the bubble, and whether that's a passing huff (Skip). */
   mood: CatMood;
   huff: boolean;
@@ -211,6 +221,10 @@ export function MewbyChat({
   onClose: () => void;
   /** For the header, such as the card's drag to move it. */
   headProps?: HTMLAttributes<HTMLElement>;
+  /** Docked along that edge of the card, beside the note rather than over it (see ChatLayout.tsx): closed with ×. */
+  dock?: 'left' | 'right' | null;
+  /** More for the header, before its ×: the card's layout button. */
+  headExtra?: ReactNode;
 }) {
   const [facts, setFacts] = useState<MewbyFacts | null>(null);
   const [turns, setTurns] = useState<Turn[]>(loadTurns);
@@ -226,6 +240,42 @@ export function MewbyChat({
   const stick = useRef(true);
   const now = useRef<HTMLParagraphElement>(null);
   const placed = useRef(false);
+
+  // Its name: just given, it shows at once, before the desktop app's layout comes back with it.
+  const [justNamed, setJustNamed] = useState<string | null>(null);
+  useEffect(() => setJustNamed(null), [given]);
+  const ownName = defaultName(avatar);
+  const name = justNamed ?? (given || ownName);
+  const [naming, setNaming] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const nameInput = useRef<HTMLInputElement>(null);
+  // Set at once, where the state waits for a render: the field can blur as it goes (Esc, Enter), and that mustn't save.
+  const namingNow = useRef(false);
+  const startNaming = () => {
+    setNameDraft(name === ownName ? '' : name);
+    namingNow.current = true;
+    setNaming(true);
+  };
+  useEffect(() => {
+    if (renameCall) startNaming();
+  }, [renameCall]);
+  useEffect(() => {
+    if (naming) nameInput.current?.select();
+  }, [naming]);
+  /** Saves the name typed (empty is its default again), or with `keep` false puts it back; then back to the chat's box. */
+  const doneNaming = (keep: boolean) => {
+    if (!namingNow.current) return;
+    namingNow.current = false;
+    setNaming(false);
+    if (keep) {
+      const typed = cleanName(nameDraft) ?? ownName;
+      if (typed !== name) {
+        setJustNamed(typed);
+        void bridge.nameCompanion(typed).then((res) => setJustNamed('error' in res ? null : res.name));
+      }
+    }
+    requestAnimationFrame(() => input.current?.focus());
+  };
 
   // What it knows, fresh on opening and with each change of mood (a habit done, a nudge come or gone).
   const refresh = () => bridge.mewbyFacts().then((f) => setFacts(f));
@@ -270,7 +320,7 @@ export function MewbyChat({
     const id = `mewby-${newId()}`;
     asking.current = id;
     let sofar = '';
-    const res = await bridge.askStream(id, { prompt: conversation(stateFor(fresh, feelNow, mood), before, feelNow.hello, since, said), task: 'mewby' }, (piece) => {
+    const res = await bridge.askStream(id, { prompt: conversation(stateFor(fresh, feelNow, mood, name), before, feelNow.hello, since, said), task: 'mewby' }, (piece) => {
       sofar += piece;
       setLive(sofar);
     });
@@ -310,19 +360,58 @@ export function MewbyChat({
     );
 
   return (
-    <aside className="chat-panel is-card mewby-chat" aria-label="Chat with Mewby">
+    <aside className={`chat-panel is-card mewby-chat${dock ? ` is-docked is-dock-${dock}` : ''}`} aria-label={`Chat with ${name}`}>
       <header className="chat-head mewby-head" {...headProps}>
-        <button type="button" className="icon-btn chat-back" aria-label="Back to the note" data-tip="Back to the note" onClick={onClose}>
-          <ArrowLeft size={17} />
-        </button>
+        {!dock && (
+          <button type="button" className="icon-btn chat-back" aria-label="Back to the note" data-tip="Back to the note" onClick={onClose}>
+            <ArrowLeft size={17} />
+          </button>
+        )}
         <Face avatar={avatar} mood={mood} />
         <div className="mewby-who">
-          <h2>Mewby</h2>
+          {naming ? (
+            <input
+              ref={nameInput}
+              className="mewby-name-field"
+              aria-label="Its name"
+              value={nameDraft}
+              placeholder={ownName}
+              maxLength={NAME_MAX}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onBlur={() => doneNaming(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  doneNaming(true);
+                } else if (e.key === 'Escape') {
+                  // Puts the name back, and leaves the chat open.
+                  e.preventDefault();
+                  e.stopPropagation();
+                  doneNaming(false);
+                }
+              }}
+            />
+          ) : (
+            <h2>
+              <button type="button" className="mewby-name" aria-label={`${name}. Rename`} data-tip="Rename" onClick={startNaming}>
+                <span className="mewby-name-text">{name}</span>
+                <Pencil size={11} strokeWidth={2.4} aria-hidden />
+              </button>
+            </h2>
+          )}
           <p className={`mewby-mood${feel.cross ? ' is-cross' : ''}`}>{feel.line}</p>
         </div>
         <button type="button" className="icon-btn" aria-label="New chat" data-tip="New chat" disabled={!turns.length && !busy} onClick={startOver}>
           <SquarePen size={16} />
         </button>
+        {headExtra}
+        {dock && (
+          <button type="button" className="icon-btn" aria-label="Close chat" data-tip="Close" onClick={onClose}>
+            <X size={17} />
+          </button>
+        )}
       </header>
 
       <div
@@ -331,7 +420,7 @@ export function MewbyChat({
         role="log"
         aria-live="polite"
         aria-busy={busy}
-        aria-label="Conversation with Mewby"
+        aria-label={`Conversation with ${name}`}
         onScroll={(e) => {
           const el = e.currentTarget;
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
@@ -379,7 +468,7 @@ export function MewbyChat({
         {since.map(turn)}
         {busy && (
           <div className="chat-turn is-mewby is-live">
-            <p className="mewby-says">{live || <span className="mewby-typing" aria-label="Mewby is thinking" />}</p>
+            <p className="mewby-says">{live || <span className="mewby-typing" aria-label={`${name} is thinking`} />}</p>
           </div>
         )}
       </div>
@@ -394,8 +483,8 @@ export function MewbyChat({
         <textarea
           ref={input}
           className="field chat-input"
-          aria-label="Say something to Mewby"
-          placeholder={turns.length ? 'Say something…' : 'Ask Mewby anything…'}
+          aria-label={`Say something to ${name}`}
+          placeholder={turns.length ? 'Say something…' : `Ask ${name} anything…`}
           rows={1}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -421,7 +510,7 @@ export function MewbyChat({
           </button>
         )}
       </form>
-      <p className="chat-note">Sent to Claude with your login: Mewby’s mood and your habits, not your notes</p>
+      <p className="chat-note">Sent to Claude with your login: {name}’s mood and your habits, not your notes</p>
     </aside>
   );
 }

@@ -160,7 +160,10 @@ function toFull(row: Row): FullNode {
   };
 }
 
-/** Walks a TipTap JSON document and returns its readable text; for a canvas, the words drawn on it; for a workbook, its cells. */
+/**
+ * Walks a TipTap JSON document and returns its readable text; for a canvas, the words drawn on it; for a workbook, its
+ * cells. A page's canvas and workbook tabs count as the page's words.
+ */
 export function extractText(doc: unknown): string {
   if (isCanvasScene(doc)) return canvasText(doc);
   if (isWorkbook(doc)) return workbookText(doc);
@@ -170,6 +173,8 @@ export function extractText(doc: unknown): string {
     if (typeof n.text === 'string') parts.push(n.text);
     if (n.type === 'status' && n.attrs?.text) parts.push(n.attrs.text);
     if (n.type === 'tab' && n.attrs?.title) parts.push(`${n.attrs.title} `);
+    if (n.type === 'canvasBoard' && isCanvasScene(n.attrs?.scene)) parts.push(` ${canvasText(n.attrs.scene)} `);
+    if (n.type === 'workbookBoard' && isWorkbook(n.attrs?.book)) parts.push(` ${workbookText(n.attrs.book)} `);
     if (Array.isArray(n.content)) {
       n.content.forEach(walk);
       if (n.type !== 'text') parts.push(' ');

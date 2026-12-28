@@ -142,6 +142,8 @@ interface Props {
   onError(message: string): void;
   onNotice(message: string): void;
   guardUnload?: boolean;
+  /** How long after a change it is saved, in ms (800 by default). A workbook kept in a page saves into the page sooner. */
+  saveDelay?: number;
 }
 
 const KEEPALIVE_MAX = 60_000;
@@ -159,9 +161,9 @@ interface History {
   sel: Sel;
 }
 
-function WorkbookBoard({ id, start, io, onSaveState, onError, onNotice, guardUnload }: Props, ref: Ref<WorkbookHandle>) {
-  const hooks = useRef({ io, onSaveState, onError, onNotice });
-  hooks.current = { io, onSaveState, onError, onNotice };
+function WorkbookBoard({ id, start, io, onSaveState, onError, onNotice, guardUnload, saveDelay = 800 }: Props, ref: Ref<WorkbookHandle>) {
+  const hooks = useRef({ io, onSaveState, onError, onNotice, saveDelay });
+  hooks.current = { io, onSaveState, onError, onNotice, saveDelay };
 
   const [book, setBook] = useState<Workbook>(() => workbookOf(start.content));
   const [sheetId, setSheetId] = useState(() => {
@@ -267,7 +269,7 @@ function WorkbookBoard({ id, start, io, onSaveState, onError, onNotice, guardUnl
   }, [bringIn]);
 
   const schedule = useCallback(
-    (patch: { title?: string; content?: true }, delay = 800) => {
+    (patch: { title?: string; content?: true }, delay = hooks.current.saveDelay) => {
       pending.current = { ...pending.current, ...patch };
       hooks.current.onSaveState('saving');
       window.clearTimeout(timer.current);

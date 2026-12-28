@@ -1,18 +1,20 @@
 import { Node, mergeAttributes, type Editor } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state';
+import { NodeSelection, Plugin, PluginKey, TextSelection, type EditorState, type Selection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from '@tiptap/react';
-import { ArrowLeft, ArrowRight, ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Pencil, Plus, Shapes, Sheet, Trash2, Type } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { MenuItem, Popover } from '../../components/Popover';
+import { MenuItem, MenuSeparator, Popover } from '../../components/Popover';
+import { boardKindOf, isEmptyTab, makeBoard, type BoardKind } from './Boards';
 
 /*
  * Tabs in a page: a bar of named tabs (Activities, Tasks…) over their content, one tab showing at a time. A `tabs`
  * block holds `tab` blocks, each a title and any blocks. Which tab is showing belongs to the view, not the page: it
  * isn't saved and isn't an edit to undo; it starts on the first, and the caret going into another tab (arrows,
  * search, an undo) brings that one forward, so it's never lost in a hidden one. Titles, the order and adding or
- * deleting a tab are edits, saved and undone like any other.
+ * deleting a tab are edits, saved and undone like any other. A tab holds words, or a canvas or a workbook on its own
+ * (Boards.tsx): + adds either kind, and an empty tab can be turned into the other.
  */
 
 declare module '@tiptap/core' {
@@ -40,6 +42,12 @@ const childStart = (tabs: PMNode, pos: number, index: number) => {
   return at;
 };
 
+/** Where the keyboard goes in the tab starting at `start`: the start of its words, or its canvas or workbook, whole. */
+function selectionIn(doc: PMNode, start: number): Selection {
+  if (boardKindOf(doc.nodeAt(start)?.firstChild)) return NodeSelection.create(doc, start + 1);
+  return TextSelection.near(doc.resolve(start + 1), 1);
+}
+
 /** Shows a tab and puts the caret at the start of what's in it. */
 function showTab(editor: Editor, pos: number, index: number, focus = true) {
   const { state } = editor;
@@ -48,14 +56,15 @@ function showTab(editor: Editor, pos: number, index: number, focus = true) {
   const i = Math.max(0, Math.min(index, tabs.childCount - 1));
   const start = childStart(tabs, pos, i);
   const tr = state.tr.setMeta(tabsKey, { show: { pos, index: i } } satisfies TabsMeta).setMeta('addToHistory', false);
-  tr.setSelection(TextSelection.near(tr.doc.resolve(start + 1), 1));
+  tr.setSelection(selectionIn(tr.doc, start));
   editor.view.dispatch(tr);
   if (focus && editor.isEditable) editor.view.focus();
 }
 
 export const Tab = Node.create({
   name: 'tab',
-  content: 'block+',
+  // Words, or one canvas or workbook. Words first, so a tab made empty is filled with a line, never a board.
+  content: 'block+ | tabBoard',
   defining: true,
   isolating: true,
 
@@ -201,7 +210,13 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
   const spec = decorations.find((d) => 'tabsShowing' in (d.spec ?? {}))?.spec as { tabsShowing: number; tabsRename: number | null } | undefined;
   const showing = spec?.tabsShowing ?? 0;
   const titles: string[] = [];
-  node.forEach((child) => titles.push(String(child.attrs.title ?? 'Tab')));
+  const kinds: (BoardKind | null)[] = [];
+  const empty: boolean[] = [];
+  node.forEach((child) => {
+    titles.push(String(child.attrs.title ?? 'Tab'));
+    kinds.push(boardKindOf(child.firstChild));
+    empty.push(isEmptyTab(child));
+  });
   const editable = editor.isEditable;
 
   const [renaming, setRenaming] = useState<number | null>(null);
@@ -209,6 +224,7 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
   const renamingNow = useRef<number | null>(null);
   const [name, setName] = useState('');
   const [menuFor, setMenuFor] = useState<HTMLElement | null>(null);
+  const [addFor, setAddFor] = useState<HTMLElement | null>(null);
   const bar = useRef<HTMLDivElement>(null);
 
   const here = () => {
@@ -251,19 +267,37 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
     showTab(editor, pos, i);
   };
 
-  const add = () => {
+  /** A new tab at the end, of words or with a canvas or a workbook in it, its name ready to type. */
+  const add = (kind: BoardKind | null) => {
+    setAddFor(null);
     const pos = here();
     const tabs = pos == null ? null : editor.state.doc.nodeAt(pos);
     if (pos == null || !tabs) return;
     const { tab, paragraph } = editor.schema.nodes;
     const at = pos + tabs.nodeSize - 1;
-    const tr = editor.state.tr.insert(at, tab.create({ title: `Tab ${tabs.childCount + 1}` }, paragraph.create()));
+    const title = kind === 'canvas' ? 'Canvas' : kind === 'workbook' ? 'Workbook' : `Tab ${tabs.childCount + 1}`;
+    const tr = editor.state.tr.insert(at, tab.create({ title }, kind ? makeBoard(editor.schema, kind) : paragraph.create()));
     tr.setMeta(tabsKey, { show: { pos, index: tabs.childCount } } satisfies TabsMeta);
-    tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
+    tr.setSelection(selectionIn(tr.doc, at));
     editor.view.dispatch(tr);
-    setName(`Tab ${tabs.childCount + 1}`);
+    setName(title);
     renamingNow.current = tabs.childCount;
     setRenaming(tabs.childCount);
+  };
+
+  /** An empty tab made into words, a canvas or a workbook. An edit, so Undo puts it back. */
+  const turn = (i: number, kind: BoardKind | null) => {
+    setMenuFor(null);
+    const pos = here();
+    const tabs = pos == null ? null : editor.state.doc.nodeAt(pos);
+    if (pos == null || !tabs || i >= tabs.childCount || !isEmptyTab(tabs.child(i))) return;
+    const start = childStart(tabs, pos, i);
+    const content = kind ? makeBoard(editor.schema, kind) : editor.schema.nodes.paragraph.create();
+    const tr = editor.state.tr.replaceWith(start + 1, start + tabs.child(i).nodeSize - 1, content);
+    tr.setMeta(tabsKey, { show: { pos, index: i } } satisfies TabsMeta);
+    tr.setSelection(selectionIn(tr.doc, start));
+    editor.view.dispatch(tr);
+    editor.view.focus();
   };
 
   const move = (i: number, by: -1 | 1) => {
@@ -277,7 +311,7 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
     [children[i], children[j]] = [children[j], children[i]];
     const tr = editor.state.tr.replaceWith(pos + 1, pos + tabs.nodeSize - 1, children);
     tr.setMeta(tabsKey, { show: { pos, index: j } } satisfies TabsMeta);
-    tr.setSelection(TextSelection.near(tr.doc.resolve(childStart(tr.doc.nodeAt(pos)!, pos, j) + 1), 1));
+    tr.setSelection(selectionIn(tr.doc, childStart(tr.doc.nodeAt(pos)!, pos, j)));
     editor.view.dispatch(tr);
     editor.view.focus();
   };
@@ -296,7 +330,7 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
       tr.delete(start, start + tabs.child(i).nodeSize);
       const next = Math.max(0, i - 1);
       tr.setMeta(tabsKey, { show: { pos, index: next } } satisfies TabsMeta);
-      tr.setSelection(TextSelection.near(tr.doc.resolve(childStart(tr.doc.nodeAt(pos)!, pos, next) + 1), 1));
+      tr.setSelection(selectionIn(tr.doc, childStart(tr.doc.nodeAt(pos)!, pos, next)));
     }
     editor.view.dispatch(tr);
     editor.view.focus();
@@ -358,13 +392,24 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
               }}
               title={editable ? (i === showing ? 'Click for options · double-click to rename' : 'Double-click to rename') : undefined}
             >
+              {kinds[i] === 'canvas' && <Shapes className="tabs-kind" size={14} strokeWidth={2} aria-label="Canvas:" />}
+              {kinds[i] === 'workbook' && <Sheet className="tabs-kind" size={14} strokeWidth={2} aria-label="Workbook:" />}
               <span>{title}</span>
               {editable && i === showing && <ChevronDown className="tabs-more" size={13} strokeWidth={2.2} aria-hidden />}
             </button>
           ),
         )}
         {editable && (
-          <button type="button" className="tabs-add" aria-label="Add a tab" data-tip="Add a tab" onMouseDown={(e) => e.preventDefault()} onClick={add}>
+          <button
+            type="button"
+            className={`tabs-add${addFor ? ' is-open' : ''}`}
+            aria-label="Add a tab"
+            aria-haspopup="menu"
+            aria-expanded={Boolean(addFor)}
+            data-tip={addFor ? undefined : 'Add a tab'}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={(e) => setAddFor(addFor ? null : e.currentTarget)}
+          >
             <Plus size={15} strokeWidth={2.2} />
           </button>
         )}
@@ -373,12 +418,29 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
         <MenuItem icon={<Pencil size={15} />} onSelect={() => startRename(showing)}>
           Rename
         </MenuItem>
+        {empty[showing] && kinds[showing] !== 'canvas' && (
+          <MenuItem icon={<Shapes size={15} />} onSelect={() => turn(showing, 'canvas')}>
+            Turn into a canvas
+          </MenuItem>
+        )}
+        {empty[showing] && kinds[showing] !== 'workbook' && (
+          <MenuItem icon={<Sheet size={15} />} onSelect={() => turn(showing, 'workbook')}>
+            Turn into a workbook
+          </MenuItem>
+        )}
+        {empty[showing] && kinds[showing] && (
+          <MenuItem icon={<Type size={15} />} onSelect={() => turn(showing, null)}>
+            Turn into text
+          </MenuItem>
+        )}
+        <MenuSeparator />
         <MenuItem icon={<ArrowLeft size={15} />} disabled={showing === 0} onSelect={() => move(showing, -1)}>
           Move left
         </MenuItem>
         <MenuItem icon={<ArrowRight size={15} />} disabled={showing >= titles.length - 1} onSelect={() => move(showing, 1)}>
           Move right
         </MenuItem>
+        <MenuSeparator />
         <MenuItem icon={<Trash2 size={15} />} danger onSelect={() => remove(showing)}>
           {titles.length === 1 ? 'Delete tabs' : 'Delete tab'}
         </MenuItem>
@@ -387,6 +449,17 @@ function TabsView({ node, editor, getPos, decorations }: ReactNodeViewProps) {
             Delete all tabs
           </MenuItem>
         )}
+      </Popover>
+      <Popover anchor={addFor} open={Boolean(addFor)} onClose={() => setAddFor(null)} menu className="menu" label="Add a tab" placement="bottom-start">
+        <MenuItem icon={<Type size={15} />} onSelect={() => add(null)}>
+          Text
+        </MenuItem>
+        <MenuItem icon={<Shapes size={15} />} onSelect={() => add('canvas')}>
+          Canvas
+        </MenuItem>
+        <MenuItem icon={<Sheet size={15} />} onSelect={() => add('workbook')}>
+          Workbook
+        </MenuItem>
       </Popover>
       <NodeViewContent className="tabs-panels" />
     </NodeViewWrapper>

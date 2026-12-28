@@ -145,11 +145,11 @@ function writeJson(file, value) {
   renameSync(tmp, file);
 }
 
-// The companions the bubble can show, as drawn in floating/avatars.tsx; named here for the menus.
+// The companions the bubble can show, as drawn in floating/companions/; named here for the menus.
 const COMPANIONS = [
   ['cat', 'Mewby, the cat'],
-  ['sitting-cat', 'Whole cat'],
   ['ginger', 'Ginger kitten'],
+  ['orange', 'Orange'],
   ['rider', 'Rider'],
   ['dog', 'Dog'],
   ['princess', 'Princess'],
@@ -157,8 +157,7 @@ const COMPANIONS = [
   ['owl', 'Owl'],
   ['fox', 'Fox'],
   ['bunny', 'Bunny'],
-  ['panda', 'Panda'],
-  ['sitting-panda', 'Whole panda'],
+  ['sitting-panda', 'Panda'],
   ['penguin', 'Penguin'],
   ['frog', 'Frog'],
   ['dragon', 'Dragon'],
@@ -166,9 +165,17 @@ const COMPANIONS = [
   ['hamster', 'Hamster'],
   ['unicorn', 'Unicorn'],
   ['robot', 'Robot'],
+  ['guy', 'Guy'],
+  ['gal', 'Gal'],
+  ['swimmer', 'Swimmer'],
 ];
-// The companions with a life of their own in the bubble (lively in floating/avatars.tsx): only they stroll.
-const WALKERS = new Set(['sitting-panda']);
+// Ids that no longer have a companion of their own, and the one that took their place (canonicalCompanion in
+// floating/companions/index.ts): the whole cat became Mewby, and the whole panda the only panda.
+const COMPANION_ALIASES = { 'sitting-cat': 'cat', panda: 'sitting-panda' };
+const canonicalCompanion = (id) => COMPANION_ALIASES[id] ?? (COMPANIONS.some(([known]) => known === id) ? id : 'cat');
+// The companions with a life of their own in the bubble (lively in floating/companions/): every one of them now, each
+// walking its own way (on two feet, on four, hopping, waddling or slithering), so every one strolls.
+const WALKERS = new Set(COMPANIONS.map(([id]) => id));
 // What the menu's Actions ask of one, to try its life out (floating/Cat.tsx does them; floating/App.tsx the jump).
 const ACTIONS = [
   ['hop', 'Hop'],
@@ -189,7 +196,7 @@ let state = { anchor: null, card: null, canvasCard: null, workbookCard: null, la
 let cardMode = 'note';
 /** The card's sidebar, when open: the card grows by its width, and the size kept for the card never includes it. */
 let sidebar = 0;
-const MAX_SIDEBAR = 400;
+const MAX_SIDEBAR = 600; // the sidebar (220) and a docked chat (340) together
 let queue = [];
 let online = false;
 let open = false;
@@ -312,6 +319,7 @@ const layout = () => ({
   card: geometry.card,
   max: geometry.max,
   companion: state.companion,
+  companionName: companionName(),
   bubble,
   margin: margin(),
   stroll: state.stroll !== false,
@@ -515,11 +523,20 @@ function menuItems(held = null) {
     { label: reminderPulse.open ? `Reminders (${reminderPulse.open} overdue)` : 'Reminders', click: () => openBinderAt('/#/reminders') },
     {
       // A chat with the companion itself, in the card: it says how it feels and why, and talks about your habits.
-      label: 'Chat with Mewby',
+      label: `Chat with ${companionName()}`,
       click: () => {
         if (hidden) showBubble();
         if (!open) setOpen(true);
         send('float:mewby-chat', true);
+      },
+    },
+    {
+      // Opens the chat with its name ready to change (floating/MewbyChat.tsx).
+      label: `Rename ${companionName()}…`,
+      click: () => {
+        if (hidden) showBubble();
+        if (!open) setOpen(true);
+        send('float:name-companion', true);
       },
     },
     { type: 'separator' },
@@ -559,7 +576,7 @@ function menuItems(held = null) {
         })),
         { type: 'separator' },
         {
-          label: 'Whole Panda Strolls About',
+          label: 'Strolls About',
           type: 'checkbox',
           checked: state.stroll !== false,
           enabled: WALKERS.has(state.companion),
@@ -764,8 +781,8 @@ async function syncCompanion() {
       return;
     }
     const { ok, body } = await call('/api/settings');
-    const companion = body?.companion;
-    if (!ok || typeof companion !== 'string' || companion === asked) return;
+    const companion = typeof body?.companion === 'string' ? canonicalCompanion(body.companion) : null;
+    if (!ok || !companion || companion === asked) return;
     if (state.companion !== asked || state.companionDirty) return; // chosen here while asking
     if (!WALKERS.has(companion)) comeHome();
     state.companion = companion;
@@ -1148,6 +1165,89 @@ const makePage = (parentId) =>
     return { page: pageFor(res.body) };
   });
 
+/* ---------------- the card sidebar's row menu: rename, move, Trash ---------------- */
+
+const NODE_KINDS = new Set(['folder', 'page', 'canvas', 'workbook']);
+const nodeGone = (status) => (status === 404 ? { error: 'That’s no longer in the binder.', gone: true } : null);
+
+/** Renames a folder, page, canvas or workbook. */
+const renameNode = (id, title) =>
+  forPage(async () => {
+    if (typeof id !== 'string' || !PAGE_ID.test(id) || typeof title !== 'string') return { error: 'That can’t be renamed.' };
+    const res = await call(`/api/nodes/${id}`, { method: 'PATCH', body: JSON.stringify({ title: title.trim().slice(0, 200) }) });
+    if (nodeGone(res.status)) return nodeGone(res.status);
+    if (!res.ok) return { error: res.body?.error ?? `It couldn’t be renamed (${res.status}).` };
+    online = true;
+    void refreshStatus();
+    return { ok: true };
+  });
+
+/**
+ * Moves a folder, page, canvas or workbook, as the binder's sidebar does: `into` a folder or page (last in it; null is
+ * the top level), or just `before` or `after` another one, beside it. A folder holds anything, a page holds pages,
+ * canvases and workbooks, and a canvas or a workbook holds nothing.
+ */
+const moveNodeTo = (id, to) =>
+  forPage(async () => {
+    if (typeof id !== 'string' || !PAGE_ID.test(id) || !to || typeof to !== 'object') return { error: 'That can’t be moved.' };
+    const res = await call('/api/tree');
+    if (!res.ok || !Array.isArray(res.body)) return { error: `The binder couldn’t be read (${res.status}).` };
+    const tree = res.body.filter((n) => n && typeof n.id === 'string' && NODE_KINDS.has(n.kind));
+    const node = tree.find((n) => n.id === id);
+    if (!node) return { error: 'That’s no longer in the binder.', gone: true };
+    const kids = (parentId) => tree.filter((n) => (n.parentId ?? null) === parentId && n.id !== id).sort((a, b) => a.position - b.position);
+    const holds = (parent) => !parent || parent.kind === 'folder' || (parent.kind === 'page' && node.kind !== 'folder');
+    let parentId;
+    let position;
+    if ('into' in to) {
+      parentId = to.into === null ? null : typeof to.into === 'string' && PAGE_ID.test(to.into) ? to.into : undefined;
+      if (parentId === undefined) return { error: 'That can’t be moved there.' };
+      const parent = parentId ? tree.find((n) => n.id === parentId) : null;
+      if (parentId && !parent) return { error: 'Where it was going is no longer in the binder.' };
+      if (!holds(parent)) return { error: parent.kind === 'page' ? 'A page can’t hold a folder.' : `A ${parent.kind} can’t hold anything.` };
+      position = Math.max(0, ...kids(parentId).map((n) => n.position)) + 1;
+    } else {
+      const besideId = 'before' in to ? to.before : to.after;
+      const beside = typeof besideId === 'string' ? tree.find((n) => n.id === besideId) : null;
+      if (!beside || beside.id === id) return { error: 'That can’t be moved there.' };
+      parentId = beside.parentId ?? null;
+      const parent = parentId ? tree.find((n) => n.id === parentId) : null;
+      if (!holds(parent)) return { error: 'A page can’t hold a folder.' };
+      const siblings = kids(parentId);
+      const i = siblings.findIndex((n) => n.id === beside.id);
+      const neighbour = 'before' in to ? siblings[i - 1] : siblings[i + 1];
+      position = neighbour ? (neighbour.position + beside.position) / 2 : beside.position + ('before' in to ? -1 : 1);
+    }
+    if (parentId === id) return { error: 'Nothing can be moved inside itself.' };
+    const moved = await call(`/api/nodes/${id}/move`, { method: 'POST', body: JSON.stringify({ parentId, position }) });
+    if (!moved.ok) return { error: moved.body?.error ?? `It couldn’t be moved (${moved.status}).` };
+    online = true;
+    void refreshStatus();
+    return { ok: true };
+  });
+
+/** Moves a folder, page, canvas or workbook to the binder's Trash, with everything in it; `ids` is all that went. */
+const trashNodeById = (id) =>
+  forPage(async () => {
+    if (typeof id !== 'string' || !PAGE_ID.test(id)) return { error: 'That can’t be moved to Trash.' };
+    const res = await call(`/api/nodes/${id}`, { method: 'DELETE' });
+    if (!res.ok) return { error: res.body?.error ?? `It couldn’t be moved to Trash (${res.status}).` };
+    online = true;
+    void refreshStatus();
+    return { ids: Array.isArray(res.body?.trashed) ? res.body.trashed.filter((x) => typeof x === 'string') : [id] };
+  });
+
+/** Brings one back out of Trash (Undo). */
+const restoreNodeById = (id) =>
+  forPage(async () => {
+    if (typeof id !== 'string' || !PAGE_ID.test(id)) return { error: 'That can’t be brought back.' };
+    const res = await call(`/api/nodes/${id}/restore`, { method: 'POST' });
+    if (!res.ok) return { error: res.body?.error ?? `It couldn’t be brought back (${res.status}).` };
+    online = true;
+    void refreshStatus();
+    return { ok: true };
+  });
+
 let statusTimer = null;
 /** The tab's list shows recent pages: refresh it a little after the open page is saved. */
 function refreshStatusSoon() {
@@ -1186,6 +1286,122 @@ const pageVersion = (id) =>
     if (!res.ok) return { error: res.body?.error ?? `The page could not be checked (${res.status}).` };
     return { version: String(res.body.version ?? ''), title: String(res.body.title ?? '') };
   });
+
+/* ---------------- the companion's name ---------------- */
+
+// The names given to companions (src/lib/companionNames.ts keeps the same rules for the binder): the server's `names`
+// setting, JSON from a companion's id to its name. A companion without one is Mewby, or goes by its own (OWN_NAMES).
+// The bubble keeps them in state.json too (state.names), so the menu and the chat know them with the binder closed,
+// and keeps a name given here in state.namesPending ({ id: name, or null to take it away }) until the binder has it.
+// Sending only those, laid over the binder's latest, means a name given in the binder meanwhile isn't lost.
+const DEFAULT_COMPANION_NAME = 'Mewby';
+// The companions with a name of their own, gone by until they're given another: the Avatar's ownName in
+// floating/companions (this process can't import those). Called Mewby, one of these keeps that as its name.
+const OWN_NAMES = { orange: 'Orange' };
+const NAME_MAX = 24;
+const COMPANION_ID = /^[a-z][a-z-]{0,23}$/;
+
+/** What a companion goes by until it's given a name: its own, or Mewby. */
+const defaultName = (id) => OWN_NAMES[canonicalCompanion(id)] ?? DEFAULT_COMPANION_NAME;
+
+/** A name as typed, tidied: one line, no markup characters, at most 24 characters. Null when nothing is left. */
+function cleanName(text) {
+  if (typeof text !== 'string') return null;
+  const name = text
+    .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Counted in characters (code points), as the server counts them, so an emoji is never cut in half.
+  return Array.from(name).slice(0, NAME_MAX).join('').trim() || null;
+}
+
+/** The setting as stored, read: anything that isn't a name for an id is left out, and so is a companion's default. */
+function readNames(value) {
+  let parsed = value;
+  if (typeof value === 'string') {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return {};
+    }
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+  const names = {};
+  for (const [id, name] of Object.entries(parsed)) {
+    const clean = cleanName(name);
+    if (COMPANION_ID.test(id) && clean && clean !== defaultName(id)) names[id] = clean;
+  }
+  return names;
+}
+
+/** What the companion in the bubble (or another) is called. */
+const companionName = (id = state.companion) => readNames(state.names)[canonicalCompanion(id)] ?? defaultName(id);
+
+/** The names with the pending ones laid over them. */
+function withPending(names, pending) {
+  const next = { ...names };
+  for (const [id, name] of Object.entries(pending ?? {})) {
+    if (!COMPANION_ID.test(id)) continue;
+    const clean = cleanName(name);
+    if (clean && clean !== defaultName(id)) next[id] = clean;
+    else delete next[id];
+  }
+  return next;
+}
+
+/** Everything that shows the name: the card (the chat's header, the bubble's label) and the menus. */
+function nameChanged() {
+  send('float:layout', layout());
+  updateTray();
+}
+
+/** Names the companion in the bubble, or with an empty name gives it back its default. Returns what it's called. */
+function nameCompanion(name) {
+  const id = canonicalCompanion(state.companion);
+  const clean = cleanName(name);
+  const given = clean && clean !== defaultName(id) ? clean : null;
+  if ((readNames(state.names)[id] ?? null) === given) return companionName();
+  state.namesPending = { ...(state.namesPending ?? {}), [id]: given };
+  state.names = withPending(readNames(state.names), { [id]: given });
+  saveState();
+  nameChanged();
+  void syncNames();
+  return companionName();
+}
+
+let syncingNames = false;
+/** Keeps the names in step with the binder's: names given here go to it, and its names come here. */
+async function syncNames() {
+  if (syncingNames) return;
+  syncingNames = true;
+  try {
+    const { ok, body } = await call('/api/settings');
+    if (!ok) return;
+    const pending = { ...(state.namesPending ?? {}) };
+    const sending = Object.keys(pending).length > 0;
+    const theirs = readNames(body?.names ?? {});
+    let names = theirs;
+    if (sending) {
+      names = withPending(theirs, pending);
+      const saved = await call('/api/settings', { method: 'PUT', body: JSON.stringify({ names: JSON.stringify(names) }) });
+      if (!saved.ok) return;
+      // Named again while sending: that one goes next time.
+      for (const [id, name] of Object.entries(pending)) if (state.namesPending?.[id] === name) delete state.namesPending[id];
+      names = withPending(names, state.namesPending);
+    }
+    if (JSON.stringify(names) === JSON.stringify(readNames(state.names))) {
+      if (sending) saveState();
+      return;
+    }
+    state.names = names;
+    saveState();
+    nameChanged();
+  } catch {
+    /* the binder isn't running: try again next time */
+  } finally {
+    syncingNames = false;
+  }
+}
 
 /* ---------------- a canvas open in the quick note ---------------- */
 
@@ -1494,6 +1710,11 @@ ipcMain.handle('float:save', async (event, note) => {
   } catch (err) {
     if (err instanceof Offline) {
       online = false;
+      // The card's note waits in its tab and tries again itself (see floating/App.tsx): nothing to keep here.
+      if (note?.noQueue === true) {
+        send('float:status', statusPayload());
+        return { status: 'offline' };
+      }
       queue.push(item);
       saveQueue();
       scheduleFlush();
@@ -1513,6 +1734,11 @@ ipcMain.handle('float:page-open', (event, id) => (fromWindow(event) ? openPage(i
 ipcMain.handle('float:page-save', (event, id, patch) => (fromWindow(event) ? savePage(id, patch) : { error: 'Not allowed.' }));
 ipcMain.handle('float:page-version', (event, id) => (fromWindow(event) ? pageVersion(id) : { error: 'Not allowed.' }));
 ipcMain.handle('float:page-new', (event, parentId) => (fromWindow(event) ? makePage(parentId) : { error: 'Not allowed.' }));
+ipcMain.handle('float:node-rename', (event, id, title) => (fromWindow(event) ? renameNode(id, title) : { error: 'Not allowed.' }));
+ipcMain.handle('float:node-move', (event, id, to) => (fromWindow(event) ? moveNodeTo(id, to) : { error: 'Not allowed.' }));
+ipcMain.handle('float:node-trash', (event, id) => (fromWindow(event) ? trashNodeById(id) : { error: 'Not allowed.' }));
+ipcMain.handle('float:node-restore', (event, id) => (fromWindow(event) ? restoreNodeById(id) : { error: 'Not allowed.' }));
+ipcMain.handle('float:companion-name', (event, name) => (fromWindow(event) ? { name: nameCompanion(name) } : { error: 'Not allowed.' }));
 ipcMain.handle('float:canvas-open', (event, id) => (fromWindow(event) ? openCanvas(id) : { error: 'Not allowed.' }));
 ipcMain.handle('float:canvas-save', (event, id, patch) => (fromWindow(event) ? saveCanvas(id, patch) : { error: 'Not allowed.' }));
 ipcMain.handle('float:canvas-new', (event, folderId, title) => (fromWindow(event) ? newCanvas(folderId, title) : { error: 'Not allowed.' }));
@@ -2106,6 +2332,7 @@ ipcMain.handle('float:mewby-facts', async (event) => {
   const facts = {
     now,
     companion: COMPANIONS.find(([id]) => id === state.companion)?.[1] ?? 'Mewby',
+    name: companionName(),
     napping,
     nudge: habitNudge ? { title: habitNudge.title, at: habitNudge.at, cross: Boolean(habitNudge.cross) } : null,
     sulk: sulkUntil > now ? { until: sulkUntil, title: sulkAbout?.title ?? null, at: sulkAbout?.at ?? null } : null,
@@ -2230,6 +2457,7 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin') app.dock?.hide();
 
   state = { ...state, ...readJson(files.state(), {}) };
+  state.companion = canonicalCompanion(state.companion);
   // Kept by an earlier version: folders only, and the last folder used.
   if (!Array.isArray(state.targets)) {
     state.targets = Array.isArray(state.folders) ? state.folders.map((f) => ({ kind: 'folder', icon: null, path: '', updatedAt: 0, ...f })) : [];
@@ -2285,6 +2513,11 @@ app.whenReady().then(() => {
   }, 20000);
   // A companion chosen in the binder reaches the bubble within a few seconds, open or not.
   setInterval(syncCompanion, 8000);
+  // And so does a name given there (and one given here goes there).
+  state.names = readNames(state.names);
+  state.namesPending ??= {};
+  void syncNames();
+  setInterval(syncNames, 8000);
   // If the server it was using goes away (say `npm start` was stopped), the app takes over within seconds.
   if (EMBED) {
     setInterval(async () => {

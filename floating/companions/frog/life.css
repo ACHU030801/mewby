@@ -1,0 +1,466 @@
+/* Frog's own looks and life (floating/companions/frog/art.tsx draws it; the life every companion shares is in
+   ../life.css, its hops in ../gaits/hop.css, and the rules for drawing to it in ../README.md). */
+.av-frog {
+  --life-torso-origin: 32px 60.8px;
+  /* How far it rises onto its hind legs to dance (side on, out strolling, the front view goes). */
+  --life-stand: 8.5px;
+  --life-step-left: 25.4px 47.4px;
+  --life-step-right: 38.6px 47.4px;
+  --life-arm-left: 23.7px 38.4px;
+  --life-arm-right: 40.3px 38.4px;
+  --life-head-origin: 32px 33px;
+  --life-doze-head: rotate(6deg) translateY(1px);
+  --life-nap-head: translate(-8px, 18px) rotate(-6deg) scale(0.84);
+  --life-nap-zzz: translate(0, 0);
+  --life-nap-shadow: scale(1.55, 1);
+  --life-bubble-origin: 35.2px 21.8px;
+  --life-dream-origin: 55.6px 59.2px;
+  --life-stomp-origin: 15.4px 59.4px;
+  --life-tuck-origin: 32px 57px;
+  --life-dance-notes: translate(-1px, 6px);
+  /* Its hops, side on (../gaits/hop.css): a long leap, its hind legs unfolding straight out behind (its own keyframes
+     for the legs, below). */
+  --hop-pivot-y: 56px;
+  --hop-height: 11px;
+  --hop-pitch: 8deg;
+  --hop-stretch: 1.04;
+  --hop-squash: 0.88;
+  --hop-tuck: 38deg;
+  --hop-paw-reach: 36deg;
+  --hop-hip: 19px 51.4px;
+  /* The knee: its shin and foot unfold there (av-leg-back-low), and the foot again at the heel (fr-foot). */
+  --hop-heel: 28.6px 54.4px;
+  --hop-shoulder: 39.6px 47.6px;
+  --hop-neck: 40px 44px;
+  --hop-shadow: 1.25;
+  --hop-doze-head: rotate(7deg) translateY(1.2px);
+}
+.av-frog .fr-foot {
+  transform-origin: 19.4px 59px;
+}
+
+/* ---------- its eyes glow, except while they are closed (happy, humming, asleep, yawning) ---------- */
+.av-frog .av-calm {
+  transition: opacity 160ms;
+}
+.av-frog.is-happy .av-calm,
+.cat.is-lively.av-frog:is(.is-smile, .is-dance, .is-hum, .is-asleep, .is-waking) .av-calm {
+  opacity: 0;
+}
+.av-frog .av-calm circle {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+  transition: transform 90ms ease-out;
+}
+.av-frog.is-sleepy .av-calm circle {
+  transform: scaleY(0.45);
+  transition-duration: 600ms;
+}
+.av-frog.is-blink .av-calm circle {
+  transform: scaleY(0.15);
+}
+
+/* ---------- its throat: a gulp now and then, puffed round with each note it hums, big and pink when cross ---------- */
+.av-frog .av-throat {
+  transform-origin: 50% 12%;
+  transition: transform 260ms var(--ease-out);
+}
+.av-frog .fr-throat-pink {
+  transition: opacity 260ms;
+}
+.cat.is-lively.av-frog.is-angry .av-throat {
+  transform: scale(1.8, 3.3);
+}
+.cat.is-lively.av-frog.is-angry .fr-throat-pink {
+  opacity: 1;
+}
+/* The chin only blushes a little, so the round sac below it stays the thing you see. */
+.cat.is-lively.av-frog.is-angry path.fr-throat-pink {
+  opacity: 0.5;
+}
+/* Its tongue flicks out from the corner of its mouth (front) or the tip of its snout (side). */
+.av-frog .fr-tongue {
+  transform-box: view-box;
+}
+.av-frog .fr-tongue-front {
+  transform-origin: 27.4px 29.8px;
+}
+.av-frog .fr-tongue-side {
+  transform-origin: 54.6px 40.6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .av-frog.is-twitch-left .fr-tongue {
+    animation: fr-flick 250ms ease-out;
+  }
+  .av-frog.is-twitch-right .av-throat {
+    animation: fr-gulp 260ms ease-in-out;
+  }
+  .av-frog.is-happy .av-throat {
+    animation: fr-puff 760ms ease-in-out;
+  }
+  /* Humming: the throat swells round as each note comes, in time with the notes (one every 0.7 s). */
+  .cat.is-lively.av-frog.is-hum .av-throat {
+    animation: fr-throat-hum 700ms ease-in-out -100ms 4 both;
+  }
+  /* Cross: the puffed throat swells further with each huff (in time with life-huff). */
+  .cat.is-lively.av-frog.is-angry .av-throat {
+    animation: fr-throat-huff 3.2s ease-in-out infinite;
+  }
+  /* Its short arms come up beside its wide head: to wave, to cheer, to stretch (both, on waking) and to dance (both
+     up, bouncing on the beat). */
+  .cat.is-lively.av-frog.is-wave .av-arm-left {
+    animation-name: fr-wave;
+  }
+  .cat.is-lively.av-frog.is-happy .av-arm-left {
+    animation-name: fr-cheer;
+  }
+  .cat.is-lively.av-frog.is-waking .av-arm-left {
+    animation-name: fr-stretch;
+  }
+  .cat.is-lively.av-frog.is-waking .av-arm-right {
+    animation: fr-stretch-right 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-frog.is-dance .av-arm-left {
+    animation-name: fr-dance-left;
+  }
+  .cat.is-lively.av-frog.is-dance .av-arm-right {
+    animation-name: fr-dance-right;
+  }
+  /* The dance is a bouncy hop on the spot: off the ground between the beats, the shadow shrinking, then the twirl. */
+  .cat.is-lively.av-frog.is-dance .av-body {
+    animation-name: fr-dance-body;
+  }
+  .cat.is-lively.av-frog.is-dance .av-shadow {
+    animation: fr-dance-shadow 3.2s ease-in-out both;
+  }
+  /* Cross: its left foot lifts flat and slaps down. */
+  .cat.is-lively.av-frog.is-angry .av-stomp {
+    animation-name: fr-stomp;
+  }
+  /* Its hops: the hind legs in three parts (thigh, shin, foot), so they unfold straight out behind in the leap and
+     fold back under it to land; the foot swivels to trail behind (its own keyframes in place of hop-back and
+     hop-back-low, on the shared clock). */
+  .cat.is-lively.gait-hop.av-frog.is-walking .av-leg-back {
+    animation-name: fr-hop-thigh;
+  }
+  .cat.is-lively.gait-hop.av-frog.is-walking .av-leg-back-low {
+    animation-name: fr-hop-shin;
+  }
+  .cat.is-lively.gait-hop.av-frog.is-walking .fr-foot {
+    animation: fr-hop-foot 600ms linear infinite;
+  }
+  .cat.is-lively.gait-hop.av-frog.is-walking.is-hurry .fr-foot {
+    animation-duration: 340ms;
+  }
+}
+@keyframes fr-flick {
+  0% {
+    opacity: 1;
+    transform: scale(0.15);
+  }
+  30%,
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  96% {
+    opacity: 1;
+    transform: scale(0.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+@keyframes fr-gulp {
+  45% {
+    transform: scale(1.4, 2.5);
+  }
+}
+@keyframes fr-puff {
+  30%,
+  60% {
+    transform: scale(1.6, 3);
+  }
+}
+@keyframes fr-throat-hum {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  24% {
+    transform: scale(1.75, 3.5);
+  }
+  52% {
+    transform: scale(1.66, 3.2);
+  }
+}
+@keyframes fr-throat-huff {
+  0%,
+  34%,
+  70%,
+  100% {
+    transform: scale(1.8, 3.3);
+  }
+  56% {
+    transform: scale(1.95, 3.8);
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes fr-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(136deg);
+  }
+  28%,
+  52% {
+    transform: rotate(116deg);
+  }
+  40%,
+  64% {
+    transform: rotate(138deg);
+  }
+  80% {
+    transform: rotate(128deg);
+  }
+}
+@keyframes fr-cheer {
+  30%,
+  72% {
+    transform: rotate(132deg);
+  }
+}
+@keyframes fr-stretch {
+  35%,
+  65% {
+    transform: rotate(138deg);
+  }
+}
+@keyframes fr-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-138deg);
+  }
+}
+@keyframes fr-dance-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(124deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(140deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(120deg);
+  }
+  82%,
+  92% {
+    transform: rotate(146deg);
+  }
+}
+@keyframes fr-dance-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-124deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(-120deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(-140deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-146deg);
+  }
+}
+/* Down on each beat, up off the ground between; then the twirl (as life-twirl), up on its toes. */
+@keyframes fr-dance-body {
+  0%,
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: translateY(-3.6px);
+    animation-timing-function: ease-in;
+  }
+  76%,
+  92%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-1.5px) scaleX(0.08);
+  }
+  84% {
+    transform: translateY(-2.5px) scaleX(-1);
+  }
+  88% {
+    transform: translateY(-1.5px) scaleX(0.08);
+  }
+}
+@keyframes fr-dance-shadow {
+  0%,
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75%,
+  100% {
+    transform: none;
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+}
+@keyframes fr-stomp {
+  0%,
+  11%,
+  22%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: translateY(-3px) rotate(9deg);
+  }
+}
+/* The hind legs, about the hip (thigh), the knee (shin) and the heel (foot): pushing off, the knee down and the heel
+   up (10%); stretched straight out behind as it leaves the ground, the toes last (17%), and trailing through the leap
+   (24-31%), the feet swivelled to trail; folding quickly under it as the front feet land (38-44%), the feet swivelling
+   forward again; down, gathered (52%). */
+@keyframes fr-hop-thigh {
+  0%,
+  52%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: rotate(44.6deg);
+    animation-timing-function: linear;
+  }
+  17% {
+    transform: rotate(128.6deg);
+  }
+  24% {
+    transform: rotate(136.6deg);
+    animation-timing-function: ease-in-out;
+  }
+  31% {
+    transform: rotate(122.6deg);
+    animation-timing-function: ease-in;
+  }
+  38% {
+    transform: rotate(30.6deg);
+    animation-timing-function: ease-out;
+  }
+  44% {
+    transform: rotate(4.6deg);
+  }
+}
+@keyframes fr-hop-shin {
+  0%,
+  52%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: rotate(-8deg);
+    animation-timing-function: linear;
+  }
+  17% {
+    transform: rotate(-132deg);
+  }
+  24% {
+    transform: rotate(-128deg);
+    animation-timing-function: ease-in-out;
+  }
+  31% {
+    transform: rotate(-104deg);
+    animation-timing-function: ease-in;
+  }
+  38% {
+    transform: rotate(-2deg);
+    animation-timing-function: ease-out;
+  }
+  44% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes fr-hop-foot {
+  0%,
+  52%,
+  100% {
+    transform: rotate(0deg) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: rotate(-23.3deg) scale(1, 1);
+    animation-timing-function: linear;
+  }
+  17% {
+    transform: rotate(-7.9deg) scale(-1, 1);
+  }
+  24% {
+    transform: rotate(-4deg) scale(-1, 1);
+    animation-timing-function: ease-in-out;
+  }
+  31% {
+    transform: rotate(2deg) scale(-1, 1);
+    animation-timing-function: ease-in;
+  }
+  38% {
+    transform: rotate(-9deg) scale(0.25, 1);
+    animation-timing-function: ease-out;
+  }
+  44% {
+    transform: rotate(-3.3deg) scale(1, 1);
+  }
+}

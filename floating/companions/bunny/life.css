@@ -1,0 +1,403 @@
+/* Bunny's own looks and life (floating/companions/bunny/art.tsx draws it; the life every companion shares is in
+   ../life.css, its hops in ../gaits/hop.css, and the rules for drawing to it in ../README.md). */
+.av-bunny {
+  /* Its ears stand straighter as they perk, and splay as they droop. */
+  --ear-l: 1;
+  --ear-r: -1;
+  --life-torso-origin: 32px 61px;
+  /* How far it rises onto its hind feet to dance (side on, out strolling, the front view goes). */
+  --life-stand: 8.5px;
+  --life-step-left: 25.6px 48px;
+  --life-step-right: 38.4px 48px;
+  --life-arm-left: 22.6px 39.4px;
+  --life-arm-right: 41.4px 39.4px;
+  --life-head-origin: 32px 37px;
+  --life-doze-head: rotate(7deg) translateY(1.2px);
+  --life-nap-head: translate(-9px, 17px) rotate(-10deg) scale(0.9);
+  --life-nap-zzz: translate(0, 0);
+  --life-nap-shadow: scale(1.55, 1);
+  --life-bubble-origin: 33.4px 30.4px;
+  --life-dream-origin: 50px 57.4px;
+  --life-stomp-origin: 22px 61px;
+  --life-tuck-origin: 32px 54px;
+  --life-dance-notes: translate(-1px, 6px);
+  /* Its hops, side on (../gaits/hop.css). */
+  --hop-pivot-y: 58px;
+  --hop-hip: 24px 50.4px;
+  --hop-heel: 16.8px 59px;
+  --hop-shoulder: 40.6px 47.6px;
+  --hop-neck: 40px 41px;
+  --hop-ear: 40.4px 27px;
+  --hop-tail: 16px 48px;
+}
+
+/* ---------- its nose: a sniff now and then, a wiggle when an ear flicks or a note is filed ---------- */
+.av-bunny .av-nose {
+  transform-origin: 50% 50%;
+}
+.av-bunny:is(.is-twitch-left, .is-twitch-right, .is-happy) .av-nose {
+  animation: av-nose 480ms ease-in-out;
+}
+@keyframes av-nose {
+  20%,
+  60% {
+    transform: translateY(-0.7px) scale(1.08);
+  }
+  40%,
+  80% {
+    transform: none;
+  }
+}
+
+/* ---------- its eyes glow, except while they are closed (happy, humming, asleep, yawning) ---------- */
+.av-bunny .av-calm {
+  transition: opacity 160ms;
+}
+.av-bunny.is-happy .av-calm,
+.cat.is-lively.av-bunny:is(.is-smile, .is-dance, .is-hum, .is-asleep, .is-waking) .av-calm {
+  opacity: 0;
+}
+/* The glow blinks and drowses with the eyes. */
+.av-bunny .av-calm ellipse {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+  transition: transform 90ms ease-out;
+}
+.av-bunny.is-sleepy .av-calm ellipse {
+  transform: scaleY(0.45);
+  transition-duration: 600ms;
+}
+.av-bunny.is-blink .av-calm ellipse {
+  transform: scaleY(0.15);
+}
+
+/* ---------- its ears ---------- */
+/* A flick: out and back with a little bounce. */
+.av.av-bunny.is-twitch-left .av-ear-left {
+  animation: bn-flick-left 380ms var(--ease-out);
+}
+.av.av-bunny.is-twitch-right .av-ear-right {
+  animation: bn-flick-right 380ms var(--ease-out);
+}
+@keyframes bn-flick-left {
+  25%,
+  42% {
+    transform: rotate(-18deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes bn-flick-right {
+  25%,
+  42% {
+    transform: rotate(18deg);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
+/* Sleepy, the ears droop a little. */
+.cat.av-bunny.is-sleepy {
+  --perk: -0.5;
+}
+/* Curious: the ear on the low side of its tilted head flops out. */
+.cat.is-lively.av-bunny.is-tilt .av-ear-left {
+  transform: rotate(calc(5.6deg + min(0, var(--life-tilt, -1)) * 28deg));
+}
+.cat.is-lively.av-bunny.is-tilt .av-ear-right {
+  transform: rotate(calc(-5.6deg + max(0, var(--life-tilt, -1)) * 28deg));
+}
+/* Cross: its ears laid back flat (shorter, as seen from the front, and splayed). */
+.cat.is-lively.av-bunny.is-angry .av-ear-left {
+  transform: rotate(-22deg) scaleY(0.74);
+}
+.cat.is-lively.av-bunny.is-angry .av-ear-right {
+  transform: rotate(22deg) scaleY(0.74);
+}
+.cat.is-lively.av-bunny.is-angry .av-side-ear {
+  transform: rotate(-38deg) scaleY(0.86);
+}
+/* Napping: its ears lie back along its body. */
+.cat.is-lively.av-bunny.is-asleep:not(.is-standing) .av-ear-left {
+  transform: translate(7px, 3.4px) rotate(97deg);
+  transition-duration: 900ms;
+}
+.cat.is-lively.av-bunny.is-asleep:not(.is-standing) .av-ear-right {
+  transform: rotate(72deg);
+  transition-duration: 900ms;
+}
+/* Yawning awake, ears up. */
+.cat.is-lively.av-bunny.is-waking {
+  --perk: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A sniff every few seconds while it is awake and about. */
+  .cat.is-lively.av-bunny:not(.is-asleep, .is-angry, .is-happy, .is-twitch-left, .is-twitch-right) .av-nose {
+    animation: bn-sniff 5.2s ease-in-out infinite;
+  }
+  /* Its short arms reach higher than the panda's to bring a paw up beside its head: to wave, to cheer, to stretch
+     (both paws, on waking) and to dance (both paws up, one then the other). */
+  .cat.is-lively.av-bunny.is-wave .av-arm-left {
+    animation-name: bn-wave;
+  }
+  .cat.is-lively.av-bunny.is-happy .av-arm-left {
+    animation-name: bn-cheer;
+  }
+  .cat.is-lively.av-bunny.is-waking .av-arm-left {
+    animation-name: bn-stretch;
+  }
+  .cat.is-lively.av-bunny.is-waking .av-arm-right {
+    animation: bn-stretch-right 1100ms var(--ease-out);
+  }
+  .cat.is-lively.av-bunny.is-dance .av-arm-left {
+    animation-name: bn-dance-left;
+  }
+  .cat.is-lively.av-bunny.is-dance .av-arm-right {
+    animation-name: bn-dance-right;
+  }
+  /* Ears bounce with a hop and a jump, and to the dance's beat. */
+  .cat.is-lively.av-bunny:is(.is-hop, .is-happy):not(.is-standing) .av-ear-left {
+    animation: bn-ear-hop-left 620ms var(--ease-out);
+  }
+  .cat.is-lively.av-bunny:is(.is-hop, .is-happy):not(.is-standing) .av-ear-right {
+    animation: bn-ear-hop-right 620ms var(--ease-out);
+  }
+  .cat.is-lively.av-bunny.is-dance .av-ear-left {
+    animation: bn-ear-dance-left 3.2s ease-in-out both;
+  }
+  .cat.is-lively.av-bunny.is-dance .av-ear-right {
+    animation: bn-ear-dance-right 3.2s ease-in-out both;
+  }
+  /* Its cotton tail wiggles with a hop or a jump. */
+  .cat.is-lively.av-bunny:is(.is-hop, .is-happy) .av-tail {
+    transform-origin: 30% 60%;
+    animation: bn-tail 560ms ease-in-out;
+  }
+  /* Cross: a huff from its nose with each breath out (in time with life-huff). */
+  .cat.is-lively.av-bunny.is-angry .bn-huff {
+    opacity: 1;
+  }
+  .cat.is-lively.av-bunny.is-angry .bn-huff path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bn-huff-left 3.2s ease-out infinite;
+  }
+  .cat.is-lively.av-bunny.is-angry .bn-huff path:nth-child(2) {
+    animation-name: bn-huff-right;
+  }
+}
+@keyframes bn-sniff {
+  0%,
+  10%,
+  100% {
+    transform: none;
+  }
+  3%,
+  7% {
+    transform: translateY(-0.5px) scale(1.07, 0.94);
+  }
+  5% {
+    transform: scale(0.96, 1.04);
+  }
+}
+@keyframes bn-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(160deg);
+  }
+  28%,
+  52% {
+    transform: rotate(141deg);
+  }
+  40%,
+  64% {
+    transform: rotate(162deg);
+  }
+  80% {
+    transform: rotate(152deg);
+  }
+}
+@keyframes bn-cheer {
+  30%,
+  72% {
+    transform: rotate(160deg);
+  }
+}
+@keyframes bn-stretch {
+  35%,
+  65% {
+    transform: rotate(168deg);
+  }
+}
+@keyframes bn-stretch-right {
+  35%,
+  65% {
+    transform: rotate(-168deg);
+  }
+}
+@keyframes bn-dance-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(150deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(166deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(142deg);
+  }
+  82%,
+  92% {
+    transform: rotate(172deg);
+  }
+}
+@keyframes bn-dance-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-150deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(-142deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(-166deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-172deg);
+  }
+}
+@keyframes bn-tail {
+  25%,
+  65% {
+    transform: rotate(14deg) scale(1.06);
+  }
+  45%,
+  85% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes bn-ear-hop-left {
+  30% {
+    transform: rotate(5deg);
+  }
+  66% {
+    transform: rotate(-15deg);
+  }
+  86% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes bn-ear-hop-right {
+  30% {
+    transform: rotate(-5deg);
+  }
+  66% {
+    transform: rotate(15deg);
+  }
+  86% {
+    transform: rotate(-4deg);
+  }
+}
+/* Leaning one way on the beat, the ears swing the other. */
+@keyframes bn-ear-dance-left {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(12deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-10deg);
+  }
+  82%,
+  92% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes bn-ear-dance-right {
+  0%,
+  100% {
+    transform: none;
+  }
+  12.5%,
+  37.5%,
+  62.5% {
+    transform: rotate(10deg);
+  }
+  25%,
+  50%,
+  75% {
+    transform: rotate(-12deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes bn-huff-left {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate(-2.2px, 1.2px) scale(1.3);
+  }
+}
+@keyframes bn-huff-right {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate(2.2px, 1.2px) scale(1.3);
+  }
+}

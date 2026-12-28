@@ -1,0 +1,299 @@
+/* The hamster's own looks and life (floating/companions/hamster/art.tsx draws it; the life every companion shares is
+   in ../life.css, its walk on four legs in ../gaits/quadruped.css, and the rules for drawing to it in ../README.md). */
+.av-hamster {
+  --life-torso-origin: 32px 60px;
+  --life-stand: 5px; /* how far the front view rises onto its short hind legs to dance */
+  --life-step-left: 24.4px 51px;
+  --life-step-right: 39.6px 51px;
+  --life-arm-left: 21.4px 40px;
+  --life-arm-right: 42.6px 40px;
+  --life-head-origin: 32px 36px;
+  --life-doze-head: rotate(6deg) translateY(1px);
+  --life-nap-head: translate(-8px, 19px) rotate(-12deg) scale(0.72);
+  --life-nap-zzz: translate(-12px, 22px);
+  --life-nap-shadow: scale(1.45, 1);
+  --life-bubble-origin: 33.4px 27.4px;
+  --life-dream-origin: 51px 60px;
+  --life-stomp-origin: 21px 54px;
+  --life-tuck-origin: 32px 54px;
+  --life-dance-notes: translate(-1px, 6px);
+  /* On four short legs (../gaits/quadruped.css): a scurry, quick short steps. */
+  --quad-swing: 22deg;
+  --quad-swing-back: 20deg;
+  --quad-lift: 1.4px;
+  --quad-bob: 0.8px;
+  --quad-nod: 1.6deg;
+  --quad-tail-sway: 14deg;
+  --quad-front-origin: 50% 6%;
+  --quad-back-origin: 50% 30%;
+  --quad-head-origin: 30% 88%;
+  --quad-tail-origin: 100% 60%;
+  --quad-doze-head: rotate(7deg) translateY(1px);
+  --quad-shadow: scale(1.12, 1);
+}
+
+/* ---------- its cheek pouches: they puff out from the face ---------- */
+.av-hamster .av-cheek {
+  transition: transform 220ms var(--ease-out);
+}
+.av-hamster .av-cheek-left {
+  transform-origin: 85% 45%;
+}
+.av-hamster .av-cheek-right {
+  transform-origin: 15% 45%;
+}
+/* Cross, its cheeks puff out hugely. */
+.cat.is-lively.av-hamster.is-angry .av-cheek {
+  transform: scale(1.38);
+}
+/* Side on, the near cheek is already full of seed: it puffs less. */
+.cat.is-lively.av-hamster.is-angry .av-side-head .av-cheek {
+  transform: scale(1.18);
+}
+/* It grins when it celebrates. */
+.cat.is-lively.av-hamster.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-hamster.is-happy .av-smile {
+  opacity: 0;
+}
+/* Waking, it yawns wide. */
+.cat.is-lively.av-hamster .av-grin {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform 220ms var(--ease-out);
+}
+.cat.is-lively.av-hamster.is-waking .av-grin {
+  transform: scale(1.25, 1.5);
+}
+/* Cross, its ears lie back a little. */
+.cat.is-lively.av-hamster.is-angry .av-ear-left {
+  transform: rotate(-18deg) scale(0.88);
+}
+.cat.is-lively.av-hamster.is-angry .av-ear-right {
+  transform: rotate(18deg) scale(0.88);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* It stuffs its cheeks: they puff out and back when an ear flicks and when it is happy (in the sidebar too). */
+  .av-hamster:is(.is-happy, .is-twitch-left, .is-twitch-right):not(.is-angry) .av-cheek {
+    animation: hm-cheek 640ms ease-in-out;
+  }
+  /* Its short forelegs reach up beside its cheek to wave, to cheer and to stretch, and both go up in the dance (the
+     right one with the seed). */
+  .cat.is-lively.av-hamster.is-wave .av-arm-left {
+    animation-name: hm-wave;
+  }
+  .cat.is-lively.av-hamster.is-happy .av-arm-left {
+    animation-name: hm-cheer;
+  }
+  .cat.is-lively.av-hamster.is-waking .av-arm-left {
+    animation-name: hm-stretch;
+  }
+  .cat.is-lively.av-hamster.is-dance .av-arm-left {
+    animation-name: hm-dance-paw;
+  }
+  .cat.is-lively.gait-quadruped.av-hamster.is-dance .av-arm-right {
+    animation-name: hm-dance-seed;
+  }
+  /* Sitting quietly, now and then it lifts its seed to its mouth and nibbles, its cheeks working. */
+  .cat.is-lively.av-hamster:not(.is-asleep, .is-angry, .is-standing, .is-dance, .is-wave, .is-happy, .is-hum, .is-waking, .is-smile, .is-hop, .is-twitch-left, .is-twitch-right)
+    .av-arms {
+    animation: hm-nibble 8s ease-in-out infinite;
+  }
+  .cat.is-lively.av-hamster:not(.is-asleep, .is-angry, .is-standing, .is-dance, .is-wave, .is-happy, .is-hum, .is-waking, .is-smile, .is-hop, .is-twitch-left, .is-twitch-right)
+    .av-head
+    .av-cheek {
+    animation: hm-nibble-cheek 8s ease-in-out infinite;
+  }
+  /* Cross, its puffed cheeks swell even rounder with each huff. */
+  .cat.is-lively.av-hamster.is-angry:not(.is-walking) .av-head .av-cheek {
+    animation: hm-huff-cheek 3.2s ease-in-out infinite;
+  }
+  /* Humming, its cheeks puff round with the tune. */
+  .cat.is-lively.av-hamster.is-hum .av-cheek {
+    animation: hm-hum-cheek 2.8s ease-in-out;
+  }
+  /* The scurry: short legs pattering twice as fast as the trot's clock, a short stride, the body bobbing quickly. */
+  .cat.is-lively.gait-quadruped.av-hamster.is-walking :is(.av-leg-fn, .av-leg-bf, .av-side-bob, .av-side-head) {
+    animation-duration: 300ms;
+  }
+  .cat.is-lively.gait-quadruped.av-hamster.is-walking :is(.av-leg-ff, .av-leg-bn) {
+    animation-duration: 300ms;
+    animation-delay: -150ms;
+  }
+  .cat.is-lively.gait-quadruped.av-hamster.is-walking.is-hurry :is(.av-leg-fn, .av-leg-bf, .av-side-bob, .av-side-head) {
+    animation-duration: 170ms;
+  }
+  .cat.is-lively.gait-quadruped.av-hamster.is-walking.is-hurry :is(.av-leg-ff, .av-leg-bn) {
+    animation-duration: 170ms;
+    animation-delay: -85ms;
+  }
+}
+@keyframes hm-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(206deg);
+  }
+  28%,
+  52% {
+    transform: rotate(186deg);
+  }
+  40%,
+  64% {
+    transform: rotate(208deg);
+  }
+  80% {
+    transform: rotate(198deg);
+  }
+}
+@keyframes hm-cheer {
+  30%,
+  72% {
+    transform: rotate(212deg);
+  }
+}
+@keyframes hm-stretch {
+  35%,
+  65% {
+    transform: rotate(205deg);
+  }
+}
+@keyframes hm-dance-paw {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(190deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(208deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(186deg);
+  }
+  82%,
+  92% {
+    transform: rotate(215deg);
+  }
+}
+@keyframes hm-dance-seed {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-190deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(-186deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(-208deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-215deg);
+  }
+}
+@keyframes hm-hum-cheek {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  30% {
+    transform: scale(1.18);
+  }
+  42% {
+    transform: scale(1.04);
+  }
+  60%,
+  76% {
+    transform: scale(1.2);
+  }
+}
+/* Up to its mouth, three quick gnaws, and down again. */
+@keyframes hm-nibble {
+  0%,
+  68%,
+  94%,
+  100% {
+    transform: none;
+  }
+  73%,
+  77%,
+  81%,
+  85%,
+  89% {
+    transform: translateY(-3.4px);
+  }
+  75%,
+  79%,
+  83%,
+  87% {
+    transform: translateY(-2.6px);
+  }
+}
+@keyframes hm-nibble-cheek {
+  0%,
+  72%,
+  92%,
+  100% {
+    transform: none;
+  }
+  75%,
+  79%,
+  83%,
+  87% {
+    transform: scale(1.07);
+  }
+  77%,
+  81%,
+  85%,
+  89% {
+    transform: scale(1);
+  }
+}
+@keyframes hm-cheek {
+  40% {
+    transform: scale(1.22);
+  }
+  75% {
+    transform: scale(0.97);
+  }
+}
+@keyframes hm-huff-cheek {
+  0%,
+  34%,
+  66%,
+  100% {
+    transform: scale(1.38);
+  }
+  56% {
+    transform: scale(1.52);
+    animation-timing-function: ease-in;
+  }
+}

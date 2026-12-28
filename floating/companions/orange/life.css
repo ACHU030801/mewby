@@ -1,0 +1,272 @@
+/* Orange's own looks and life (floating/companions/orange/art.tsx draws it; the life every companion shares is in
+   ../life.css, its walk on four legs in ../gaits/quadruped.css, and the rules for drawing to it in ../README.md). */
+.av-orange {
+  --life-torso-origin: 32px 60px;
+  --life-stand: 9.5px; /* how far the front view rises onto its long hind legs to dance */
+  --life-step-left: 25.6px 46px;
+  --life-step-right: 38.4px 46px;
+  --life-arm-left: 28.2px 41px;
+  --life-arm-right: 35.8px 41px;
+  --life-head-origin: 32px 30px;
+  --life-doze-head: rotate(7deg) translateY(1px);
+  --life-nap-head: translate(-11.3px, 26.1px) rotate(-10deg) scale(0.78);
+  --life-nap-zzz: translate(-7px, 24px);
+  --life-nap-shadow: scale(1.45, 1);
+  --life-bubble-origin: 33.4px 24px;
+  --life-dream-origin: 30px 60.1px;
+  --life-stomp-origin: 41.1px 39.5px;
+  --life-tuck-origin: 32px 52px;
+  --life-dance-notes: translate(-1px, 6px);
+  /* On four long legs (../gaits/quadruped.css). */
+  --quad-swing: 20deg;
+  --quad-swing-back: 18deg;
+  --quad-lift: 2px;
+  --quad-bob: 1.2px;
+  --quad-nod: 3deg;
+  --quad-tail-sway: 8deg;
+  --quad-front-origin: 50% 5%;
+  --quad-back-origin: 50% 20%;
+  --quad-head-origin: 39% 92%;
+  --quad-tail-origin: 100% 100%;
+  --quad-doze-head: rotate(9deg) translateY(1px);
+  --quad-shadow: scale(1.3, 1);
+}
+/* It grins when it celebrates, and its jump is the leap in the user's picture: eyes wide open, grinning. */
+.cat.is-lively.av-orange.is-happy .av-grin {
+  opacity: 1;
+}
+.cat.is-lively.av-orange.is-happy .av-smile {
+  opacity: 0;
+}
+.cat.is-lively.av-orange.is-happy:not(.is-asleep) .av-eyes {
+  opacity: 1;
+}
+.cat.is-lively.av-orange.is-happy .av-happy {
+  opacity: 0;
+}
+/* Waking, it yawns wide. */
+.cat.is-lively.av-orange .av-grin {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform 220ms var(--ease-out);
+}
+.cat.is-lively.av-orange.is-waking .av-grin {
+  transform: scale(1.2, 1.4);
+}
+/* Its tail sways about its root while it sits, and swishes when its right ear flicks. */
+.cat.is-lively.av-orange .or-sway {
+  transform-origin: 41.6px 59.4px;
+}
+.av-orange .av-tail {
+  transform-origin: 0% 100%;
+}
+/* Cross, its fine brows go under the heavy ones. */
+.cat.is-lively.av-orange .or-brow {
+  transition: opacity 160ms;
+}
+.cat.is-lively.av-orange.is-angry .or-brow {
+  opacity: 0;
+}
+/* A cat's cross: it turns side on and arches its back high, bristling, its tail puffed up straight like a bottle brush
+   (the sleek tail goes), its ears laid back and its head ducked; walking home cross, its back goes level again but its
+   fur stays up. */
+.cat.is-lively.gait-quadruped.av-orange.is-angry:not(.is-asleep) :is(.av-torso, .av-stance) {
+  opacity: 0;
+}
+.cat.is-lively.gait-quadruped.av-orange.is-angry:not(.is-asleep) .av-side {
+  opacity: 1;
+}
+.cat.is-lively.gait-quadruped.av-orange.is-angry:not(.is-asleep) .av-shadow {
+  transform: var(--quad-shadow, none);
+}
+.cat.is-lively.av-orange :is(.or-puff, .or-sleek, .or-arch, .or-level) {
+  transition: opacity 160ms;
+}
+.cat.is-lively.av-orange.is-angry .or-puff {
+  opacity: 1;
+}
+.cat.is-lively.av-orange.is-angry .or-sleek {
+  opacity: 0;
+}
+.cat.is-lively.av-orange.is-angry:not(.is-walking) .or-arch {
+  opacity: 1;
+}
+.cat.is-lively.av-orange.is-angry:not(.is-walking) .or-level {
+  opacity: 0;
+}
+.cat.is-lively.av-orange .or-duck {
+  transition: transform 260ms var(--ease-out);
+}
+.cat.is-lively.av-orange.is-angry:not(.is-walking) .or-duck {
+  transform: translate(2px, 3px);
+}
+.cat.is-lively.av-orange.is-angry:not(.is-walking) .or-shine {
+  opacity: 0;
+}
+.cat.is-lively.av-orange.is-angry .av-ear-left {
+  transform: rotate(-32deg) scaleY(0.8);
+}
+.cat.is-lively.av-orange.is-angry .av-ear-right {
+  transform: rotate(32deg) scaleY(0.8);
+}
+/* Arched, it stands stiff on its long legs, its paws drawn in under it. */
+.cat.is-lively.gait-quadruped.av-orange.is-angry:not(.is-walking) :is(.av-leg-fn, .av-leg-ff) {
+  transform: rotate(5deg);
+}
+.cat.is-lively.gait-quadruped.av-orange.is-angry:not(.is-walking) :is(.av-leg-bn, .av-leg-bf) {
+  transform: rotate(-6deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cat.is-lively.av-orange:not(.is-asleep, .is-angry, .is-standing) .or-sway {
+    animation: or-sway 5.6s ease-in-out infinite;
+  }
+  .av-orange.is-twitch-right .av-tail {
+    animation: or-swish 1000ms ease-in-out;
+  }
+  /* The leap: off the ground it springs up as in the picture (or-leap in place of the sitting cat, or-sit), one paw
+     curled at its chest, the other hanging, a hind leg dangling and one bent, its tail out at its side; it lands
+     sitting. The shared cheer would raise a sitting paw that is not there. */
+  .cat.is-lively.av-orange.is-happy:not(.is-standing, .is-asleep, .is-angry) .or-leap {
+    animation: or-leap-show 780ms linear;
+  }
+  .cat.is-lively.av-orange.is-happy:not(.is-standing, .is-asleep, .is-angry) .or-sit {
+    animation: or-leap-hide 780ms linear;
+  }
+  .cat.is-lively.av-orange.is-happy .av-arm-left {
+    animation: none;
+  }
+  .cat.is-lively.av-orange.is-happy .av-body {
+    animation: or-jump 780ms var(--ease-out);
+  }
+  /* Its paw up beside its cheek to wave. */
+  .cat.is-lively.av-orange.is-wave .av-arm-left {
+    animation: or-wave 1.9s var(--ease-out) both;
+  }
+  /* Cross and arched, it shudders with each stamp and huffs itself up bigger; walking, it doesn't stamp. */
+  .cat.is-lively.av-orange.is-angry:not(.is-walking, .is-asleep) .av-side-bob {
+    transform-origin: 30px 61.6px;
+    animation: or-bristle 3.2s linear infinite;
+  }
+  .cat.is-lively.av-orange.is-angry.is-walking .av-stomp {
+    animation: none;
+  }
+  .cat.is-lively.gait-quadruped.av-orange.is-angry:not(.is-walking) .av-side-tail {
+    animation: or-lash 3.2s ease-in-out infinite;
+  }
+}
+@keyframes or-sway {
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes or-swish {
+  25% {
+    transform: rotate(-14deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+/* The shared jump (life-jump), a little higher for its long leap. */
+@keyframes or-jump {
+  16% {
+    transform: scale(1.06, 0.9);
+  }
+  46% {
+    transform: translateY(-12px) scale(0.97, 1.04);
+  }
+  62% {
+    transform: translateY(-12px);
+  }
+  86% {
+    transform: translateY(0) scale(1.05, 0.93);
+  }
+}
+/* In time with it: sitting through the crouch, the leap once it leaves the ground (its hanging paw reaches below the
+   ground line, so only in the air), tucked up to sit again as it comes down. */
+@keyframes or-leap-show {
+  0%,
+  16%,
+  66%,
+  100% {
+    opacity: 0;
+  }
+  22%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes or-leap-hide {
+  0%,
+  16%,
+  66%,
+  100% {
+    opacity: 1;
+  }
+  22%,
+  60% {
+    opacity: 0;
+  }
+}
+@keyframes or-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(142deg);
+  }
+  28%,
+  52% {
+    transform: rotate(126deg);
+  }
+  40%,
+  64% {
+    transform: rotate(142deg);
+  }
+  80% {
+    transform: rotate(134deg);
+  }
+}
+/* In time with the shared stamp (life-stomp, twice) and huff (life-huff): a shudder, then a breath in, puffing up. */
+@keyframes or-bristle {
+  0%,
+  10.5%,
+  13.5%,
+  21.5%,
+  24.5%,
+  34%,
+  66%,
+  100% {
+    transform: none;
+  }
+  11.5%,
+  22.5% {
+    transform: translateX(-0.7px);
+  }
+  12.5%,
+  23.5% {
+    transform: translateX(0.7px);
+  }
+  56% {
+    transform: scale(1.03, 1.05);
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes or-lash {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6%,
+  17% {
+    transform: rotate(-8deg);
+  }
+  11% {
+    transform: rotate(5deg);
+  }
+}

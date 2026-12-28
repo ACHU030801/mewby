@@ -1,0 +1,246 @@
+/* ---------- on four legs (gait-quadruped) ----------
+   A four-legged companion rests sitting, facing us. When it gets up to stroll it turns side on and walks on all four
+   legs: its .av-side figure (drawn facing right, standing on the ground line) shows and the front view goes; walking
+   left, the figure turns about the middle of the bubble. A trot: the near front leg and the far back leg swing
+   together, the other pair half a step behind, the body bobbing over them, the head nodding and the tail swaying.
+   The parts and their names are in ../README.md. Written by the cat's helper (the pilot); the other four-legged
+   companions use these rules and set only the variables.
+
+   What a four-legged drawing provides, besides the front view every companion has (../README.md, "The parts"):
+
+     g.av-side            opacity="0", a direct child of av-body (not inside av-torso): the whole figure side on,
+                          facing right, feet on the ground line (y = 61.6), centred near x = 32
+       g.av-side-bob      inside it, everything that rides on the legs, the legs too (their hips ride with the body,
+                          so the feet stay down as the body dips over spread legs); there may be several, so parts can
+                          sit between them in depth
+         g.av-side-tail   the tail, turning about its root
+         g.av-leg-bf      far back leg   } the far pair drawn first, behind the body, a little darker
+         g.av-leg-ff      far front leg  }
+         (the body)
+         g.av-leg-bn      near back leg  } the near pair before the body
+         g.av-leg-fn      near front leg }
+         g.av-side-head   the head, turning about its neck; wearing the face classes (.av-ear-left/-right, .av-face,
+                          .av-eyes with .av-eye, .av-happy, .av-shut, .av-glare, .av-blush, .av-smile, .av-grin,
+                          .av-frown) so every mood shows side on. Draw it with a transform on a group inside it, never
+                          on av-side-head itself (the nod would replace it); the same goes for every class above.
+         g.av-zzz         its own Zs (the front view's go with av-torso), for dozing on its feet
+     In the front view, for the dance: av-stance holds the hind legs it rises on, and av-arm-right's pad, if it has one,
+     is .av-palm-right (it shows only in the dance, when both front paws go up).
+
+   Each leg turns about a point of its own box (transform-box: fill-box), so most drawings need no numbers: the top
+   middle of a slim leg, a little lower for a leg drawn with its thigh. The variables, set on .av-<id> (fallbacks in
+   brackets):
+
+     --quad-swing         how far each front leg swings either side of upright, about its shoulder (22deg)
+     --quad-swing-back    the same for the back legs, about the hip (--quad-swing)
+     --quad-lift          how high a paw lifts as it swings through (2px)
+     --quad-bob           how far the body dips each half step, as the legs spread; about leg length x
+                          (1 - cos swing), so the planted paws stay on the ground (1px)
+     --quad-nod           the head's nod each half step (3deg)
+     --quad-tail-sway     the tail's swing either way, once a step (8deg)
+     --quad-front-origin  where a front leg turns, in its own box (50% 6%)
+     --quad-back-origin   where a back leg turns, in its own box (50% 6%)
+     --quad-head-origin   where the head nods, in its own box: the neck (30% 90%)
+     --quad-tail-origin   where the tail turns, in its own box: its root (100% 100%, a tail rising behind it)
+     --quad-doze-head     the head drooping as it dozes on its feet (rotate(8deg) translateY(1px))
+     --quad-shadow        its shadow side on (none)
+   --life-stand (../life.css) is how far the front view rises onto its hind legs to dance; standing to stroll, the front
+   view goes instead. */
+.cat.is-lively.gait-quadruped :is(.av-side, .av-torso) {
+  transition: opacity 140ms;
+}
+/* Standing, the front view goes and the side view comes. */
+.cat.is-lively.gait-quadruped.is-standing :is(.av-torso, .av-stance) {
+  opacity: 0;
+}
+.cat.is-lively.gait-quadruped.is-standing .av-side {
+  opacity: 1;
+}
+.cat.is-lively.gait-quadruped.is-standing .av-shadow {
+  transform: var(--quad-shadow, none);
+}
+/* Walking left, the side-on figure turns about the middle of the bubble; its Zs turn back so they still read. */
+.cat.is-lively.gait-quadruped .av-side {
+  transform-origin: 32px 0px;
+}
+.cat.is-lively.gait-quadruped.is-walk-left .av-side {
+  transform: scaleX(-1);
+}
+.cat.is-lively.gait-quadruped.is-walk-left .av-side :is(.av-zzz, .av-notes) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleX(-1);
+}
+/* Where each part turns. */
+.cat.is-lively.gait-quadruped :is(.av-leg-fn, .av-leg-ff) {
+  --quad-leg-swing: var(--quad-swing, 22deg);
+  transform-box: fill-box;
+  transform-origin: var(--quad-front-origin, 50% 6%);
+}
+.cat.is-lively.gait-quadruped :is(.av-leg-bn, .av-leg-bf) {
+  --quad-leg-swing: var(--quad-swing-back, var(--quad-swing, 22deg));
+  transform-box: fill-box;
+  transform-origin: var(--quad-back-origin, 50% 6%);
+}
+.cat.is-lively.gait-quadruped .av-side-head {
+  transform-box: fill-box;
+  transform-origin: var(--quad-head-origin, 30% 90%);
+  transition: transform 600ms var(--ease-out);
+}
+.cat.is-lively.gait-quadruped .av-side-tail {
+  transform-box: fill-box;
+  transform-origin: var(--quad-tail-origin, 100% 100%);
+}
+/* Asleep on its feet (the binder gone while it was out, so it walks home asleep): its head droops. */
+.cat.is-lively.gait-quadruped.is-standing.is-asleep .av-side-head {
+  transform: var(--quad-doze-head, rotate(8deg) translateY(1px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The dance: up on its hind legs facing us, both front paws up, the pads showing. */
+  .cat.is-lively.gait-quadruped.is-dance .av-palm-right {
+    opacity: 1;
+  }
+  .cat.is-lively.gait-quadruped.is-dance .av-arm-right {
+    animation: quad-dance-paw 3.2s ease-in-out both;
+  }
+  /* Standing still, its tail sways slowly; dozing, its head nods. */
+  .cat.is-lively.gait-quadruped.is-standing:not(.is-walking) .av-side-tail {
+    animation: quad-tail 2.4s ease-in-out infinite;
+  }
+  .cat.is-lively.gait-quadruped.is-standing.is-asleep:not(.is-walking) .av-side-head {
+    animation: quad-doze 3.6s ease-in-out infinite;
+  }
+  /* The trot: diagonal pairs, half a step apart; the body dipping as the legs spread, the head nodding with it, the
+     tail swinging once a step. Quicker when it hurries home. */
+  .cat.is-lively.gait-quadruped.is-walking :is(.av-leg-fn, .av-leg-bf) {
+    animation: quad-trot 600ms linear infinite;
+  }
+  .cat.is-lively.gait-quadruped.is-walking :is(.av-leg-ff, .av-leg-bn) {
+    animation: quad-trot 600ms linear -300ms infinite;
+  }
+  .cat.is-lively.gait-quadruped.is-walking .av-side-bob {
+    animation: quad-bob 600ms linear infinite;
+  }
+  .cat.is-lively.gait-quadruped.is-walking .av-side-head {
+    animation: quad-nod 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.gait-quadruped.is-walking.is-asleep .av-side-head {
+    animation: quad-doze-walk 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.gait-quadruped.is-walking .av-side-tail {
+    animation: quad-tail 600ms ease-in-out infinite;
+  }
+  .cat.is-lively.gait-quadruped.is-walking.is-hurry
+    :is(.av-leg-fn, .av-leg-bf, .av-side-bob, .av-side-head, .av-side-tail) {
+    animation-duration: 340ms;
+  }
+  .cat.is-lively.gait-quadruped.is-walking.is-hurry :is(.av-leg-ff, .av-leg-bn) {
+    animation-duration: 340ms;
+    animation-delay: -170ms;
+  }
+}
+/* One step of a leg, in the figure's own frame (facing right; walking left the whole figure turns): planted ahead
+   (0%), pushed back along the ground as the body passes over it (to 50%), lifted and swung through (75%), and planted
+   ahead again. */
+@keyframes quad-trot {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(calc(var(--quad-leg-swing) * -1));
+  }
+  50% {
+    transform: translateY(0px) rotate(var(--quad-leg-swing));
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: translateY(calc(var(--quad-lift, 2px) * -1)) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+}
+/* Lowest as each pair plants with the legs spread, highest as they pass upright under it. */
+@keyframes quad-bob {
+  0%,
+  50%,
+  100% {
+    transform: translateY(var(--quad-bob, 1px));
+    animation-timing-function: ease-out;
+  }
+  25%,
+  75% {
+    transform: translateY(0px);
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes quad-nod {
+  0%,
+  50%,
+  100% {
+    transform: rotate(var(--quad-nod, 3deg));
+  }
+  25%,
+  75% {
+    transform: rotate(calc(var(--quad-nod, 3deg) * -0.5));
+  }
+}
+@keyframes quad-tail {
+  0%,
+  100% {
+    transform: rotate(calc(var(--quad-tail-sway, 8deg) * -1));
+  }
+  50% {
+    transform: rotate(var(--quad-tail-sway, 8deg));
+  }
+}
+/* Dozing on its feet: the head sinks slowly and jerks back up a little. */
+@keyframes quad-doze {
+  0%,
+  100% {
+    transform: var(--quad-doze-head, rotate(8deg) translateY(1px));
+  }
+  70% {
+    transform: rotate(13deg) translateY(1.6px);
+  }
+  80% {
+    transform: rotate(3deg) translateY(0px);
+  }
+}
+/* Walking home asleep: the head hangs and bobs with the steps. */
+@keyframes quad-doze-walk {
+  0%,
+  50%,
+  100% {
+    transform: var(--quad-doze-head, rotate(8deg) translateY(1px));
+  }
+  25%,
+  75% {
+    transform: rotate(5deg) translateY(0.6px);
+  }
+}
+/* The other front paw in the dance: up beside its head as the first is (../life.css, life-dance-paw), mirrored. */
+@keyframes quad-dance-paw {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: rotate(-120deg);
+  }
+  12.5%,
+  25%,
+  37.5%,
+  50%,
+  62.5%,
+  75% {
+    transform: rotate(-112deg);
+  }
+  18.75%,
+  31.25%,
+  43.75%,
+  56.25%,
+  68.75% {
+    transform: rotate(-138deg);
+  }
+  82%,
+  92% {
+    transform: rotate(-150deg);
+  }
+}

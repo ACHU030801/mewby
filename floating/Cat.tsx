@@ -1,12 +1,16 @@
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { avatarById, avatarStyle } from './avatars';
 import { bridge } from './bridge';
+import { Companion3D } from './Companion3D';
 
-/** `angry`: a habit nudge left waiting (only the whole panda draws it; see App.tsx). */
+/** `angry`: a habit nudge left waiting (only lively companions draw it; see App.tsx). */
 export type CatMood = 'idle' | 'happy' | 'sleepy' | 'angry';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const between = (min: number, max: number) => min + Math.random() * (max - min);
+
+/** The companions with a hand-built 3D model (companions/<id>/model.ts), known without loading any of them. */
+const MODELLED = new Set(Object.keys(import.meta.glob('./companions/*/model.ts')).map((path) => path.split('/')[2]));
 
 /** The test copy of the app (FLOAT_TEST_ISOLATE) loads the page with ?test=1, and may then set a life going by hand. */
 const TESTING = new URLSearchParams(location.search).get('test') === '1';
@@ -49,7 +53,7 @@ export function Cat({
   open: boolean;
   look: { h: 'left' | 'right'; v: 'up' | 'down' };
   avatar?: string | null;
-  /** Whether a lively companion may stroll away from its spot (the menu's Whole Panda Strolls About). */
+  /** Whether a lively companion may stroll away from its spot (the menu's Strolls About). */
   roam?: boolean;
 }) {
   const ref = useRef<SVGSVGElement>(null);
@@ -58,6 +62,23 @@ export function Cat({
   const Art = a.Art;
   const rest = useRef({ x: 0, y: 0 });
   useLife(ref, a.lively === true, mood, open, roam, rest);
+
+  // The companion is drawn in 3D where WebGL works (Companion3D.tsx, its hand-built model), posed from this svg's
+  // classes and gaze, which all of the below keeps setting as before. The flat drawing shows until the model's first
+  // frame is up, then is put away, and comes back for good if WebGL won't start or is lost. A companion without a
+  // model (none, today) just shows its flat drawing.
+  const [flat, setFlat] = useState(false);
+  const [solidUp, setSolidUp] = useState(false);
+  // A new companion starts flat until its own model is up: reset here, in the render that switches, so its flat
+  // drawing is never hidden behind the last one's model for a frame.
+  const [solidFor, setSolidFor] = useState(a.id);
+  if (solidFor !== a.id) {
+    setSolidFor(a.id);
+    setSolidUp(false);
+  }
+  const giveUp = useCallback(() => setFlat(true), []);
+  const solid = !flat && MODELLED.has(a.id);
+  const drawn = solid && solidUp;
 
   // Where the eyes rest: toward the note card while it is open, straight ahead otherwise.
   useEffect(() => {
@@ -129,50 +150,59 @@ export function Cat({
   }, []);
 
   return (
-    <svg
-      ref={ref}
-      className={`cat av av-${a.id} is-${mood}${open ? ' is-open' : ''}`}
-      style={avatarStyle(a)}
-      viewBox="0 0 64 64"
-      width="64"
-      height="64"
-      aria-hidden
-    >
-      <defs>
-        {/* A faint rim around the whole figure keeps it visible on dark desktops. It follows the outline as one shape,
-            so no line shows where an ear or a tail meets the body. A painted companion (a.glow) has a soft glow
-            instead, which fades out rather than drawing a line. */}
-        <filter id={`${uid}-rim`} filterUnits="userSpaceOnUse" x="-8" y="-14" width="80" height="86">
-          {a.glow ? (
-            <>
-              <feMorphology in="SourceAlpha" operator="dilate" radius="0.5" result="grown" />
-              <feGaussianBlur in="grown" stdDeviation="1.1" result="soft" />
-              <feFlood floodColor="#eef1ff" floodOpacity="0.3" />
-              <feComposite in2="soft" operator="in" result="rim" />
-            </>
-          ) : (
-            <>
-              <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown" />
-              <feFlood floodColor="#fff" floodOpacity="0.16" />
-              <feComposite in2="grown" operator="in" result="rim" />
-            </>
-          )}
-          <feMerge>
-            <feMergeNode in="rim" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      <g filter={`url(#${uid}-rim)`}>
-        <Art uid={uid} />
-      </g>
-    </svg>
+    <>
+      <svg
+        ref={ref}
+        className={`cat av av-${a.id}${a.lively ? ` is-lively gait-${a.gait ?? 'biped'}` : ''} is-${mood}${open ? ' is-open' : ''}`}
+        style={drawn ? { ...avatarStyle(a), filter: 'none' } : avatarStyle(a)}
+        viewBox="0 0 64 64"
+        width="64"
+        height="64"
+        aria-hidden
+      >
+        {!drawn && (
+          <>
+            <defs>
+              {/* A faint rim around the whole figure keeps it visible on dark desktops. It follows the outline as one
+                  shape, so no line shows where an ear or a tail meets the body. A painted companion (a.glow) has a
+                  soft glow instead, which fades out rather than drawing a line. Its region is the figure's whole reach
+                  (a jump's top, a frog's legs stretched out mid-leap): anything outside it would be cut off. */}
+              <filter id={`${uid}-rim`} filterUnits="userSpaceOnUse" x="-20" y="-20" width="104" height="96">
+                {a.glow ? (
+                  <>
+                    <feMorphology in="SourceAlpha" operator="dilate" radius="0.5" result="grown" />
+                    <feGaussianBlur in="grown" stdDeviation="1.1" result="soft" />
+                    <feFlood floodColor="#eef1ff" floodOpacity="0.3" />
+                    <feComposite in2="soft" operator="in" result="rim" />
+                  </>
+                ) : (
+                  <>
+                    <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grown" />
+                    <feFlood floodColor="#fff" floodOpacity="0.16" />
+                    <feComposite in2="grown" operator="in" result="rim" />
+                  </>
+                )}
+                <feMerge>
+                  <feMergeNode in="rim" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <g className="cat-art" filter={`url(#${uid}-rim)`}>
+              <Art uid={uid} />
+            </g>
+          </>
+        )}
+      </svg>
+      {solid && <Companion3D key={a.id} avatar={a} host={ref} onReady={setSolidUp} onFail={giveUp} />}
+    </>
   );
 }
 
 /**
- * A lively companion's life in the bubble (the whole panda). Sitting is its rest. Now and then, awake and idle, it
- * strolls a little way along the screen and back, hops, grins, looks about, waves, tilts its head or hums a tune;
+ * A lively companion's life in the bubble (every companion, whole, in floating/companions/). Its rest is sitting or
+ * standing, as it's drawn. Now and then, awake and idle, it strolls a little way along the screen and back, in its own
+ * gait (on two feet, on four, hopping, waddling or slithering), hops, grins, looks about, waves, tilts its head or hums a tune;
  * the pointer coming back after a quiet spell gets a wave hello. After a long quiet spell it naps, and
  * the pointer coming over it wakes it with a stretch and a yawn. A mood comes first: cross, happy, or the binder away
  * (it sleeps) stops whatever it was doing, and if it's out on a stroll it hurries home. So does the pointer coming
@@ -202,9 +232,11 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       // Carried, it walks under the pointer; a drag starting stops any stroll (desktop/main.mjs), which says so here.
       if (dragging.current) return;
       el.classList.toggle('is-walking', Boolean(w));
-      el.classList.toggle('is-walk-left', w?.dir === 'left');
       el.classList.toggle('is-hurry', Boolean(w?.hurry));
       if (w) {
+        // It keeps facing the way it went until it sits down (sitDown), so one drawn side on (on four legs, hopping,
+        // slithering) doesn't turn round as it stops to look about.
+        el.classList.toggle('is-walk-left', w.dir === 'left');
         el.classList.add('is-standing');
         setLook(el, w.dir === 'left' ? -1 : 1, 0.15);
       }
@@ -245,7 +277,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
 
     const sitDown = () => {
       if (dragging.current) return;
-      el.classList.remove('is-standing');
+      el.classList.remove('is-standing', 'is-walk-left');
       settle();
     };
     const goHome = async (hurry: boolean) => {
@@ -312,7 +344,7 @@ function useLife(ref: RefObject<SVGSVGElement | null>, lively: boolean, mood: Ca
       else if (name === 'tilt') {
         // Head on one side, eyes up the same way, as if wondering about something.
         const side = Math.random() < 0.5 ? -1 : 1;
-        el.style.setProperty('--pd-tilt', String(side));
+        el.style.setProperty('--life-tilt', String(side));
         setLook(el, side * 0.5, -0.5);
         flash('is-tilt', 2000);
         later(2000, settle);
